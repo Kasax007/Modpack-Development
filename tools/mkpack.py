@@ -165,7 +165,7 @@ with zipfile.ZipFile(server_zip, 'w', zipfile.ZIP_DEFLATED) as z:
         if os.path.basename(j).startswith(('tamagotchi-', 'tamacraft-')): continue   # the server gets the CurseForge file below
         z.write(j, f'{root}/mods/' + os.path.basename(j)); n += 1
     z.write(tama_jar, f'{root}/mods/' + os.path.basename(tama_jar).split('-', 1)[1]); n += 1
-    for sub in ('config',):
+    for sub in ('config', 'wover-packs'):   # wover-packs: data packs WorldWeaver loads for every world (pack fixes)
         src = f'{SP}/pack/overrides/{sub}'
         if os.path.isdir(src):
             for r, ds, fs in os.walk(src):

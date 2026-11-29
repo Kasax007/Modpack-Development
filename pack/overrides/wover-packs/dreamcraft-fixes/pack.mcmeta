@@ -1,0 +1,8 @@
+{
+  "pack": {
+    "id": "dreamcraft_fixes",
+    "min_format": 121,
+    "max_format": 121,
+    "description": "Dreamcraft fixes: BetterEnd surface vents stay inside the area they may generate in"
+  }
+}
