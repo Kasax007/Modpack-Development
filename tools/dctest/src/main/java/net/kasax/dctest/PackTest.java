@@ -57,6 +57,10 @@ public class PackTest implements FabricClientGameTest {
             qrunScene(ctx, scene);
             return;
         }
+        if (scene.equals("market")) {
+            marketScene(ctx);
+            return;
+        }
         // The Drippy overlay only shows while resources load: trigger a reload and catch it.
         ctx.runOnClient(mc -> { mc.reloadResourcePacks(); });
         ctx.waitTicks(2);
@@ -97,6 +101,92 @@ public class PackTest implements FabricClientGameTest {
             ctx.takeScreenshot("dc_09_overview");
         }
         LOG.info("[dctest] done");
+    }
+
+    /**
+     * Farming for Blockheads market (issue #121, "the market doesn't sell anything"): places a market in front of the
+     * player, opens it with a real right click (the use key) and logs what the client menu received: recipes,
+     * filtered recipes and categories, on the server the number of market recipes and their displays.
+     */
+    private void marketScene(ClientGameTestContext ctx) {
+        try (TestSingleplayerContext sp = ctx.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> {
+            s.setSeed("dreamcraft");
+            s.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE);
+            s.setAllowCommands(true);
+        }).create()) {
+            for (int i = 0; i < 60; i++) {
+                ctx.waitTicks(20);
+                if (i > 5 && ctx.computeOnClient(mc -> mc.levelRenderer.hasRenderedAllSections())) break;
+            }
+            sp.getServer().runCommand("time set day");
+            sp.getServer().runCommand("weather clear");
+            // A flat platform at a fixed place; the player places the market from the hotbar like a player would
+            // (that also spawns the merchant), then opens it with a right click.
+            sp.getServer().runCommand("fill 0 99 -6 6 99 6 minecraft:stone");
+            sp.getServer().runCommand("fill 0 100 -6 6 106 6 minecraft:air");
+            sp.getServer().runCommand("clear @p");
+            sp.getServer().runCommand("give @p farmingforblockheads:market 1");
+            sp.getServer().runCommand("tp @p 3.5 100 3.5 180 60");
+            ctx.waitTicks(40);
+            ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_1);
+            ctx.waitTicks(5);
+            String placeHit = ctx.computeOnClient(mc -> mc.hitResult == null ? "null" : mc.hitResult.getType() + " " + mc.hitResult.getLocation());
+            LOG.info("[market] place: looking at {}", placeHit);
+            ctx.getInput().pressKey(o -> o.keyUse);
+            ctx.waitTicks(60);
+            ctx.takeScreenshot("m_01_placed");
+            sp.getServer().runCommand("tp @p 3.5 100 4.5 180 10");
+            ctx.waitTicks(20);
+            String hit = ctx.computeOnClient(mc -> mc.hitResult == null ? "null" : mc.hitResult.getType() + " " + mc.hitResult.getLocation());
+            LOG.info("[market] open: looking at {}", hit);
+            ctx.getInput().pressKey(o -> o.keyUse);
+            ctx.waitTicks(40);
+            ctx.takeScreenshot("m_02_open");
+            String client = ctx.computeOnClient(mc -> describeMenu(mc.player.containerMenu)
+                    + " | screen " + (mc.gui.screen() == null ? "null" : mc.gui.screen().getClass().getName()));
+            LOG.info("[market] client {}", client);
+            sp.getServer().runOnServer(server -> {
+                var rm = server.getRecipeManager();
+                int recipes = 0, displays = 0;
+                StringBuilder first = new StringBuilder();
+                for (var holder : rm.getRecipes()) {
+                    if (!String.valueOf(net.minecraft.core.registries.BuiltInRegistries.RECIPE_TYPE.getKey(holder.value().getType())).equals("farmingforblockheads:market")) continue;
+                    recipes++;
+                    int[] n = {0};
+                    rm.listDisplaysForRecipe(holder.id(), d -> n[0]++);
+                    displays += n[0];
+                    if (first.length() < 400) first.append(holder.id()).append(n[0] == 0 ? "(no display) " : " ");
+                }
+                LOG.info("[market] server: {} market recipes, {} displays; first: {}", recipes, displays, first);
+                for (var p : server.getPlayerList().getPlayers()) {
+                    LOG.info("[market] server menu of {}: {}", p.getName().getString(), describeMenu(p.containerMenu));
+                }
+            });
+            // pay one emerald like the reporter did
+            sp.getServer().runCommand("give @p minecraft:emerald 8");
+            ctx.waitTicks(10);
+            ctx.takeScreenshot("m_03_open_emeralds");
+            ctx.setScreen(() -> null);
+            ctx.waitTicks(10);
+        }
+        LOG.info("[market] done");
+    }
+
+    /** Class of a menu and, for the market menu, the sizes of its recipe lists (read by reflection). */
+    static String describeMenu(net.minecraft.world.inventory.AbstractContainerMenu menu) {
+        if (menu == null) return "null";
+        StringBuilder s = new StringBuilder(menu.getClass().getName());
+        for (String f : new String[]{"recipes", "filteredRecipes", "categories", "currentCategory"}) {
+            try {
+                var field = menu.getClass().getDeclaredField(f);
+                field.setAccessible(true);
+                Object v = field.get(menu);
+                s.append(' ').append(f).append('=').append(v instanceof java.util.Collection<?> c ? String.valueOf(c.size()) : String.valueOf(v));
+            } catch (ReflectiveOperationException e) {
+                // not a market menu
+            }
+        }
+        return s.toString();
     }
 
     /**
