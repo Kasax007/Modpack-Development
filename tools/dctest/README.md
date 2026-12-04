@@ -35,6 +35,12 @@ A tiny Fabric mod that runs the whole pack in a client game test (`./gradlew run
 
 ## Pitfalls (26.3)
 
+- A fresh container has no EGL: install `libegl1 libegl-mesa0` (apt). Without EGL the game finds no GLX visual on
+  Xvfb ("Couldn't find matching GLX visual") and the test hangs until its timeout. `dcrun.sh` forces EGL.
+- Without the build cache of `tools/dc_prepare.py` (`$SP/packdb.json`): install the pack with
+  `tools/prodtest/cf_install.py <client file id>` and fill the run dir with
+  `python3 prepare_from_instance.py ../prodtest/instance [own jars...]`.
+
 - `mixin/ScreenshotLeakMixin` fixes a native memory leak. The Fabric game test API (6.0.11) never closes the
   screenshot `NativeImage`, which costs 8 MB per frame, so a long run got OOM-killed.
 - 26.3 uses SDL, where mouse button 1 is the left button. Clicks therefore go through the key mappings, e.g.
@@ -51,10 +57,13 @@ A tiny Fabric mod that runs the whole pack in a client game test (`./gradlew run
   network action), waits for Quest Icons to complete the quest and claims the rewards. Report `DIR/qrun_report.json`,
   `[qrun]` lines in the log. `-Pdata` (`DataDump`) writes the final loot tables (with what mods add in code) and the
   natural spawns per biome.
+- `-Pscene=market`: places a Farming for Blockheads market, opens it with the use key and logs what the client
+  menu received (recipes, filtered recipes, categories) and how many market recipes and displays the server has.
 - `-Pscene=bccheck -Pout=DIR [-Pchecks=deck,hammock,compressor,sounds,boss,structures,trench,pets,dreamstar]`:
   `BcCheck` runs the Beach Craft / Dreamcraft checklist tests (raft deck carrying in turns, hammock, compressor crank,
   Leviathan fight in survival, trench mobs, natural structures, Tamagotchi pet homes, Dream Star, sounds).
   Report `DIR/bccheck_report.json`.
-- `dcrun.sh NAME [-P...]`: one locked run (Xvfb :96); `DC_TIMEOUT=5400` for the long quest run.
+- `dcrun.sh NAME [-P...]`: one run (Xvfb :96, output in `$DC_OUT` or `$SP/dcrun`); `DC_TIMEOUT=5400` for the long
+  quest run.
 - Static part: `tools/qsource.py` (survival source of every quest item from all pack jars).
 - Upgrade test: `tools/prodtest/mk121.py` makes a V1.2.1 copy of the installed V1.3 instance (hard links).
