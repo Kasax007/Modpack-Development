@@ -166,6 +166,45 @@ public class PackTest implements FabricClientGameTest {
             sp.getServer().runCommand("give @p minecraft:emerald 8");
             ctx.waitTicks(10);
             ctx.takeScreenshot("m_03_open_emeralds");
+            // buy wheat seeds the way the screen does it: the Market's place-recipe message (server side), then take
+            // the result with a shift click
+            sp.getServer().runOnServer(server -> {
+                var p = server.getPlayerList().getPlayers().get(0);
+                var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE,
+                        net.minecraft.resources.Identifier.parse("farmingforblockheads:market/minecraft/wheat_seeds"));
+                java.util.List<net.minecraft.world.item.crafting.display.RecipeDisplayEntry> entries = new java.util.ArrayList<>();
+                server.getRecipeManager().listDisplaysForRecipe(key, entries::add);
+                if (entries.isEmpty()) {
+                    LOG.info("[market] buy: no display for {}", key);
+                    return;
+                }
+                try {
+                    Class<?> msg = Class.forName("net.blay09.mods.farmingforblockheads.network.MarketPlaceRecipeMessage", true, PackTest.class.getClassLoader());
+                    Object m = msg.getConstructor(int.class, net.minecraft.world.item.crafting.display.RecipeDisplayId.class, boolean.class)
+                            .newInstance(p.containerMenu.containerId, entries.get(0).id(), false);
+                    msg.getMethod("handle", net.minecraft.server.level.ServerPlayer.class, msg).invoke(null, p, m);
+                } catch (ReflectiveOperationException e) {
+                    LOG.info("[market] buy: could not send the place message: {}", e.toString());
+                    return;
+                }
+                LOG.info("[market] buy: placed {} -> payment {} result {}", entries.get(0).id(), p.containerMenu.getSlot(0).getItem(), p.containerMenu.getSlot(1).getItem());
+            });
+            ctx.waitTicks(10);
+            ctx.takeScreenshot("m_04_selected");
+            sp.getServer().runOnServer(server -> {
+                var p = server.getPlayerList().getPlayers().get(0);
+                p.containerMenu.clicked(1, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, p);
+                int seeds = 0, emeralds = 0;
+                for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+                    var s = p.getInventory().getItem(i);
+                    if (s.is(net.minecraft.world.item.Items.WHEAT_SEEDS)) seeds += s.getCount();
+                    if (s.is(net.minecraft.world.item.Items.EMERALD)) emeralds += s.getCount();
+                }
+                LOG.info("[market] buy: after taking the result: {} wheat seeds, {} emeralds in the inventory (payment slot {})",
+                        seeds, emeralds, p.containerMenu.getSlot(0).getItem());
+            });
+            ctx.waitTicks(10);
+            ctx.takeScreenshot("m_05_bought");
             ctx.setScreen(() -> null);
             ctx.waitTicks(10);
         }
