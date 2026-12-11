@@ -13,7 +13,9 @@ Plan (`plan-<date>.json`):
   (26.3 = 17045, Fabric 7499, Client 9638, Server 9639, Java 25 14454), relations from `relations`.
 - `packs`: project, new version, the file ids of the previous client zip and server pack, `files` (project id of a mod
   in the manifest → name of the mod in `mods`), `server_jars` (mods whose jar replaces the old one in the server pack),
-  changelog, display names, optional zip file names and server changelog text. Pack game versions: `pack_versions`.
+  changelog, display names, optional zip file names and server changelog text, optional `overlay` (a folder laid out
+  like `pack/overrides` whose files replace or join the pack's, e.g. changed quests; see `repack.py --overlay`).
+  Pack game versions: `pack_versions`.
 
 Before the run: build the jars (`./gradlew build -x test` with Java 25 in each mod repo) and commit the release branches.
 After it: mark the server packs on CurseForge by hand (the API has no field for it), create the Challenge Craft GitHub

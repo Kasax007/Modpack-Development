@@ -1,0 +1,48 @@
+{
+ "work_dir": "/tmp/claude-0/s/227496826151/scratchpad/weekly-2026-12-11-v168",
+ "versions": [
+  17045,
+  7499,
+  9638,
+  9639,
+  14454
+ ],
+ "pack_versions": [
+  17045,
+  7499
+ ],
+ "relations": [
+  {
+   "slug": "fabric-api",
+   "type": "requiredDependency"
+  }
+ ],
+ "mods": [
+  {
+   "name": "Beach Craft",
+   "project": 1010922,
+   "jar": "/home/user/Kasax_Raft_Mod/build/libs/raft-3.4.11+26.3.jar",
+   "changelog": "/home/user/Kasax_Raft_Mod/docs/curseforge/changelog-3.4.11+26.3.md",
+   "display": "Beach Craft 3.4.11 (Minecraft 26.3)"
+  }
+ ],
+ "packs": [
+  {
+   "name": "Dreamcraft",
+   "project": 545167,
+   "version": "V1.6.8",
+   "prev_client": 10219097,
+   "prev_server": 10219098,
+   "files": {
+    "1010922": "Beach Craft"
+   },
+   "server_jars": [
+    "Beach Craft"
+   ],
+   "overlay": "/tmp/claude-0/s/227496826151/scratchpad/ovl168",
+   "changelog": "/home/user/Modpack-Development/docs/curseforge/changelog-26.3-V1.6.8.md",
+   "display": "Dreamcraft 26.3 V1.6.8",
+   "server_display": "Dreamcraft 26.3 V1.6.8 Server Pack"
+  }
+ ]
+}

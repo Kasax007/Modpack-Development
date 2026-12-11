@@ -64,10 +64,18 @@
 			dependencies: ["888E3C1881693962"]
 			optional: true
 			description: [
-				"&7A &eWatering Can&7 (Additional Additions) makes crops grow faster. Fill it at any water, then hold right-click over your field and watch the water drops fall."
+				"&7A &eWatering Can&7 makes crops grow faster. Fill it at any water, then hold right-click over your field and watch the water drops fall."
+				"&7Both watering cans of the pack count (Additional Additions and Farming for Blockheads)."
 			]
 			tasks: [
-				{ id: "960CA80515330FC9", type: "item", item: "additionaladditions:watering_can" }
+				{
+					id: "960CA80515330FC9"
+					type: "item"
+					item: [
+						"additionaladditions:watering_can"
+						"farmingforblockheads:watering_can"
+					]
+				}
 			]
 			rewards: [
 				{
@@ -118,9 +126,17 @@
 			dependencies: ["888E3C1881693962"]
 			description: [
 				"&7Place a &eCutting Board&7 and right-click it with an ingredient, then with a knife. It slices food, strips logs (giving bark) and cuts more items than a crafting table can."
+				"&7Any knife counts, and so does the cutting board of Cooking for Blockheads."
 			]
 			tasks: [
-				{ id: "4775B40E2229BEC1", type: "item", item: "farmersdelight:cutting_board" }
+				{
+					id: "4775B40E2229BEC1"
+					type: "item"
+					item: [
+						"farmersdelight:cutting_board"
+						"cookingforblockheads:cutting_board"
+					]
+				}
 				{ id: "4775B30E2229BD0E", type: "item", item: "#c:tools/knife" }
 			]
 			rewards: [
@@ -142,9 +158,17 @@
 			description: [
 				"&7The &eCooking Pot&7 makes hearty meals. It needs heat: place it on a campfire, a fire or a &eStove&7."
 				"&7Put up to 6 ingredients in, add a bowl, and wait. Meals give long saturation and the &eComfort&7 or &eNourishment&7 effect."
+				"&7The Beach Craft cooking pot counts too."
 			]
 			tasks: [
-				{ id: "EED19C877C4AF96C", type: "item", item: "farmersdelight:cooking_pot" }
+				{
+					id: "EED19C877C4AF96C"
+					type: "item"
+					item: [
+						"farmersdelight:cooking_pot"
+						"raft:cooking_pot"
+					]
+				}
 				{ id: "EED19D877C4AFB1F", type: "item", item: "farmersdelight:stove" }
 			]
 			rewards: [

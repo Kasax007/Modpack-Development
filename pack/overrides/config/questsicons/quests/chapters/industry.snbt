@@ -519,6 +519,83 @@
 			]
 		}
 		{
+			id: "D56C5597D14E9FCA"
+			title: "Mixed Metal"
+			x: 11.0d
+			y: -3.25d
+			dependencies: ["73DC341BC467F96E"]
+			description: [
+				"&7Every advanced machine starts with a &eMixed Metal Ingot&7. JEI lists many recipes for it, some with aluminium - you do not need it:"
+				"&7&e3 Refined Iron&7 in the top row, &e3 Bronze&7 in the middle and &e3 Tin&7 at the bottom make 2 ingots. Bronze comes from the &eAlloy Smelter&7 (3 copper and 1 tin make 4 bronze)."
+			]
+			tasks: [
+				{
+					id: "400D55F919B9FE91"
+					type: "item"
+					count: 2
+					item: "techreborn:mixed_metal_ingot"
+				}
+			]
+			rewards: [
+				{
+					id: "4021D9F919CB87E7"
+					type: "item"
+					count: 6
+					item: "techreborn:bronze_ingot"
+				}
+			]
+		}
+		{
+			id: "EBE8661F25AA434D"
+			title: "Advanced Alloy"
+			x: 13.0d
+			y: -3.25d
+			dependencies: ["D56C5597D14E9FCA"]
+			description: [
+				"&7Smelt mixed metal ingots into &eAdvanced Alloy Ingots&7 (any furnace works), then press them into &eAdvanced Alloy Plates&7 in the &eCompressor&7."
+			]
+			tasks: [
+				{
+					id: "4E6BF0A833A513CB"
+					type: "item"
+					count: 2
+					item: "techreborn:advanced_alloy_plate"
+				}
+			]
+			rewards: [
+				{
+					id: "4E72FCA833AB46DD"
+					type: "item"
+					count: 2
+					item: "techreborn:carbon_plate"
+				}
+			]
+		}
+		{
+			id: "C79AADD8D332FF6F"
+			title: "Advanced Machine Frame"
+			x: 15.0d
+			y: -3.25d
+			shape: "hexagon"
+			dependencies: ["EBE8661F25AA434D"]
+			description: [
+				"&7A &eBasic Machine Frame&7 between two advanced alloy plates, with a &eCarbon Plate&7 above and below it, makes an &eAdvanced Machine Frame&7. The big industrial machines all need one."
+				"&7Carbon plates: grind coal into &eCoal Dust&7, 4 dust make a &eCarbon Fiber&7, 2 fibers a &eCarbon Mesh&7, and the Compressor presses the mesh into a plate."
+			]
+			tasks: [
+				{ id: "4C658ED9888E10F9", type: "item", item: "techreborn:advanced_machine_frame" }
+			]
+			rewards: [
+				{
+					id: "4C7A12D9889F9A4F"
+					type: "item"
+					count: 2
+					item: "techreborn:advanced_alloy_plate"
+				}
+				{ id: "4C7A11D9889F989C", type: "xp", xp: 150 }
+			]
+		}
+		{
 			id: "F357039F77C476A7"
 			title: "&eThe Dream Never Sleeps"
 			icon: "questsicons:quest_crown"
@@ -526,9 +603,12 @@
 			y: -1.5d
 			shape: "star"
 			size: 1.5d
-			dependencies: ["1A3DCED07495AB48"]
+			dependencies: ["1A3DCED07495AB48", "C79AADD8D332FF6F"]
 			description: [
 				"&d&o\"Your machines hum through the night. The Dream grows stronger.\""
+				""
+				"&7The &eIndustrial Centrifuge&7 needs no aluminium. Page through its recipes in JEI: one has &eRefined Iron&7 in the four corners, an &eAdvanced Circuit&7 above and below, and the middle row &eAdvanced Machine Frame&7, &eExtractor&7, &eAdvanced Machine Frame&7."
+				"&7Aluminium comes later: the &eIndustrial Electrolyzer&7 gets aluminium dust out of bauxite, ruby or sapphire dust, and the &eIndustrial Blast Furnace&7 melts the dust into ingots."
 			]
 			tasks: [
 				{ id: "46A435FE56B3B605", type: "item", item: "techreborn:industrial_centrifuge" }

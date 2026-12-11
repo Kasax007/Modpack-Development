@@ -105,18 +105,21 @@ s.quest('hoe', 'Till the Soil', 2, -2, [
     TIP + 'Craft a hoe and plant some wheat. &eRightClickHarvest&7 is installed: right-click a ripe crop to harvest and replant it in one go.'],
     [item('#minecraft:hoes'), item('minecraft:wheat', 16)], [give('minecraft:bone_meal', 16)], deps=['start'])
 s.quest('watering', 'Watering Can', 0, -2.4, [
-    TIP + 'A &eWatering Can&7 (Additional Additions) makes crops grow faster. Fill it at any water, then hold right-click over your field and watch the water drops fall.'],
-    [item('additionaladditions:watering_can')], [give('minecraft:bone_meal', 16)], deps=['hoe'], optional=True)
+    TIP + 'A &eWatering Can&7 makes crops grow faster. Fill it at any water, then hold right-click over your field and watch the water drops fall.',
+    TIP + 'Both watering cans of the pack count (Additional Additions and Farming for Blockheads).'],
+    [item(['additionaladditions:watering_can', 'farmingforblockheads:watering_can'])], [give('minecraft:bone_meal', 16)], deps=['hoe'], optional=True)
 s.quest('wild', 'Wild Crops', 4, -3, [
     TIP + '&eFarmer\'s Delight&7 adds wild cabbages, tomatoes, onions and rice. Look for them in plains, beaches and swamps and plant their seeds.'],
     [item('farmersdelight:cabbage', 4), item('farmersdelight:onion', 4)], [give('farmersdelight:rice', 4)], deps=['hoe'])
 s.quest('board', 'Knife and Board', 4, -1, [
-    TIP + 'Place a &eCutting Board&7 and right-click it with an ingredient, then with a knife. It slices food, strips logs (giving bark) and cuts more items than a crafting table can.'],
-    [item('farmersdelight:cutting_board'), item('#c:tools/knife')], [give('farmersdelight:tomato_seeds', 4)], deps=['hoe'])
+    TIP + 'Place a &eCutting Board&7 and right-click it with an ingredient, then with a knife. It slices food, strips logs (giving bark) and cuts more items than a crafting table can.',
+    TIP + 'Any knife counts, and so does the cutting board of Cooking for Blockheads.'],
+    [item(['farmersdelight:cutting_board', 'cookingforblockheads:cutting_board']), item('#c:tools/knife')], [give('farmersdelight:tomato_seeds', 4)], deps=['hoe'])
 s.quest('pot', 'The Cooking Pot', 6, -2, [
     TIP + 'The &eCooking Pot&7 makes hearty meals. It needs heat: place it on a campfire, a fire or a &eStove&7.',
-    TIP + 'Put up to 6 ingredients in, add a bowl, and wait. Meals give long saturation and the &eComfort&7 or &eNourishment&7 effect.'],
-    [item('farmersdelight:cooking_pot'), item('farmersdelight:stove')], [give('farmersdelight:dumplings', 4)], deps=['wild', 'board'], shape='hexagon')
+    TIP + 'Put up to 6 ingredients in, add a bowl, and wait. Meals give long saturation and the &eComfort&7 or &eNourishment&7 effect.',
+    TIP + 'The Beach Craft cooking pot counts too.'],
+    [item(['farmersdelight:cooking_pot', 'raft:cooking_pot']), item('farmersdelight:stove')], [give('farmersdelight:dumplings', 4)], deps=['wild', 'board'], shape='hexagon')
 s.quest('soil', 'Rich Soil', 8, -3, [
     TIP + 'Mix dirt, straw, rotten flesh and bone meal into &eOrganic Compost&7. It slowly turns into &eRich Soil&7, which grows crops faster and lets mushrooms spread.'],
     [item('farmersdelight:organic_compost', 4)], [give('farmersdelight:rich_soil', 8)], deps=['pot'], optional=True)
@@ -306,8 +309,23 @@ t.quest('vector', 'Plates of Power', 16, 3.5, [
     TIP + '&eDark Utilities&7 adds plates for every farm: &eVector Plates&7 push mobs and items in a direction, &eDamage Plates&7 hurt mobs standing on them and &eFilters&7 decide who may pass.',
     TIP + 'Combine them with an Item Collector for a mob farm.'],
     [item('darkutils:vector_plate', 4)], [give('darkutils:blank_plate', 8)], deps=['tesseract', 'charger'], any_dep=True, optional=True)
-t.quest('done', '&eThe Dream Never Sleeps', 16, -1.5, [KEEPER + '"Your machines hum through the night. The Dream grows stronger."'],
-        [item('techreborn:industrial_centrifuge')], [crate('epic'), rxp(400)], deps=['chunk'], shape='star', size=1.5, icon='questsicons:quest_crown')
+t.quest('mixed_metal', 'Mixed Metal', 11, -3.25, [
+    TIP + 'Every advanced machine starts with a &eMixed Metal Ingot&7. JEI lists many recipes for it, some with aluminium - you do not need it:',
+    TIP + '&e3 Refined Iron&7 in the top row, &e3 Bronze&7 in the middle and &e3 Tin&7 at the bottom make 2 ingots. Bronze comes from the &eAlloy Smelter&7 (3 copper and 1 tin make 4 bronze).'],
+    [item('techreborn:mixed_metal_ingot', 2)], [give('techreborn:bronze_ingot', 6)], deps=['alloy'])
+t.quest('advanced_alloy', 'Advanced Alloy', 13, -3.25, [
+    TIP + 'Smelt mixed metal ingots into &eAdvanced Alloy Ingots&7 (any furnace works), then press them into &eAdvanced Alloy Plates&7 in the &eCompressor&7.'],
+    [item('techreborn:advanced_alloy_plate', 2)], [give('techreborn:carbon_plate', 2)], deps=['mixed_metal'])
+t.quest('advanced_frame', 'Advanced Machine Frame', 15, -3.25, [
+    TIP + 'A &eBasic Machine Frame&7 between two advanced alloy plates, with a &eCarbon Plate&7 above and below it, makes an &eAdvanced Machine Frame&7. The big industrial machines all need one.',
+    TIP + 'Carbon plates: grind coal into &eCoal Dust&7, 4 dust make a &eCarbon Fiber&7, 2 fibers a &eCarbon Mesh&7, and the Compressor presses the mesh into a plate.'],
+    [item('techreborn:advanced_machine_frame')], [give('techreborn:advanced_alloy_plate', 2), rxp(150)], deps=['advanced_alloy'], shape='hexagon')
+t.quest('done', '&eThe Dream Never Sleeps', 16, -1.5, [
+    KEEPER + '"Your machines hum through the night. The Dream grows stronger."',
+    '',
+    TIP + 'The &eIndustrial Centrifuge&7 needs no aluminium. Page through its recipes in JEI: one has &eRefined Iron&7 in the four corners, an &eAdvanced Circuit&7 above and below, and the middle row &eAdvanced Machine Frame&7, &eExtractor&7, &eAdvanced Machine Frame&7.',
+    TIP + 'Aluminium comes later: the &eIndustrial Electrolyzer&7 gets aluminium dust out of bauxite, ruby or sapphire dust, and the &eIndustrial Blast Furnace&7 melts the dust into ingots.'],
+        [item('techreborn:industrial_centrifuge')], [crate('epic'), rxp(400)], deps=['chunk', 'advanced_frame'], shape='star', size=1.5, icon='questsicons:quest_crown')
 # --- the high-tech line up to the Lapotronic Energy Orb (an ingredient of the Dream Star)
 t.quest('compressor', 'Squeeze and Extract', 6, -4, [
     TIP + 'The &eCompressor&7 presses plates and dense materials, the &eExtractor&7 turns sap into rubber (three times as much as smelting). Most advanced parts start in one of them.'],

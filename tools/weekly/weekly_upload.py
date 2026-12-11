@@ -3,7 +3,7 @@
 1. Upload every mod of the plan (skips those STATE already has).
 2. Wait until CurseForge approved them (file list status 4).
 3. Build each pack from its previous version with tools/repack.py (previous zips are downloaded from CurseForge),
-   with the new mod files in the manifest and the new jars in the server pack.
+   with the new mod files in the manifest and the new jars in the server pack (plus the pack's optional overlay).
 4. Check that every manifest file downloads (HTTP 307), retrying while CurseForge still caches a 404.
 5. Upload each pack, then its server pack as additional file (parentFileID), and wait for the approval.
 
@@ -156,6 +156,8 @@ def main():
             args += ['--file', pid, str(state['mods'][mod_name])]
         for mod_name in p.get('server_jars', []):
             args += ['--jar', next(m['jar'] for m in plan['mods'] if m['name'] == mod_name)]
+        if p.get('overlay'):   # changed pack files (quests, configs, wover-packs), laid out like pack/overrides
+            args += ['--overlay', p['overlay']]
         if p.get('client_name'):
             args += ['--client-name', p['client_name']]
         if p.get('server_name'):

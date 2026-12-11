@@ -24,7 +24,8 @@ import java.util.stream.Collectors;
 /**
  * Writes the ids the running pack really has (items with names, mobs, advancements, structures, biomes, dimensions and
  * the tags of these registries) to one JSON file. tools/qcheck.py --game FILE checks the quest book against it.
- * Also logs whether the Dream Star recipes of Quest Icons loaded (their load conditions need the pack's mods).
+ * Also logs whether the Dream Star recipes of Quest Icons loaded (their load conditions need the pack's mods), plus the
+ * recipes named in -Precipes=a,b (e.g. the pack's own data pack recipes).
  */
 final class RegDump {
     private RegDump() {
@@ -60,7 +61,9 @@ final class RegDump {
                 .collect(Collectors.toCollection(TreeSet::new))));
         root.add("tags", tags);
         JsonObject recipes = new JsonObject();
-        for (String r : new String[]{"questsicons:dream_star", "questsicons:dream_star_vanilla", "questsicons:dream_star_pedestal"}) {
+        java.util.List<String> wanted = new java.util.ArrayList<>(java.util.List.of("questsicons:dream_star", "questsicons:dream_star_vanilla", "questsicons:dream_star_pedestal"));
+        for (String r : System.getProperty("dc.recipes", "").split(",")) if (!r.isBlank()) wanted.add(r.trim());   // -Precipes=a,b
+        for (String r : wanted) {
             boolean loaded = server.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, Identifier.parse(r))).isPresent();
             recipes.addProperty(r, loaded);
             PackTest.LOG.info("[dctest] recipe {} loaded={}", r, loaded);

@@ -294,7 +294,11 @@
 				{ id: "903CBBDCB7738C49", type: "item", item: "raft:sweet_potato" }
 				{ id: "903CBADCB7738A96", type: "item", item: "raft:chili_pepper" }
 				{ id: "903CB9DCB77388E3", type: "item", item: "raft:banana" }
-				{ id: "903CB8DCB7738730", type: "item", item: "raft:rice" }
+				{
+					id: "903CB8DCB7738730"
+					type: "item"
+					item: ["raft:rice", "farmersdelight:rice"]
+				}
 			]
 			rewards: [
 				{
@@ -340,7 +344,14 @@
 				"&7&eIsland Curry&7: cooked rice, chili, sweet potato and coconut (3 bowls, Regeneration). &eSeafood Chowder&7: a fish, crab claw or eel fillet, sweet potato, kelp and sea grapes (3 bowls, Water Breathing)."
 			]
 			tasks: [
-				{ id: "8C3DB40112FCDA67", type: "item", item: "raft:cooking_pot" }
+				{
+					id: "8C3DB40112FCDA67"
+					type: "item"
+					item: [
+						"raft:cooking_pot"
+						"farmersdelight:cooking_pot"
+					]
+				}
 				{ id: "8C3DB30112FCD8B4", type: "item", item: "raft:island_curry" }
 			]
 			rewards: [

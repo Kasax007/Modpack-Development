@@ -10,3 +10,7 @@ of their origin and the errors are gone. The vents are as frequent as before.
 (The End chunks that stopped loading had another cause: Smooth Chunk Save did not save partly generated
 chunks, and a BetterEnd tree generated again next to finished chunks never finished. Fixed by
 config/smoothchunk.json, disableProtoSave false, and Beach Craft 3.4.7.)
+
+Note: WorldWeaver adds the packs of this folder when a world is loaded from disk, as on every server start. A newly
+created singleplayer world runs its first session without them (tested with V1.6.8). Content that must work at once
+belongs in a mod: the Naturalist fur and teeth recipes of Dreamcraft V1.6.8 are in Beach Craft 3.4.11.

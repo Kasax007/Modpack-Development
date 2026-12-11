@@ -62,7 +62,7 @@ il.quest('storage', 'Shelves and Baskets', 0, -1.8, [
 il.quest('crops', 'Island Crops', 1.8, -3.6, [
     TIP + 'Wild &eSweet Potatoes&7, &eChili&7, &eBananas&7 and &eRice&7 grow on the palm, jungle, mangrove and volcanic isles (in newly explored chunks). Seeds also come with flotsam barrels, supply barrels, island chests and overworld shipwrecks.',
     TIP + 'Plant them on farmland or a crop plot; each has four stages. A raw chili gives 10 seconds of Fire Resistance.'],
-    [item('raft:sweet_potato'), item('raft:chili_pepper'), item('raft:banana'), item('raft:rice')], [give('minecraft:bone_meal', 16), rxp(80)],
+    [item('raft:sweet_potato'), item('raft:chili_pepper'), item('raft:banana'), item(['raft:rice', 'farmersdelight:rice'])], [give('minecraft:bone_meal', 16), rxp(80)],
     deps=['comfort'], icon='raft:banana')
 il.quest('sea_grapes', 'Sea Grapes', 0, -3.6, [
     TIP + '&eSea Grapes&7 grow under water in the Coral Shallows and the Glowing Lagoon. Plant them on sand or gravel in the sea; when ripe, right-click to pick 2 or 3 bunches - they grow back.'],
@@ -70,7 +70,7 @@ il.quest('sea_grapes', 'Sea Grapes', 0, -3.6, [
 il.quest('pot', 'The Cooking Pot', 3.6, -3.6, [
     TIP + 'Set the &eCooking Pot&7 on a campfire, fire, brazier, simple grill, magma or lava and add the ingredients one by one: it only takes what fits a dish and tells you what is still missing. It cooks in 10 seconds; serve with bowls. Sneak-use with an empty hand gives everything back.',
     TIP + '&eIsland Curry&7: cooked rice, chili, sweet potato and coconut (3 bowls, Regeneration). &eSeafood Chowder&7: a fish, crab claw or eel fillet, sweet potato, kelp and sea grapes (3 bowls, Water Breathing).'],
-    [item('raft:cooking_pot'), item('raft:island_curry')], [give('minecraft:bowl', 8), rxp(100)], deps=['crops'], icon='raft:island_curry')
+    [item(['raft:cooking_pot', 'farmersdelight:cooking_pot']), item('raft:island_curry')], [give('minecraft:bowl', 8), rxp(100)], deps=['crops'], icon='raft:island_curry')
 il.quest('trap', 'Fish Trap', 5.4, -3.6, [
     TIP + 'Put a &eFish Trap&7 in open water (at least 12 water blocks around it). Every 1 to 2 minutes it catches cod, salmon, tropical fish, crab claws, shells, kelp or sea grapes. Bait inside makes it twice as fast, and hoppers can empty it.'],
     [item('raft:fish_trap')], [give('raft:fish_bait', 8), rxp(80)], deps=['pot'])

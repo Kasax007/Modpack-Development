@@ -44,8 +44,13 @@ else:
 
 bad = []
 def chk_item(i, where):
+    if isinstance(i, list):   # any of these items (Quest Icons ItemSpec list)
+        for alt in i: chk_item(alt, where)
+        return
     if isinstance(i, dict): i = i.get('id', '')
-    if i.startswith('#'):
+    if i.startswith('@'):     # any item of a mod
+        if not any(x.startswith(i[1:] + ':') for x in items): bad.append((where, 'item mod', i))
+    elif i.startswith('#'):
         if i[1:] not in tags.get('item', ()): bad.append((where, 'item tag', i))
     elif i not in items: bad.append((where, 'item', i))
 

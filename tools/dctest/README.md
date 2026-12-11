@@ -21,7 +21,8 @@ A tiny Fabric mod that runs the whole pack in a client game test (`./gradlew run
     a screenshot and runs `/locate structure` there (the answers are in the log).
   - `-Pdump=FILE`: writes the ids the running pack has (items, mobs, advancements, structures, biomes, dimensions,
     tags) as JSON, logs whether the Dream Star recipes loaded and whether an item with components (a bookmarked
-    almanac) parses. `tools/qcheck.py --game FILE` checks the quests against the dump.
+    almanac) parses. `-Precipes=a,b` adds more recipe ids to that check (e.g. the recipes of
+    `wover-packs/dreamcraft-fixes`). `tools/qcheck.py --game FILE` checks the quests against the dump.
 
 ## Shots
 
