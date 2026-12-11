@@ -1,0 +1,11 @@
+{
+ "mods": {
+  "Beach Craft": 10222767
+ },
+ "packs": {
+  "Dreamcraft": {
+   "client": 10222901,
+   "server": 10222904
+  }
+ }
+}
