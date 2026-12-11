@@ -1,0 +1,211 @@
+"""weekly_upload.py PLAN.json STATE.json [--dry-run] : the weekly CurseForge round in one go.
+
+1. Upload every mod of the plan (skips those STATE already has).
+2. Wait until CurseForge approved them (file list status 4).
+3. Build each pack from its previous version with tools/repack.py (previous zips are downloaded from CurseForge),
+   with the new mod files in the manifest and the new jars in the server pack.
+4. Check that every manifest file downloads (HTTP 307), retrying while CurseForge still caches a 404.
+5. Upload each pack, then its server pack as additional file (parentFileID), and wait for the approval.
+
+The CurseForge token is never read here: the session's network proxy adds the X-Api-Token header for
+minecraft.curseforge.com. STATE.json keeps the file ids, so a second run continues where the first one stopped.
+Plan format: see tools/weekly/README.md.
+--dry-run uploads nothing: the mods keep the file ids the previous packs have, the packs are built and their manifests
+checked, then it stops (a check of the plan before the real run).
+"""
+import json, os, subprocess, sys, time, urllib.error, urllib.request, uuid, zipfile
+
+UA = {'User-Agent': 'Kasax007-release/1.0'}
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPACK = os.path.join(os.path.dirname(HERE), 'repack.py')
+
+
+def log(*a):
+    print(time.strftime('%H:%M:%S'), *a, flush=True)
+
+
+def upload(project, path, changelog_text, display, versions=None, relations=None, parent=None):
+    meta = {'changelog': changelog_text, 'changelogType': 'markdown', 'displayName': display, 'releaseType': 'release'}
+    if parent:
+        meta['parentFileID'] = parent
+    else:
+        meta['gameVersions'] = versions
+    if relations:
+        meta['relations'] = {'projects': relations}
+    b = uuid.uuid4().hex
+    ctype = 'application/java-archive' if path.endswith('.jar') else 'application/zip'
+    body = (f'--{b}\r\nContent-Disposition: form-data; name="metadata"\r\n\r\n{json.dumps(meta)}\r\n'
+            f'--{b}\r\nContent-Disposition: form-data; name="file"; filename="{os.path.basename(path)}"\r\n'
+            f'Content-Type: {ctype}\r\n\r\n').encode() + open(path, 'rb').read() + f'\r\n--{b}--\r\n'.encode()
+    req = urllib.request.Request(f'https://minecraft.curseforge.com/api/projects/{project}/upload-file', data=body, method='POST',
+                                 headers={'Content-Type': f'multipart/form-data; boundary={b}', **UA})
+    try:
+        with urllib.request.urlopen(req, timeout=1800) as r:
+            return json.loads(r.read().decode())['id'], None
+    except urllib.error.HTTPError as e:
+        return None, f'HTTP {e.code} {e.read().decode()[:300]}'
+
+
+def get_json(url):
+    for attempt in range(4):
+        try:
+            return json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60))
+        except Exception as e:
+            if attempt == 3:
+                raise
+            time.sleep(10)
+
+
+def status(project, file_id):
+    d = get_json(f'https://www.curseforge.com/api/v1/mods/{project}/files?pageIndex=0&pageSize=10&sort=dateCreated&sortDescending=true')
+    return next((f.get('status') for f in d.get('data', []) if f['id'] == file_id), None)
+
+
+def additional_status(project, parent, file_id):
+    d = get_json(f'https://www.curseforge.com/api/v1/mods/{project}/files/{parent}/additional-files')
+    return next((f.get('status') for f in d.get('data', []) if f['id'] == file_id), None)
+
+
+def wait_approved(check, what, minutes=120):
+    t0 = time.time()
+    while time.time() - t0 < minutes * 60:
+        s = check()
+        if s == 4:
+            log(what, 'approved')
+            return True
+        if s in (2, 5, 6):  # changes required, rejected, ...
+            log(what, 'NOT APPROVED, status', s)
+            return False
+        time.sleep(60)
+    log(what, f'not approved after {minutes} min')
+    return False
+
+
+def download_code(project, file_id):
+    class NoRedir(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *a, **k):
+            return None
+    try:
+        return urllib.request.build_opener(NoRedir).open(urllib.request.Request(
+            f'https://www.curseforge.com/api/v1/mods/{project}/files/{file_id}/download', headers=UA), timeout=30).status
+    except urllib.error.HTTPError as e:
+        return e.code
+    except Exception as e:
+        return str(e)[:40]
+
+
+def download(project, file_id, dst):
+    if os.path.exists(dst) and os.path.getsize(dst) > 0:
+        return dst
+    subprocess.run(['curl', '-sSL', '-A', UA['User-Agent'], '-o', dst + '.part',
+                    f'https://www.curseforge.com/api/v1/mods/{project}/files/{file_id}/download'], check=True)
+    os.replace(dst + '.part', dst)
+    return dst
+
+
+def main():
+    plan = json.load(open(sys.argv[1]))
+    state_path = sys.argv[2]
+    dry = '--dry-run' in sys.argv[3:]
+    state = json.load(open(state_path)) if os.path.exists(state_path) and not dry else {}
+    save = lambda: json.dump(state, open(state_path, 'w'), indent=1)
+    work = plan['work_dir']
+    os.makedirs(work, exist_ok=True)
+
+    if dry:
+        # the file ids the previous packs point to stand in for the new uploads
+        for p in plan['packs']:
+            prev_c = download(p['project'], p['prev_client'], os.path.join(work, f'{p["project"]}-{p["prev_client"]}.zip'))
+            man = {f['projectID']: f['fileID'] for f in json.loads(zipfile.ZipFile(prev_c).read('manifest.json'))['files']}
+            for pid, mod_name in p['files'].items():
+                state.setdefault('mods', {})[mod_name] = man[int(pid)]
+        for m in plan['mods']:
+            if not os.path.exists(m['jar']):
+                sys.exit(f'missing jar {m["jar"]}')
+        log('dry run, stand-in file ids:', state['mods'])
+    # 1. mods
+    for m in plan['mods']:
+        if m['name'] in state.get('mods', {}):
+            log(m['name'], 'already uploaded:', state['mods'][m['name']])
+            continue
+        if not os.path.exists(m['jar']):
+            sys.exit(f'missing jar {m["jar"]}')
+        fid, err = upload(m['project'], m['jar'], open(m['changelog'], encoding='utf-8').read(), m['display'],
+                          plan['versions'], plan.get('relations'))
+        if not fid:
+            sys.exit(f'{m["name"]}: upload failed: {err}')
+        state.setdefault('mods', {})[m['name']] = fid
+        save()
+        log(m['name'], 'uploaded', fid)
+    # 2. approvals
+    for m in plan['mods'] if not dry else []:
+        fid = state['mods'][m['name']]
+        if not wait_approved(lambda: status(m['project'], fid), f'{m["name"]} {fid}'):
+            sys.exit(1)
+
+    # 3.-5. packs
+    for p in plan['packs']:
+        ps = state.setdefault('packs', {}).setdefault(p['name'], {})
+        if ps.get('server'):
+            log(p['name'], 'already uploaded:', ps)
+            continue
+        prev_c = download(p['project'], p['prev_client'], os.path.join(work, f'{p["project"]}-{p["prev_client"]}.zip'))
+        prev_s = download(p['project'], p['prev_server'], os.path.join(work, f'{p["project"]}-{p["prev_server"]}.zip'))
+        args = [sys.executable, REPACK, prev_c, prev_s, p['version'], work]
+        for pid, mod_name in p['files'].items():
+            args += ['--file', pid, str(state['mods'][mod_name])]
+        for mod_name in p.get('server_jars', []):
+            args += ['--jar', next(m['jar'] for m in plan['mods'] if m['name'] == mod_name)]
+        if p.get('client_name'):
+            args += ['--client-name', p['client_name']]
+        if p.get('server_name'):
+            args += ['--server-name', p['server_name']]
+        out = subprocess.run(args, capture_output=True, text=True)
+        log(out.stdout.strip(), out.stderr.strip()[-500:])
+        if out.returncode != 0:
+            sys.exit(f'{p["name"]}: repack failed')
+        name = json.loads(zipfile.ZipFile(prev_c).read('manifest.json'))['name']
+        client_zip = os.path.join(work, p.get('client_name') or f'{name} {p["version"]}.zip')
+        server_zip = os.path.join(work, p.get('server_name') or f'{name} {p["version"]} Server Pack.zip')
+        files = json.loads(zipfile.ZipFile(client_zip).read('manifest.json'))['files']
+        for attempt in range(16):
+            bad = [(f['projectID'], f['fileID'], c) for f in files if (c := download_code(f['projectID'], f['fileID'])) != 307]
+            if not bad:
+                break
+            log(p['name'], 'manifest files not downloadable yet:', bad)
+            time.sleep(120)
+        if bad:
+            sys.exit(f'{p["name"]}: manifest files do not download: {bad}')
+        log(p['name'], f'all {len(files)} manifest files download')
+        changelog = open(p['changelog'], encoding='utf-8').read()
+        if dry:
+            log(p['name'], 'dry run: would upload', client_zip, 'and', server_zip, 'with', p['display'], '/', p['server_display'])
+            continue
+        if not ps.get('client'):
+            fid, err = upload(p['project'], client_zip, changelog, p['display'], plan['pack_versions'])
+            if not fid:
+                sys.exit(f'{p["name"]}: client upload failed: {err}')
+            ps['client'] = fid
+            save()
+            log(p['name'], 'client uploaded', fid)
+        server_changelog = p.get('server_changelog_text') or changelog
+        for attempt in range(5):
+            fid, err = upload(p['project'], server_zip, server_changelog, p['server_display'], parent=ps['client'])
+            if fid:
+                break
+            log(p['name'], 'server upload failed, retrying in a minute:', err)
+            time.sleep(60)
+        if not fid:
+            sys.exit(f'{p["name"]}: server upload failed: {err}')
+        ps['server'] = fid
+        save()
+        log(p['name'], 'server pack uploaded', fid)
+    for p in plan['packs'] if not dry else []:
+        ps = state['packs'][p['name']]
+        wait_approved(lambda: status(p['project'], ps['client']), f'{p["name"]} {ps["client"]}')
+        wait_approved(lambda: additional_status(p['project'], ps['client'], ps['server']), f'{p["name"]} server pack {ps["server"]}')
+    log('DONE', json.dumps(state))
+
+
+if __name__ == '__main__':
+    main()

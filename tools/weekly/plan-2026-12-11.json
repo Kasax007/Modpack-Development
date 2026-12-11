@@ -1,0 +1,37 @@
+{
+  "work_dir": "/tmp/claude-0/s/227496826151/scratchpad/weekly-2026-12-11",
+  "versions": [17045, 7499, 9638, 9639, 14454],
+  "pack_versions": [17045, 7499],
+  "relations": [{"slug": "fabric-api", "type": "requiredDependency"}],
+  "mods": [
+    {"name": "Quest Icons", "project": 690531,
+     "jar": "/home/user/Kasax_Quests_Items_Mod-1.19.2/build/libs/QuestIcons-1.3.6+26.3.jar",
+     "changelog": "/home/user/Kasax_Quests_Items_Mod-1.19.2/docs/curseforge/changelog-1.3.6+26.3.md",
+     "display": "Quest Icons 1.3.6 (Minecraft 26.3)"},
+    {"name": "Beach Craft", "project": 1010922,
+     "jar": "/home/user/Kasax_Raft_Mod/build/libs/raft-3.4.10+26.3.jar",
+     "changelog": "/home/user/Kasax_Raft_Mod/docs/curseforge/changelog-3.4.10+26.3.md",
+     "display": "Beach Craft 3.4.10 (Minecraft 26.3)"},
+    {"name": "Tamacraft", "project": 1758309,
+     "jar": "/home/user/tamagotchi/build/libs/tamacraft-1.3.6.jar",
+     "changelog": "/home/user/tamagotchi/docs/curseforge/changelog-1.3.6.md",
+     "display": "Tamacraft 1.3.6 (Minecraft 26.3)"},
+    {"name": "Challenge Craft", "project": 1508454,
+     "jar": "/home/user/Kasax_Challenge_Craft/build/libs/challengecraft-1.1.9.jar",
+     "changelog": "/home/user/Kasax_Challenge_Craft/docs/curseforge/changelog-1.1.9.md",
+     "display": "Challenge Craft 1.1.9"}
+  ],
+  "packs": [
+    {"name": "Dreamcraft", "project": 545167, "version": "V1.6.7", "prev_client": 10031246, "prev_server": 10031248,
+     "files": {"690531": "Quest Icons", "1010922": "Beach Craft", "1758309": "Tamacraft"},
+     "server_jars": ["Quest Icons", "Beach Craft", "Tamacraft"],
+     "changelog": "/home/user/Modpack-Development/docs/curseforge/changelog-26.3-V1.6.7.md",
+     "display": "Dreamcraft 26.3 V1.6.7", "server_display": "Dreamcraft 26.3 V1.6.7 Server Pack"},
+    {"name": "Challenge Craft modpack", "project": 1653698, "version": "v4.7", "prev_client": 10031069, "prev_server": 10031070,
+     "files": {"1508454": "Challenge Craft"}, "server_jars": ["Challenge Craft"],
+     "changelog": "/home/user/Archive/curseforge/modpack-changelog-v4.7.md",
+     "server_changelog_text": "Server pack for Challenge Craft 26.3-v4.7: Challenge Craft 1.1.9. To update an existing server, replace mods/challengecraft-*.jar.",
+     "display": "Challenge Craft 26.3-v4.7", "server_display": "Serverpack Challenge Craft 26.3-v4.7",
+     "client_name": "Challenge Craft 26.3-v4.7.zip", "server_name": "Serverpack Challenge Craft 26.3-v4.7.zip"}
+  ]
+}

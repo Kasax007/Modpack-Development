@@ -1,0 +1,21 @@
+# Weekly CurseForge round
+
+`weekly_upload.py PLAN.json STATE.json` uploads the mods of a plan, waits for CurseForge's approval, builds the packs
+from their previous versions with `../repack.py`, checks every manifest file (HTTP 307 on the download address),
+uploads each pack plus its server pack (as additional file) and waits for the approval. `STATE.json` keeps the file
+ids, so a second run continues where the first stopped and never uploads a file twice.
+
+The CurseForge token is not in any file: the session's network proxy adds the `X-Api-Token` header for
+`minecraft.curseforge.com` (a network secret of the cloud environment).
+
+Plan (`plan-<date>.json`):
+- `mods`: name, CurseForge project id, jar, changelog (markdown), display name. Game versions from `versions`
+  (26.3 = 17045, Fabric 7499, Client 9638, Server 9639, Java 25 14454), relations from `relations`.
+- `packs`: project, new version, the file ids of the previous client zip and server pack, `files` (project id of a mod
+  in the manifest → name of the mod in `mods`), `server_jars` (mods whose jar replaces the old one in the server pack),
+  changelog, display names, optional zip file names and server changelog text. Pack game versions: `pack_versions`.
+
+Before the run: build the jars (`./gradlew build -x test` with Java 25 in each mod repo) and commit the release branches.
+After it: mark the server packs on CurseForge by hand (the API has no field for it), create the Challenge Craft GitHub
+release (`gh api -X POST repos/Kasax007/Kasax_Challenge_Craft/actions/workflows/publish.yml/dispatches -f ref=<branch>`),
+fast-forward the `26.3` branches of Beach Craft, Quest Icons and Tamacraft.
