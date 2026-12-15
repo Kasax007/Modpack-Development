@@ -2,6 +2,7 @@ package net.kasax.dctest;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -20,14 +21,16 @@ import java.util.TreeSet;
 
 /**
  * Spell Engine and the hotbar keys (Discord question, 15.12.2026): "when I try to change to my sword I just use the
- * ability". Spell Engine puts the spells of the held weapon on "Spell Hotbar Slot 1-9". Those key mappings are unbound
- * by default and then fall back to the vanilla hotbar keys 1-9 (client config spell_hotbar_N_defer = HOTBAR_KEY_N),
- * and a hotbar key that belongs to a spell no longer selects its slot.
+ * ability". Spell Engine puts the spells of the held weapon on a spell hotbar. The first spell goes on the right mouse
+ * button when that is free; otherwise, and for every further spell, "Spell Hotbar Slot 1-9" is used. Those key mappings
+ * are unbound by default and then fall back to the vanilla hotbar keys 1-9 (client config spell_hotbar_N_defer =
+ * HOTBAR_KEY_N), and a hotbar key that belongs to a spell no longer selects its slot.
  *
- * The scene lists every item that brings spells (main hand), then, with one weapon whose spells sit on number keys:
- * A) default: press the number key of a spell slot, B) Spell Hotbar Slot keys bound to own keys, C) fallback set to
- * NONE in the config, D) the "Bypass Spell Hotbar" key held. It logs the selected hotbar slot after every press and
- * takes screenshots, also of Controls > Key Binds at the Spell Engine entries. Lines start with "[spellkeys]".
+ * Scenarios: 1) a dagger with a shield in the off hand (the ability moves to key 1), 2) bread or a torch in the off hand,
+ * 3) a fire staff with a spell book of three spells. Each with the defaults, and for 1 and 3 with own keys for the Spell
+ * Hotbar Slots, the fallback set to NONE and "Bypass Spell Hotbar" (Left Alt) held. It logs the selected hotbar slot
+ * and the spell that started after every key press and takes screenshots, also of Controls > Key Binds searched for
+ * "spell hotbar" (Controlling). -Pchecks=survey also lists the spell hotbar of every item. Lines start with "[spellkeys]".
  */
 public class SpellKeys {
     static void log(String f, Object... a) { PackTest.LOG.info("[spellkeys] " + f, a); }
@@ -103,7 +106,7 @@ public class SpellKeys {
     }
 
     /** Clear the Spell Engine cooldowns of all spells (client and server), so the next press can cast again. */
-    static void clearCooldowns(ClientGameTestContext ctx, net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext srv) {
+    static void clearCooldowns(ClientGameTestContext ctx, TestServerContext srv) {
         List<Object> ids = ctx.computeOnClient(mc -> {
             List<Object> l = new ArrayList<>();
             try {
@@ -162,7 +165,83 @@ public class SpellKeys {
         return r;
     }
 
+    /** Select a hotbar slot directly (the client syncs it to the server on the next tick), bypassing the number keys. */
+    static void select(ClientGameTestContext ctx, int slot) {
+        ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(slot));
+        ctx.waitTicks(5);
+    }
+
+    /** Put a spell book into the Trinkets slot "spell/book" (server side), like a player equips it. */
+    static void equipBook(TestServerContext srv, String itemCommandArg) {
+        srv.runCommand("item replace entity @p hotbar.8 with " + itemCommandArg);
+        srv.runOnServer(server -> {
+            var p = server.getPlayerList().getPlayers().get(0);
+            var stack = p.getInventory().getItem(8).copy();
+            p.getInventory().setItem(8, net.minecraft.world.item.ItemStack.EMPTY);
+            try {
+                Object att = cls("eu.pb4.trinkets.api.TrinketsApi").getMethod("getAttachment", net.minecraft.world.entity.LivingEntity.class).invoke(null, p);
+                Object inv = att.getClass().getMethod("getInventory", String.class).invoke(att, "spell/book");
+                if (inv == null) {
+                    log("book: no trinket inventory spell/book, have {}", att.getClass().getMethod("getInventories").invoke(att));
+                    return;
+                }
+                ((net.minecraft.world.Container) inv).setItem(0, stack);
+                log("book: equipped {} with {}", stack, stack.getComponents());
+            } catch (ReflectiveOperationException e) {
+                log("book: {}", e.toString());
+            }
+        });
+    }
+
+    static void unequipBook(TestServerContext srv) {
+        srv.runOnServer(server -> {
+            var p = server.getPlayerList().getPlayers().get(0);
+            try {
+                Object att = cls("eu.pb4.trinkets.api.TrinketsApi").getMethod("getAttachment", net.minecraft.world.entity.LivingEntity.class).invoke(null, p);
+                Object inv = att.getClass().getMethod("getInventory", String.class).invoke(att, "spell/book");
+                if (inv != null) ((net.minecraft.world.Container) inv).setItem(0, net.minecraft.world.item.ItemStack.EMPTY);
+            } catch (ReflectiveOperationException e) {
+                log("book: {}", e.toString());
+            }
+        });
+    }
+
+    static void bindSpellKeys(ClientGameTestContext ctx, int[] keys) {
+        ctx.runOnClient(mc -> {
+            try {
+                for (int i = 1; i <= 9; i++)
+                    seKey("spell_hotbar_" + i).setKey(keys == null ? InputConstants.UNKNOWN : InputConstants.Type.KEYBOARD.getOrCreate(keys[i - 1]));
+                KeyMapping.resetMapping();
+            } catch (ReflectiveOperationException e) {
+                log("bind: {}", e.toString());
+            }
+        });
+    }
+
+    static void fallback(ClientGameTestContext ctx, boolean none) {
+        ctx.runOnClient(mc -> {
+            try {
+                for (int i = 1; i <= 9; i++) setDefer(i, none ? "NONE" : "HOTBAR_KEY_" + i);
+            } catch (ReflectiveOperationException e) {
+                log("fallback: {}", e.toString());
+            }
+        });
+    }
+
+    /** The common case of the question: a sword in slot 1, a weapon with an ability in slot 2, something in the off hand. */
+    static void setup(ClientGameTestContext ctx, TestServerContext srv, String weapon, String offhand) {
+        srv.runCommand("clear @p");
+        String[] bar = {"minecraft:iron_sword", weapon, "minecraft:diamond_sword", "minecraft:golden_sword", "minecraft:stone_sword",
+                "minecraft:wooden_sword", "minecraft:netherite_sword", "minecraft:iron_axe", "minecraft:torch"};
+        for (int i = 0; i < bar.length; i++) srv.runCommand("item replace entity @p hotbar." + i + " with " + bar[i]);
+        srv.runCommand("item replace entity @p weapon.offhand with " + (offhand == null ? "minecraft:air" : offhand));
+        ctx.waitTicks(10);
+        select(ctx, 1);
+        ctx.waitTicks(10);
+    }
+
     static void run(ClientGameTestContext ctx) {
+        String checks = System.getProperty("dc.checks", "");
         try (TestSingleplayerContext sp = ctx.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> {
             s.setSeed("dreamcraft");
             s.setGameMode(WorldCreationUiState.SelectedGameMode.SURVIVAL);
@@ -184,178 +263,81 @@ public class SpellKeys {
             srv.runCommand("effect give @p minecraft:resistance infinite 4 true");
             srv.runCommand("effect give @p minecraft:saturation infinite 1 true");
             ctx.waitTicks(40);
-
-            // Key bindings of the pack: who uses which key (to suggest free keys), and the Spell Engine ones.
             ctx.runOnClient(mc -> {
-                TreeSet<String> used = new TreeSet<>();
-                for (KeyMapping km : mc.options.keyMappings) {
-                    String cur = km.saveString();
-                    used.add(cur);
-                    if (km.getName().startsWith("keybindings.spell_engine") || km.getName().startsWith("key.hotbar"))
-                        log("binding {} = {} ({}), default {}", km.getName(), cur, km.getTranslatedKeyMessage().getString(), km.getDefaultKey().getName());
-                }
-                List<String> free = new ArrayList<>();
-                for (char c = 'a'; c <= 'z'; c++) if (!used.contains("key.keyboard." + c)) free.add(String.valueOf(c));
-                for (String m : List.of("key.mouse.4", "key.mouse.5", "key.mouse.middle", "key.keyboard.left.alt", "key.keyboard.caps.lock"))
-                    if (!used.contains(m)) free.add(m);
-                log("free keys (no binding of any mod): {}", free);
-                for (KeyMapping km : mc.options.keyMappings) {
-                    String cur = km.saveString();
-                    if (cur.matches("key\\.keyboard\\.[a-z]") || cur.startsWith("key.mouse.4") || cur.startsWith("key.mouse.5"))
-                        log("used: {} = {}", cur, km.getName());
-                }
+                for (KeyMapping km : mc.options.keyMappings)
+                    if (km.getName().startsWith("keybindings.spell_engine"))
+                        log("binding {} = {} ({})", km.getName(), km.saveString(), km.getTranslatedKeyMessage().getString());
             });
-
-            // 1) Every item that brings spells in the main hand.
-            List<String> candidates = ctx.computeOnClient(mc -> {
-                List<String> l = new ArrayList<>();
-                for (Item item : BuiltInRegistries.ITEM) {
-                    for (TypedDataComponent<?> c : item.components()) {
-                        var id = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(c.type());
-                        if (id != null && id.getNamespace().equals("spell_engine")) {
-                            l.add(BuiltInRegistries.ITEM.getKey(item).toString());
-                            break;
-                        }
-                    }
-                }
-                return l;
-            });
-            log("{} items with spell_engine components", candidates.size());
-            Map<String, List<String>> bars = new LinkedHashMap<>();
-            String weapon = null;
-            int bestNumberKeys = 0;
-            for (String id : candidates) {
-                srv.runCommand("item replace entity @p weapon.mainhand with " + id);
-                ctx.waitTicks(3);
-                List<String> bar = ctx.computeOnClient(SpellKeys::hotbar);
-                if (bar.isEmpty()) continue;
-                bars.put(id, bar);
-                long numberKeys = bar.stream().filter(s -> s.contains("key.hotbar.")).count();
-                log("item {}: {}", id, bar);
-                boolean melee = id.contains("sword") || id.contains("axe") || id.contains("dagger") || id.contains("sickle")
-                        || id.contains("glaive") || id.contains("hammer") || id.contains("mace") || id.contains("spear") || id.contains("claymore");
-                if (numberKeys > bestNumberKeys || (numberKeys == bestNumberKeys && numberKeys > 0 && melee && weapon != null && !weapon.matches(".*(sword|axe|dagger|sickle|glaive|hammer|mace|spear|claymore).*"))) {
-                    bestNumberKeys = (int) numberKeys;
-                    weapon = id;
-                }
-            }
-            long onNumbers = bars.values().stream().filter(b -> b.stream().anyMatch(s -> s.contains("key.hotbar."))).count();
-            log("{} items show a spell hotbar, {} of them put spells on the number keys", bars.size(), onNumbers);
-            if (weapon == null) {
-                log("no item puts spells on number keys - nothing to test");
-                return;
-            }
-            log("test weapon {} ({} spells on number keys)", weapon, bestNumberKeys);
-
-            // 2) Hotbar: the weapon in slot 1, swords in slots 2-9.
-            srv.runCommand("clear @p");
-            ctx.waitTicks(5);
-            ctx.getInput().pressKey(InputConstants.KEY_1);
-            ctx.waitTicks(5);
-            srv.runCommand("item replace entity @p hotbar.0 with " + weapon);
-            String[] swords = {"minecraft:iron_sword", "minecraft:diamond_sword", "minecraft:golden_sword", "minecraft:stone_sword",
-                    "minecraft:wooden_sword", "minecraft:netherite_sword", "minecraft:iron_axe", "minecraft:bow"};
-            for (int i = 0; i < swords.length; i++) srv.runCommand("item replace entity @p hotbar." + (i + 1) + " with " + swords[i]);
-            ctx.waitTicks(20);
-            log("A) default hotbar with {}: {}", weapon, ctx.computeOnClient(SpellKeys::hotbar));
-            ctx.takeScreenshot("sk_01_default_hotbar");
+            if (checks.contains("survey")) survey(ctx, srv);
             List<String> results = new ArrayList<>();
-            int[] numberKeys = {InputConstants.KEY_2, InputConstants.KEY_3, InputConstants.KEY_4};
-            for (int k = 0; k < numberKeys.length; k++) {
-                ctx.getInput().pressKey(InputConstants.KEY_1);
-                ctx.waitTicks(5);
-                results.add(press(ctx, numberKeys[k], "A) default, key " + (k + 2)));
-                if (k == 0) ctx.takeScreenshot("sk_02_default_after_key2");
-            }
-            // Scroll wheel still switches (it does not go through the hotbar keys).
-            ctx.getInput().pressKey(InputConstants.KEY_1);
-            ctx.waitTicks(5);
-            int s0 = selected(ctx);
-            ctx.getInput().scroll(-1);
-            ctx.waitTicks(3);
-            log("A) default, mouse wheel: slot {} -> {}", s0 + 1, selected(ctx) + 1);
+            int[] own = {InputConstants.KEY_X, InputConstants.KEY_Z, InputConstants.KEY_CAPSLOCK, InputConstants.KEY_V,
+                    InputConstants.KEY_B, InputConstants.KEY_N, InputConstants.KEY_M, InputConstants.KEY_COMMA, InputConstants.KEY_PERIOD};
 
-            // D) the Bypass Spell Hotbar key (default key code 226) while pressing 2
-            clearCooldowns(ctx, srv);
-            ctx.getInput().pressKey(InputConstants.KEY_1);
-            ctx.waitTicks(5);
-            ctx.runOnClient(mc -> {
-                try {
-                    KeyMapping bypass = seKey("bypass_spell_hotbar");
-                    log("D) bypass key: {} ({}), default {}", bypass.saveString(), bypass.getTranslatedKeyMessage().getString(), bypass.getDefaultKey());
-                    bypass.setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_LALT));
-                    KeyMapping.resetMapping();
-                } catch (ReflectiveOperationException e) {
-                    log("D) bypass key: {}", e.toString());
-                }
-            });
+            // 1) Shield in the off hand: the ability of the dagger moves from the right mouse button to key 1.
+            String weapon = "rogues:iron_dagger";
+            setup(ctx, srv, weapon, "minecraft:shield");
+            log("1 shield: hotbar {}", ctx.computeOnClient(SpellKeys::hotbar));
+            ctx.takeScreenshot("sk_01_dagger_shield");
+            results.add(press(ctx, InputConstants.KEY_1, "1 dagger + shield, default, key 1 (sword is in slot 1)"));
+            ctx.takeScreenshot("sk_02_dagger_shield_after_key1");
+            select(ctx, 1);
             ctx.getInput().holdKey(InputConstants.KEY_LALT);
             ctx.waitTicks(2);
-            results.add(press(ctx, InputConstants.KEY_2, "D) Bypass Spell Hotbar bound to Left Alt and held, key 2"));
+            results.add(press(ctx, InputConstants.KEY_1, "1 dagger + shield, Left Alt (Bypass Spell Hotbar) held, key 1"));
             ctx.getInput().releaseKey(InputConstants.KEY_LALT);
             ctx.waitTicks(2);
+            // own key for Spell Hotbar Slot 1..9 (X, Z, Caps Lock, ...)
+            clearCooldowns(ctx, srv);
+            bindSpellKeys(ctx, own);
+            select(ctx, 1);
+            ctx.waitTicks(10);
+            log("1 shield, own keys: hotbar {}", ctx.computeOnClient(SpellKeys::hotbar));
+            ctx.takeScreenshot("sk_03_dagger_shield_own_keys");
+            results.add(press(ctx, InputConstants.KEY_1, "1 dagger + shield, own keys, key 1"));
+            select(ctx, 1);
+            results.add(press(ctx, InputConstants.KEY_X, "1 dagger + shield, own keys, key X (Spell Hotbar Slot 1)"));
+            // fallback NONE, no own keys
+            bindSpellKeys(ctx, null);
+            fallback(ctx, true);
+            clearCooldowns(ctx, srv);
+            select(ctx, 1);
+            ctx.waitTicks(10);
+            log("1 shield, fallback NONE: hotbar {}", ctx.computeOnClient(SpellKeys::hotbar));
+            results.add(press(ctx, InputConstants.KEY_1, "1 dagger + shield, fallback NONE, key 1"));
+            fallback(ctx, false);
 
-            // B) own keys for the Spell Hotbar Slots: R? Combat Roll uses it, so take free letters from the dump (Z X C V B N),
-            // set like a player does in Controls > Key Binds.
-            ctx.runOnClient(mc -> {
-                try {
-                    int[] keys = {InputConstants.KEY_Z, InputConstants.KEY_X, InputConstants.KEY_C, InputConstants.KEY_V,
-                            InputConstants.KEY_B, InputConstants.KEY_N, InputConstants.KEY_M, InputConstants.KEY_COMMA, InputConstants.KEY_PERIOD};
-                    for (int i = 1; i <= 9; i++) seKey("spell_hotbar_" + i).setKey(InputConstants.Type.KEYBOARD.getOrCreate(keys[i - 1]));
-                    KeyMapping.resetMapping();
-                } catch (ReflectiveOperationException e) {
-                    log("B) {}", e.toString());
-                }
-            });
+            // 2) Food in the off hand: same thing.
             clearCooldowns(ctx, srv);
-            ctx.getInput().pressKey(InputConstants.KEY_1);
-            ctx.waitTicks(20);
-            log("B) own keys: {}", ctx.computeOnClient(SpellKeys::hotbar));
-            ctx.takeScreenshot("sk_03_own_keys_hotbar");
-            for (int k = 0; k < numberKeys.length; k++) {
-                ctx.getInput().pressKey(InputConstants.KEY_1);
-                ctx.waitTicks(5);
-                results.add(press(ctx, numberKeys[k], "B) own keys, key " + (k + 2)));
-            }
-            ctx.getInput().pressKey(InputConstants.KEY_1);
-            ctx.waitTicks(5);
+            setup(ctx, srv, weapon, "minecraft:bread 16");
+            log("2 bread: hotbar {}", ctx.computeOnClient(SpellKeys::hotbar));
+            results.add(press(ctx, InputConstants.KEY_1, "2 dagger + bread, default, key 1"));
+            // nothing usable in the off hand: the ability stays on the right mouse button
             clearCooldowns(ctx, srv);
-            results.add(press(ctx, InputConstants.KEY_X, "B) own keys, key X (Spell Hotbar Slot 2)"));
-            ctx.takeScreenshot("sk_04_own_keys_cast_x");
-            ctx.getInput().pressKey(InputConstants.KEY_1);
-            ctx.waitTicks(5);
-            results.add(press(ctx, InputConstants.KEY_C, "B) own keys, key C (Spell Hotbar Slot 3)"));
+            setup(ctx, srv, weapon, "minecraft:torch 16");
+            log("2 torch: hotbar {}", ctx.computeOnClient(SpellKeys::hotbar));
+            results.add(press(ctx, InputConstants.KEY_1, "2 dagger + torch, default, key 1"));
 
-            // C) no own keys, fallback NONE in the Spell Engine config
-            ctx.runOnClient(mc -> {
-                try {
-                    for (int i = 1; i <= 9; i++) {
-                        seKey("spell_hotbar_" + i).setKey(InputConstants.UNKNOWN);
-                        setDefer(i, "NONE");
-                    }
-                    KeyMapping.resetMapping();
-                } catch (ReflectiveOperationException e) {
-                    log("C) {}", e.toString());
-                }
-            });
+            // 3) A spell book with three spells and a fire staff: spells 2 and 3 on keys 2 and 3.
             clearCooldowns(ctx, srv);
-            ctx.getInput().pressKey(InputConstants.KEY_1);
+            setup(ctx, srv, "wizards:staff_fire", null);
+            equipBook(srv, "spell_engine:spell_book[spell_engine:spell_container={access:\"MAGIC\",pool:\"wizards:fire\",slot:\"spell/book\",max_spell_count:3,spell_ids:[\"wizards:fire_breath\",\"wizards:fire_meteor\",\"wizards:fire_wall\"]}]");
             ctx.waitTicks(20);
-            log("C) fallback NONE: {}", ctx.computeOnClient(SpellKeys::hotbar));
-            ctx.takeScreenshot("sk_05_fallback_none_hotbar");
-            for (int k = 0; k < numberKeys.length; k++) {
-                ctx.getInput().pressKey(InputConstants.KEY_1);
-                ctx.waitTicks(5);
-                results.add(press(ctx, numberKeys[k], "C) fallback NONE, key " + (k + 2)));
-            }
-            // back to the defaults for the screenshots of the menus
-            ctx.runOnClient(mc -> {
-                try {
-                    for (int i = 1; i <= 9; i++) setDefer(i, "HOTBAR_KEY_" + i);
-                } catch (ReflectiveOperationException e) {
-                    log("reset {}", e.toString());
-                }
-            });
+            select(ctx, 1);
+            ctx.waitTicks(10);
+            log("3 book: hotbar {}", ctx.computeOnClient(SpellKeys::hotbar));
+            ctx.takeScreenshot("sk_04_staff_book");
+            results.add(press(ctx, InputConstants.KEY_3, "3 staff + spell book, default, key 3 (diamond sword in slot 3)"));
+            clearCooldowns(ctx, srv);
+            bindSpellKeys(ctx, own);
+            select(ctx, 1);
+            ctx.waitTicks(10);
+            log("3 book, own keys: hotbar {}", ctx.computeOnClient(SpellKeys::hotbar));
+            ctx.takeScreenshot("sk_05_staff_book_own_keys");
+            results.add(press(ctx, InputConstants.KEY_3, "3 staff + spell book, own keys, key 3"));
+            select(ctx, 1);
+            results.add(press(ctx, InputConstants.KEY_Z, "3 staff + spell book, own keys, key Z (Spell Hotbar Slot 2)"));
+            bindSpellKeys(ctx, null);
+            unequipBook(srv);
 
             // Controls > Key Binds like a player opens it (the Controlling mod replaces that screen and has a search box)
             ctx.setScreen(() -> new net.minecraft.client.gui.screens.options.controls.ControlsScreen(null, Minecraft.getInstance().options));
@@ -403,5 +385,33 @@ public class SpellKeys {
             for (String r : results) log("  {}", r);
         }
         log("done");
+    }
+
+    /** Every item that brings spells in the main hand, with its spell hotbar (-Pchecks=survey). */
+    static void survey(ClientGameTestContext ctx, TestServerContext srv) {
+        List<String> candidates = ctx.computeOnClient(mc -> {
+            List<String> l = new ArrayList<>();
+            for (Item item : BuiltInRegistries.ITEM) {
+                for (TypedDataComponent<?> c : item.components()) {
+                    var id = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(c.type());
+                    if (id != null && id.getNamespace().equals("spell_engine")) {
+                        l.add(BuiltInRegistries.ITEM.getKey(item).toString());
+                        break;
+                    }
+                }
+            }
+            return l;
+        });
+        int shown = 0, numbers = 0;
+        for (String id : candidates) {
+            srv.runCommand("item replace entity @p weapon.mainhand with " + id);
+            ctx.waitTicks(3);
+            List<String> bar = ctx.computeOnClient(SpellKeys::hotbar);
+            if (bar.isEmpty()) continue;
+            shown++;
+            if (bar.stream().anyMatch(s -> s.contains("key.hotbar."))) numbers++;
+            log("item {}: {}", id, bar);
+        }
+        log("survey: {} items with spell_engine components, {} show a spell hotbar, {} put spells on number keys", candidates.size(), shown, numbers);
     }
 }
