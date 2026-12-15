@@ -57,6 +57,10 @@ public class PackTest implements FabricClientGameTest {
             qrunScene(ctx, scene);
             return;
         }
+        if (scene.equals("spellkeys")) {
+            SpellKeys.run(ctx);
+            return;
+        }
         if (scene.equals("market")) {
             marketScene(ctx);
             return;

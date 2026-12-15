@@ -60,6 +60,10 @@ A tiny Fabric mod that runs the whole pack in a client game test (`./gradlew run
   natural spawns per biome.
 - `-Pscene=market`: places a Farming for Blockheads market, opens it with the use key and logs what the client
   menu received (recipes, filtered recipes, categories) and how many market recipes and displays the server has.
+- `-Pscene=spellkeys`: `SpellKeys` checks Spell Engine against the hotbar keys (Discord question 15.12.2026: the
+  number keys cast weapon abilities instead of switching slots). It lists every item that puts spells on the number
+  keys, then presses 2-4 with such a weapon: default, with own keys for "Spell Hotbar Slot 1-9", with the fallback
+  set to NONE and with "Bypass Spell Hotbar" held. Also screenshots of Controls > Key Binds. `[spellkeys]` lines.
 - `-Pscene=bccheck -Pout=DIR [-Pchecks=deck,hammock,compressor,sounds,boss,structures,trench,pets,dreamstar]`:
   `BcCheck` runs the Beach Craft / Dreamcraft checklist tests (raft deck carrying in turns, hammock, compressor crank,
   Leviathan fight in survival, trench mobs, natural structures, Tamagotchi pet homes, Dream Star, sounds).
