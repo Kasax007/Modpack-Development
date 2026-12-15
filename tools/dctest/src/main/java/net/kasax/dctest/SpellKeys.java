@@ -140,27 +140,72 @@ public class SpellKeys {
         ctx.waitTicks(5);
     }
 
-    /** Press a key the way a player taps it, then report which hotbar slot is selected and which spell started. */
-    static String press(ClientGameTestContext ctx, int key, String label) {
+    static Object casterCall(Object player, String method) throws ReflectiveOperationException {
+        return cls("net.spell_engine.internals.casting.SpellCaster$Player").getMethod(method).invoke(player);
+    }
+
+    /** All spells cooling down for the player on the server (the cast really happened there). */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    static List<String> serverCooling(TestServerContext srv) {
+        return srv.computeOnServer(server -> {
+            List<String> out = new ArrayList<>();
+            try {
+                var p = server.getPlayerList().getPlayers().get(0);
+                Object cdm = casterCall(p, "getCooldownManager");
+                var isCooling = cdm.getClass().getMethod("isCoolingDown", Holder.class);
+                for (var r : server.registryAccess().registries().toList()) {
+                    if (!r.key().toString().contains("spell_engine:spell")) continue;
+                    for (Object h : (Iterable<Object>) ((net.minecraft.core.Registry) r.value()).listElements()::iterator) {
+                        if ((Boolean) isCooling.invoke(cdm, h))
+                            out.add(((Holder<?>) h).unwrapKey().map(k -> { String t = k.toString(); int i = t.lastIndexOf(" / "); return i >= 0 ? t.substring(i + 3, t.length() - 1) : t; }).orElse("?"));
+                    }
+                }
+            } catch (ReflectiveOperationException e) {
+                out.add("ERROR " + e);
+            }
+            return out;
+        });
+    }
+
+    static String hudError(Minecraft mc) {
+        try {
+            Class<?> hm = cls("net.spell_engine.client.gui.HudMessages");
+            Object st = hm.getMethod("currentError").invoke(hm.getField("INSTANCE").get(null));
+            if (st == null) return "";
+            for (var f : st.getClass().getDeclaredFields()) {
+                f.setAccessible(true);
+                Object v = f.get(st);
+                if (v instanceof net.minecraft.network.chat.Component c) return c.getString();
+            }
+            return String.valueOf(st);
+        } catch (ReflectiveOperationException e) {
+            return "hud ERROR " + e;
+        }
+    }
+
+    /** Press a key the way a player taps it, then report which hotbar slot is selected and which spell was cast. */
+    static String press(ClientGameTestContext ctx, TestServerContext srv, int key, String label) {
         int before = selected(ctx);
-        List<String> coolingBefore = ctx.computeOnClient(SpellKeys::cooling);
+        List<String> coolingBefore = serverCooling(srv);
         ctx.getInput().pressKey(key);
         ctx.waitTicks(2);
         String casting = ctx.computeOnClient(mc -> {
             try {
-                Object proc = mc.player.getClass().getMethod("getSpellCastProcess").invoke(mc.player);
-                return proc == null ? "" : "casting";
+                return casterCall(mc.player, "getSpellCastProcess") == null ? "" : "casting";
             } catch (ReflectiveOperationException e) {
                 return "cast state unknown (" + e.getClass().getSimpleName() + ")";
             }
         });
-        ctx.waitTicks(6);
-        List<String> started = new ArrayList<>(ctx.computeOnClient(SpellKeys::cooling));
+        String hud = ctx.computeOnClient(SpellKeys::hudError);
+        ctx.waitTicks(8);
+        List<String> started = new ArrayList<>(serverCooling(srv));
         started.removeAll(coolingBefore);
         int after = selected(ctx);
         String r = label + ": slot " + (before + 1) + " -> " + (after + 1)
-                + (started.isEmpty() && casting.isEmpty() ? ", no spell" : ", spell: " + casting + " " + started);
+                + (started.isEmpty() && casting.isEmpty() ? ", no spell" : ", spell cast: " + casting + " " + started)
+                + (hud.isEmpty() ? "" : ", HUD: " + hud);
         log("{}", r);
+        if (coolingBefore.stream().anyMatch(x -> x.startsWith("ERROR"))) log("  cooldown check failed: {}", coolingBefore);
         ctx.waitTicks(30); // let a short cast finish before the next press
         return r;
     }
@@ -262,6 +307,7 @@ public class SpellKeys {
             srv.runCommand("clear @p");
             srv.runCommand("effect give @p minecraft:resistance infinite 4 true");
             srv.runCommand("effect give @p minecraft:saturation infinite 1 true");
+            ctx.runOnClient(mc -> mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN));
             ctx.waitTicks(40);
             ctx.runOnClient(mc -> {
                 for (KeyMapping km : mc.options.keyMappings)
@@ -278,13 +324,50 @@ public class SpellKeys {
             setup(ctx, srv, weapon, "minecraft:shield");
             log("1 shield: hotbar {}", ctx.computeOnClient(SpellKeys::hotbar));
             ctx.takeScreenshot("sk_01_dagger_shield");
-            results.add(press(ctx, InputConstants.KEY_1, "1 dagger + shield, default, key 1 (sword is in slot 1)"));
+            results.add(press(ctx, srv, InputConstants.KEY_1, "1 dagger + shield, default, key 1 (sword is in slot 1)"));
             ctx.takeScreenshot("sk_02_dagger_shield_after_key1");
             select(ctx, 1);
             ctx.getInput().holdKey(InputConstants.KEY_LALT);
             ctx.waitTicks(2);
-            results.add(press(ctx, InputConstants.KEY_1, "1 dagger + shield, Left Alt (Bypass Spell Hotbar) held, key 1"));
+            ctx.runOnClient(mc -> {
+                try {
+                    log("bypass held: isDown={}, key {}", seKey("bypass_spell_hotbar").isDown(), seKey("bypass_spell_hotbar").saveString());
+                } catch (ReflectiveOperationException e) {
+                    log("bypass: {}", e.toString());
+                }
+            });
+            results.add(press(ctx, srv, InputConstants.KEY_1, "1 dagger + shield, Left Alt (Bypass Spell Hotbar) held, key 1"));
             ctx.getInput().releaseKey(InputConstants.KEY_LALT);
+            ctx.waitTicks(2);
+            // the same with the bypass on a letter key (G), to see whether Alt itself is the problem
+            ctx.runOnClient(mc -> {
+                try {
+                    seKey("bypass_spell_hotbar").setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_G));
+                    KeyMapping.resetMapping();
+                } catch (ReflectiveOperationException e) {
+                    log("bypass: {}", e.toString());
+                }
+            });
+            select(ctx, 1);
+            ctx.getInput().holdKey(InputConstants.KEY_G);
+            ctx.waitTicks(2);
+            ctx.runOnClient(mc -> {
+                try {
+                    log("bypass G held: isDown={}", seKey("bypass_spell_hotbar").isDown());
+                } catch (ReflectiveOperationException e) {
+                    log("bypass: {}", e.toString());
+                }
+            });
+            results.add(press(ctx, srv, InputConstants.KEY_1, "1 dagger + shield, Bypass Spell Hotbar on G and held, key 1"));
+            ctx.getInput().releaseKey(InputConstants.KEY_G);
+            ctx.runOnClient(mc -> {
+                try {
+                    seKey("bypass_spell_hotbar").setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_LALT));
+                    KeyMapping.resetMapping();
+                } catch (ReflectiveOperationException e) {
+                    log("bypass: {}", e.toString());
+                }
+            });
             ctx.waitTicks(2);
             // own key for Spell Hotbar Slot 1..9 (X, Z, Caps Lock, ...)
             clearCooldowns(ctx, srv);
@@ -293,9 +376,9 @@ public class SpellKeys {
             ctx.waitTicks(10);
             log("1 shield, own keys: hotbar {}", ctx.computeOnClient(SpellKeys::hotbar));
             ctx.takeScreenshot("sk_03_dagger_shield_own_keys");
-            results.add(press(ctx, InputConstants.KEY_1, "1 dagger + shield, own keys, key 1"));
+            results.add(press(ctx, srv, InputConstants.KEY_1, "1 dagger + shield, own keys, key 1"));
             select(ctx, 1);
-            results.add(press(ctx, InputConstants.KEY_X, "1 dagger + shield, own keys, key X (Spell Hotbar Slot 1)"));
+            results.add(press(ctx, srv, InputConstants.KEY_X, "1 dagger + shield, own keys, key X (Spell Hotbar Slot 1)"));
             // fallback NONE, no own keys
             bindSpellKeys(ctx, null);
             fallback(ctx, true);
@@ -303,19 +386,19 @@ public class SpellKeys {
             select(ctx, 1);
             ctx.waitTicks(10);
             log("1 shield, fallback NONE: hotbar {}", ctx.computeOnClient(SpellKeys::hotbar));
-            results.add(press(ctx, InputConstants.KEY_1, "1 dagger + shield, fallback NONE, key 1"));
+            results.add(press(ctx, srv, InputConstants.KEY_1, "1 dagger + shield, fallback NONE, key 1"));
             fallback(ctx, false);
 
             // 2) Food in the off hand: same thing.
             clearCooldowns(ctx, srv);
             setup(ctx, srv, weapon, "minecraft:bread 16");
             log("2 bread: hotbar {}", ctx.computeOnClient(SpellKeys::hotbar));
-            results.add(press(ctx, InputConstants.KEY_1, "2 dagger + bread, default, key 1"));
+            results.add(press(ctx, srv, InputConstants.KEY_1, "2 dagger + bread, default, key 1"));
             // nothing usable in the off hand: the ability stays on the right mouse button
             clearCooldowns(ctx, srv);
             setup(ctx, srv, weapon, "minecraft:torch 16");
             log("2 torch: hotbar {}", ctx.computeOnClient(SpellKeys::hotbar));
-            results.add(press(ctx, InputConstants.KEY_1, "2 dagger + torch, default, key 1"));
+            results.add(press(ctx, srv, InputConstants.KEY_1, "2 dagger + torch, default, key 1"));
 
             // 3) A spell book with three spells and a fire staff: spells 2 and 3 on keys 2 and 3.
             clearCooldowns(ctx, srv);
@@ -326,36 +409,25 @@ public class SpellKeys {
             ctx.waitTicks(10);
             log("3 book: hotbar {}", ctx.computeOnClient(SpellKeys::hotbar));
             ctx.takeScreenshot("sk_04_staff_book");
-            results.add(press(ctx, InputConstants.KEY_3, "3 staff + spell book, default, key 3 (diamond sword in slot 3)"));
+            results.add(press(ctx, srv, InputConstants.KEY_3, "3 staff + spell book, default, key 3 (diamond sword in slot 3)"));
             clearCooldowns(ctx, srv);
             bindSpellKeys(ctx, own);
             select(ctx, 1);
             ctx.waitTicks(10);
             log("3 book, own keys: hotbar {}", ctx.computeOnClient(SpellKeys::hotbar));
             ctx.takeScreenshot("sk_05_staff_book_own_keys");
-            results.add(press(ctx, InputConstants.KEY_3, "3 staff + spell book, own keys, key 3"));
+            results.add(press(ctx, srv, InputConstants.KEY_3, "3 staff + spell book, own keys, key 3"));
             select(ctx, 1);
-            results.add(press(ctx, InputConstants.KEY_Z, "3 staff + spell book, own keys, key Z (Spell Hotbar Slot 2)"));
+            results.add(press(ctx, srv, InputConstants.KEY_Z, "3 staff + spell book, own keys, key Z (Spell Hotbar Slot 2)"));
             bindSpellKeys(ctx, null);
             unequipBook(srv);
 
-            // Controls > Key Binds like a player opens it (the Controlling mod replaces that screen and has a search box)
-            ctx.setScreen(() -> new net.minecraft.client.gui.screens.options.controls.ControlsScreen(null, Minecraft.getInstance().options));
-            ctx.waitTicks(10);
-            double[] btn = ctx.computeOnClient(mc -> {
-                for (var w : net.fabricmc.fabric.api.client.screen.v1.Screens.getWidgets(mc.gui.screen()))
-                    if (w.getMessage().getString().startsWith("Key Binds"))
-                        return new double[]{w.getX() + w.getWidth() / 2.0, w.getY() + w.getHeight() / 2.0, mc.getWindow().getGuiScale()};
-                return null;
-            });
-            if (btn != null) {
-                ctx.getInput().setCursorPos(btn[0] * btn[2], btn[1] * btn[2]);
-                ctx.waitTicks(2);
-                ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
-                ctx.waitTicks(15);
-            } else {
-                log("controls: no Key Binds button");
-            }
+            // Controls > Key Binds (Controlling swaps in its own screen with a search box when the screen opens)
+            ctx.runOnClient(mc -> mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.FULL));
+            ctx.setScreen(() -> new net.minecraft.client.gui.screens.options.controls.KeyBindsScreen(
+                    new net.minecraft.client.gui.screens.options.controls.ControlsScreen(null, Minecraft.getInstance().options),
+                    Minecraft.getInstance().options));
+            ctx.waitTicks(15);
             double[] box = ctx.computeOnClient(mc -> {
                 var screen = mc.gui.screen();
                 log("key binds screen {}", screen == null ? "null" : screen.getClass().getName());
