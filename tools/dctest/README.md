@@ -60,11 +60,17 @@ A tiny Fabric mod that runs the whole pack in a client game test (`./gradlew run
   natural spawns per biome.
 - `-Pscene=market`: places a Farming for Blockheads market, opens it with the use key and logs what the client
   menu received (recipes, filtered recipes, categories) and how many market recipes and displays the server has.
-- `-Pscene=spellkeys [-Pchecks=survey]`: `SpellKeys` checks Spell Engine against the hotbar keys (Discord question
-  15.12.2026: the number keys cast weapon abilities instead of switching slots). A dagger with a shield or bread in the
-  off hand and a fire staff with a spell book of three spells, each with the defaults, with own keys for "Spell Hotbar
-  Slot 1-9", with the fallback set to NONE and with "Bypass Spell Hotbar" (Left Alt) held. Screenshots of Controls >
-  Key Binds searched for "spell hotbar". `survey` lists the spell hotbar of every item. `[spellkeys]` lines.
+- `-Pscene=spellkeys [-Pchecks=survey|cast|book]`: `SpellKeys` checks Spell Engine against the hotbar keys (Discord
+  question 15.12.2026: the number keys cast weapon abilities instead of switching slots). A dagger with a shield or
+  bread in the off hand and a fire staff with a spell book of three spells, each with the defaults, with own keys for
+  "Spell Hotbar Slot 1-9", with the fallback set to NONE and with "Bypass Spell Hotbar" (Left Alt) held. Screenshots
+  of Controls > Key Binds searched for "spell hotbar". `survey` lists the spell hotbar of every item. `cast` holds the
+  keys for 4 ticks like a player's tap (pressKey releases in the same tick, Spell Engine never sees it) and counts
+  `spell_engine:spell_projectile` entities: right click, key 1, X, Mouse 4, the mouse wheel and Left Alt (opens the
+  Effortless Building radial menu), plus who else uses Left Alt, X, Z, Caps Lock, Mouse 4/5. `book`: spell book in the
+  off hand vs. the Trinkets slot `spell/book`, with an inventory screenshot. Cooldowns are cleared with
+  `SpellCooldownManager.reset(null)` (removing the spell ids leaves the group cooldown `group:weapon`). `[spellkeys]`
+  lines.
 - `-Pscene=bccheck -Pout=DIR [-Pchecks=deck,hammock,compressor,sounds,boss,structures,trench,pets,dreamstar]`:
   `BcCheck` runs the Beach Craft / Dreamcraft checklist tests (raft deck carrying in turns, hammock, compressor crank,
   Leviathan fight in survival, trench mobs, natural structures, Tamagotchi pet homes, Dream Star, sounds).

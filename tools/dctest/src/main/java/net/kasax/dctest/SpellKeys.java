@@ -31,6 +31,12 @@ import java.util.TreeSet;
  * Hotbar Slots, the fallback set to NONE and "Bypass Spell Hotbar" (Left Alt) held. It logs the selected hotbar slot
  * and the spell that started after every key press and takes screenshots, also of Controls > Key Binds searched for
  * "spell hotbar" (Controlling). -Pchecks=survey also lists the spell hotbar of every item. Lines start with "[spellkeys]".
+ *
+ * -Pchecks=cast only runs {@link #castChecks}: keys held for 4 ticks, the ability counted by its projectiles (results
+ * 15.12.2026: key 1 casts with a shield in the off hand and keeps the dagger, an own key / Mouse 4 casts and 1 selects
+ * the sword again, the mouse wheel always switches, Left Alt opens the Effortless Building radial menu, which releases
+ * the bypass key). -Pchecks=book: a spell book adds its spells only in the Trinkets slot "spell/book", not in the off
+ * hand (server option spell_container_from_offhand_any = false).
  */
 public class SpellKeys {
     static void log(String f, Object... a) { PackTest.LOG.info("[spellkeys] " + f, a); }
@@ -105,33 +111,16 @@ public class SpellKeys {
         throw new NoSuchMethodException("ResourceKey id");
     }
 
-    /** Clear the Spell Engine cooldowns of all spells (client and server), so the next press can cast again. */
+    /**
+     * Clear all Spell Engine cooldowns of the player (server, synced to the client). reset(null) also clears the group
+     * cooldowns ("group:weapon" for the weapon skills), which removing the spell ids alone leaves running.
+     */
     static void clearCooldowns(ClientGameTestContext ctx, TestServerContext srv) {
-        List<Object> ids = ctx.computeOnClient(mc -> {
-            List<Object> l = new ArrayList<>();
-            try {
-                Object cdm = mc.player.getClass().getMethod("getCooldownManager").invoke(mc.player);
-                var remove = cdm.getClass().getMethod("remove", net.minecraft.resources.Identifier.class);
-                var reg = mc.player.registryAccess();
-                for (var r : reg.registries().toList()) {
-                    if (!r.key().toString().contains("spell_engine:spell")) continue;
-                    for (var k : r.value().registryKeySet()) {
-                        Object id = identifierOf(k);
-                        l.add(id);
-                        remove.invoke(cdm, id);
-                    }
-                }
-            } catch (ReflectiveOperationException e) {
-                log("clear cooldowns (client): {}", e.toString());
-            }
-            return l;
-        });
         srv.runOnServer(server -> {
             try {
                 for (var p : server.getPlayerList().getPlayers()) {
-                    Object cdm = p.getClass().getMethod("getCooldownManager").invoke(p);
-                    var remove = cdm.getClass().getMethod("remove", net.minecraft.resources.Identifier.class);
-                    for (Object id : ids) remove.invoke(cdm, id);
+                    Object cdm = casterCall(p, "getCooldownManager");
+                    cdm.getClass().getMethod("reset", net.minecraft.resources.Identifier.class).invoke(cdm, (Object) null);
                 }
             } catch (ReflectiveOperationException e) {
                 log("clear cooldowns (server): {}", e.toString());
@@ -208,6 +197,153 @@ public class SpellKeys {
         if (coolingBefore.stream().anyMatch(x -> x.startsWith("ERROR"))) log("  cooldown check failed: {}", coolingBefore);
         ctx.waitTicks(30); // let a short cast finish before the next press
         return r;
+    }
+
+    /** Entity types near the player on the server (spell projectiles such as Fan of Knives show up here). */
+    static Map<String, Integer> nearEntities(TestServerContext srv) {
+        return srv.computeOnServer(server -> {
+            Map<String, Integer> m = new LinkedHashMap<>();
+            var p = server.getPlayerList().getPlayers().get(0);
+            for (var e : p.level().getEntities(p, p.getBoundingBox().inflate(24))) {
+                if (e instanceof net.minecraft.world.entity.item.ItemEntity) continue;
+                m.merge(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString(), 1, Integer::sum);
+            }
+            return m;
+        });
+    }
+
+    /**
+     * Hold a key (or mouse button) for a few ticks like a quick tap of a player (pressKey releases within the same tick,
+     * which Spell Engine never sees, because it casts while the key is down). Reports the slot change, the cast and the
+     * spell entities that appeared.
+     */
+    static String tap(ClientGameTestContext ctx, TestServerContext srv, int key, boolean mouse, int ticks, String label) {
+        int before = selected(ctx);
+        List<String> coolingBefore = serverCooling(srv);
+        Map<String, Integer> entBefore = nearEntities(srv);
+        if (mouse) ctx.getInput().holdMouse(key); else ctx.getInput().holdKey(key);
+        TreeSet<String> seen = new TreeSet<>();
+        boolean casting = false;
+        String hud = "";
+        for (int t = 0; t < ticks; t++) {
+            ctx.waitTicks(1);
+            casting |= ctx.computeOnClient(mc -> {
+                try {
+                    return casterCall(mc.player, "getSpellCastProcess") != null;
+                } catch (ReflectiveOperationException e) {
+                    return false;
+                }
+            });
+            String h = ctx.computeOnClient(SpellKeys::hudError);
+            if (!h.isEmpty()) hud = h;
+            nearEntities(srv).forEach((k, v) -> { if (v > entBefore.getOrDefault(k, 0)) seen.add(k); });
+        }
+        if (mouse) ctx.getInput().releaseMouse(key); else ctx.getInput().releaseKey(key);
+        for (int t = 0; t < 8; t++) {
+            ctx.waitTicks(1);
+            nearEntities(srv).forEach((k, v) -> { if (v > entBefore.getOrDefault(k, 0)) seen.add(k); });
+        }
+        List<String> started = new ArrayList<>(serverCooling(srv));
+        started.removeAll(coolingBefore);
+        int after = selected(ctx);
+        boolean cast = casting || !started.isEmpty() || !seen.isEmpty();
+        String r = label + ": slot " + (before + 1) + " -> " + (after + 1)
+                + (cast ? ", ABILITY USED (cooldown " + started + ", entities " + seen + (casting ? ", cast in progress" : "") + ")" : ", no ability")
+                + (hud.isEmpty() ? "" : ", HUD: " + hud);
+        log("{}", r);
+        ctx.waitTicks(30);
+        return r;
+    }
+
+    /** Which key mappings share a key with another one (the conflicts the Key Binds screen shows in red). */
+    static void logKeyOwners(ClientGameTestContext ctx, String... keyNames) {
+        ctx.runOnClient(mc -> {
+            for (String k : keyNames) {
+                List<String> owners = new ArrayList<>();
+                for (KeyMapping km : mc.options.keyMappings) if (km.saveString().equals(k)) owners.add(km.getName());
+                log("key {} is used by {}", k, owners);
+            }
+        });
+    }
+
+    /**
+     * -Pchecks=cast: does the ability really fire on the number key and on an own key, and does the bypass on Left Alt
+     * work (holding the keys for a few ticks)?
+     */
+    static void castChecks(ClientGameTestContext ctx, TestServerContext srv, List<String> results) {
+        String weapon = "rogues:iron_dagger";
+        logKeyOwners(ctx, "key.keyboard.left.alt", "key.keyboard.right.alt", "key.keyboard.caps.lock", "key.mouse.4", "key.mouse.5",
+                "key.keyboard.x", "key.keyboard.z", "key.keyboard.v", "key.keyboard.r", "key.keyboard.g", "key.keyboard.c");
+        // baseline: torch in the off hand, the ability is on the right mouse button
+        clearCooldowns(ctx, srv);
+        setup(ctx, srv, weapon, "minecraft:torch 16");
+        log("C torch: hotbar {}", ctx.computeOnClient(SpellKeys::hotbar));
+        results.add(tap(ctx, srv, InputConstants.MOUSE_BUTTON_RIGHT, true, 4, "C1 dagger + torch, right mouse button held 4 ticks"));
+        // shield in the off hand: key 1 casts instead of selecting the sword
+        clearCooldowns(ctx, srv);
+        setup(ctx, srv, weapon, "minecraft:shield");
+        log("C shield: hotbar {}", ctx.computeOnClient(SpellKeys::hotbar));
+        results.add(tap(ctx, srv, InputConstants.KEY_1, false, 4, "C2 dagger + shield, default, key 1 held 4 ticks"));
+        // the mouse wheel still switches items while 1 is taken by the ability
+        clearCooldowns(ctx, srv);
+        select(ctx, 1);
+        int wb = selected(ctx);
+        ctx.getInput().scroll(1.0);
+        ctx.waitTicks(5);
+        int wa = selected(ctx);
+        String wheel = "C7 dagger + shield, default, mouse wheel one step up: slot " + (wb + 1) + " -> " + (wa + 1);
+        log("{}", wheel);
+        results.add(wheel);
+        // Left Alt held, then key 1
+        clearCooldowns(ctx, srv);
+        select(ctx, 1);
+        ctx.getInput().holdKey(InputConstants.KEY_LALT);
+        ctx.waitTicks(3);
+        ctx.runOnClient(mc -> {
+            try {
+                var screen = mc.gui.screen();
+                log("Left Alt held: bypass isDown={}, screen {}", seKey("bypass_spell_hotbar").isDown(), screen == null ? "none" : screen.getClass().getName());
+            } catch (ReflectiveOperationException e) {
+                log("bypass: {}", e.toString());
+            }
+        });
+        ctx.takeScreenshot("sk_08_left_alt_held");
+        results.add(tap(ctx, srv, InputConstants.KEY_1, false, 4, "C3 dagger + shield, Left Alt held, key 1 held 4 ticks"));
+        ctx.getInput().releaseKey(InputConstants.KEY_LALT);
+        ctx.waitTicks(3);
+        ctx.runOnClient(mc -> {
+            var screen = mc.gui.screen();
+            log("Left Alt released: screen {}", screen == null ? "none" : screen.getClass().getName());
+        });
+        ctx.setScreen(() -> null);
+        ctx.waitTicks(3);
+        // own keys: X casts, 1 selects the sword
+        int[] own = {InputConstants.KEY_X, InputConstants.KEY_Z, InputConstants.KEY_CAPSLOCK, InputConstants.KEY_V,
+                InputConstants.KEY_B, InputConstants.KEY_N, InputConstants.KEY_M, InputConstants.KEY_COMMA, InputConstants.KEY_PERIOD};
+        clearCooldowns(ctx, srv);
+        bindSpellKeys(ctx, own);
+        select(ctx, 1);
+        ctx.waitTicks(5);
+        log("C shield, own keys: hotbar {}", ctx.computeOnClient(SpellKeys::hotbar));
+        results.add(tap(ctx, srv, InputConstants.KEY_1, false, 4, "C4 dagger + shield, own keys, key 1 held 4 ticks"));
+        clearCooldowns(ctx, srv);
+        select(ctx, 1);
+        results.add(tap(ctx, srv, InputConstants.KEY_X, false, 4, "C5 dagger + shield, own keys, key X held 4 ticks"));
+        // Mouse 4 as Spell Hotbar Slot 1
+        clearCooldowns(ctx, srv);
+        ctx.runOnClient(mc -> {
+            try {
+                seKey("spell_hotbar_1").setKey(InputConstants.Type.MOUSE.getOrCreate(InputConstants.MOUSE_BUTTON_4));
+                KeyMapping.resetMapping();
+            } catch (ReflectiveOperationException e) {
+                log("bind: {}", e.toString());
+            }
+        });
+        select(ctx, 1);
+        ctx.waitTicks(5);
+        log("C shield, slot 1 on mouse 4: hotbar {}", ctx.computeOnClient(SpellKeys::hotbar));
+        results.add(tap(ctx, srv, InputConstants.MOUSE_BUTTON_4, true, 4, "C6 dagger + shield, Spell Hotbar Slot 1 on Mouse 4, Mouse 4 held 4 ticks"));
+        bindSpellKeys(ctx, null);
     }
 
     /** Select a hotbar slot directly (the client syncs it to the server on the next tick), bypassing the number keys. */
@@ -316,6 +452,36 @@ public class SpellKeys {
             });
             if (checks.contains("survey")) survey(ctx, srv);
             List<String> results = new ArrayList<>();
+            if (checks.contains("book")) {
+                // where does a spell book work: off hand (what two quests of "Paths of Power" say) or the Trinkets slot?
+                String book = "spell_engine:spell_book[spell_engine:spell_container={access:\"MAGIC\",pool:\"wizards:fire\",slot:\"spell/book\",max_spell_count:3,spell_ids:[\"wizards:fire_breath\",\"wizards:fire_meteor\",\"wizards:fire_wall\"]}]";
+                setup(ctx, srv, "wizards:staff_fire", null);
+                log("B staff, no book: hotbar {}", ctx.computeOnClient(SpellKeys::hotbar));
+                srv.runCommand("item replace entity @p weapon.offhand with " + book);
+                ctx.waitTicks(20);
+                log("B staff, book in the off hand: hotbar {}", ctx.computeOnClient(SpellKeys::hotbar));
+                ctx.takeScreenshot("sk_09_book_offhand");
+                srv.runCommand("item replace entity @p weapon.offhand with minecraft:air");
+                equipBook(srv, book);
+                ctx.waitTicks(20);
+                log("B staff, book in the spell book slot: hotbar {}", ctx.computeOnClient(SpellKeys::hotbar));
+                ctx.takeScreenshot("sk_10_book_slot");
+                ctx.runOnClient(mc -> mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.FULL));
+                ctx.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(Minecraft.getInstance().player));
+                ctx.waitTicks(15);
+                ctx.takeScreenshot("sk_11_inventory");
+                ctx.setScreen(() -> null);
+                ctx.waitTicks(5);
+                unequipBook(srv);
+                return;
+            }
+            if (checks.contains("cast")) {
+                castChecks(ctx, srv, results);
+                log("SUMMARY");
+                for (String r : results) log("  {}", r);
+                ctx.runOnClient(mc -> mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.FULL));
+                return;
+            }
             int[] own = {InputConstants.KEY_X, InputConstants.KEY_Z, InputConstants.KEY_CAPSLOCK, InputConstants.KEY_V,
                     InputConstants.KEY_B, InputConstants.KEY_N, InputConstants.KEY_M, InputConstants.KEY_COMMA, InputConstants.KEY_PERIOD};
 
