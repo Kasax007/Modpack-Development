@@ -21,7 +21,8 @@
 - "Need a server?" in the multiplayer screen (BisectHosting) now sets up a server with this pack, Dreamcraft 26.3.
   Before, it set up the 1.20.1 pack.
 - **Server: smoother with many players (ServerCore, server pack only).** When the server gets busy, it lowers the view
-  and simulation distance for a while and raises them again when it runs smoothly.
+  and simulation distance for a while and raises them again when it runs smoothly: view distance 6 to 12,
+  simulation distance 4 to 8. Server owners can change these ranges in config/servercore/config.yml.
 - Mod updates: Quest Icons 1.3.8 (was 1.3.7). New: Open Parties and Claims 0.34.1; on the server only: Essential
   Commands 0.42.0 and ServerCore 1.5.21.
 
