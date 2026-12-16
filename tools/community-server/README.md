@@ -26,7 +26,9 @@ Then the test checks:
 - the link, through Minecraft's "open this link?" screen;
 - the hover text.
 
-After `/tick sprint` skips 54000 ticks, the message must come again on its own.
+For the repetition, the test brings the timer forward to 40 ticks. When it runs out, the message must come again on
+its own and start the next 45-minute timer. The test does not fast-forward with `/tick sprint`: with the whole pack
+loaded the game ran at only about 6 ticks per second, so 54000 ticks would take two and a half hours.
 
 ## `servercore-config.yml` (ServerCore)
 

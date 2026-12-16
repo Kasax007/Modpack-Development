@@ -37,7 +37,9 @@ import java.util.stream.Stream;
  *   <li>/reload finds and enables it, and its load function starts one 45 minute timer (54000 ticks),</li>
  *   <li>/function shows the message: the text, the code, a click anywhere opens the BisectHosting link (the same code
  *       path as a click in the chat: Minecraft's "open this link?" screen with the URL), the hover text,</li>
- *   <li>after 54000 more ticks ({@code /tick sprint}) the message comes again on its own and the next timer starts.</li>
+ *   <li>when the timer runs out, the message comes again on its own and the next 45 minute timer starts. The test
+ *       brings the timer forward to 40 ticks: a {@code /tick sprint} over 54000 ticks ran at about 6 ticks per second
+ *       with the whole pack loaded (16.12.2026) and would take two and a half hours.</li>
  * </ol>
  * Run: {@code ./dcrun.sh chatad -Pscene=chatad -Pdatapack=DIR}. Log lines "[chatad] CHECK ... PASS|FAIL" and
  * "[chatad] RESULT".
@@ -179,24 +181,15 @@ final class ChatAd {
             check("the message starts the next timer, still only one", t1.size() == 1 && t1.get(0) > PERIOD - 40 && t1.get(0) <= PERIOD,
                     "ticks left " + t1);
 
-            // 3. on its own after 45 minutes of game time
-            long start = System.currentTimeMillis();
-            long g0 = srv.computeOnServer(s -> s.overworld().getGameTime());
-            srv.runCommand("tick sprint " + (PERIOD + 100));
-            ctx.waitTicks(20);
-            for (int i = 0; i < 1200; i++) {   // up to 20 minutes
-                ctx.waitTicks(20);
-                if (!srv.computeOnServer(s -> s.tickRateManager().isSprinting())) break;
-                if (i % 60 == 59) log("sprinting: {} of {} ticks", srv.computeOnServer(s -> s.overworld().getGameTime()) - g0, PERIOD + 100);
-            }
-            long g1 = srv.computeOnServer(s -> s.overworld().getGameTime());
-            if (srv.computeOnServer(s -> s.tickRateManager().isSprinting())) srv.runCommand("tick sprint stop");
-            log("sprinted {} ticks in {} s", g1 - g0, (System.currentTimeMillis() - start) / 1000);
-            ctx.waitTicks(20);
-            check("after 54000 more ticks the message comes again on its own", GOT.size() == 2 && g1 - g0 >= PERIOD,
-                    GOT.size() + " messages after " + (g1 - g0) + " ticks");
+            // 3. on its own when the timer runs out (brought forward to 40 ticks, see above)
+            srv.runCommand("schedule function " + FN + " 40t replace");
+            ctx.waitTicks(2);
+            log("timer brought forward: ticks left {}", srv.computeOnServer(ChatAd::timers));
+            for (int i = 0; i < 60 && GOT.size() < 2; i++) ctx.waitTicks(10);
+            check("when the timer runs out, the message comes again on its own", GOT.size() == 2, GOT.size() + " messages");
             List<Long> t2 = srv.computeOnServer(ChatAd::timers);
-            check("and starts the next timer", t2.size() == 1 && t2.get(0) > PERIOD - 200 && t2.get(0) <= PERIOD, "ticks left " + t2);
+            check("and starts the next 45 minute timer, still only one", t2.size() == 1 && t2.get(0) > PERIOD - 200 && t2.get(0) <= PERIOD,
+                    "ticks left " + t2);
             ctx.takeScreenshot("chatad_again");
         }
         long failed = CHECKS.stream().filter(c -> c.startsWith("FAIL")).count();
