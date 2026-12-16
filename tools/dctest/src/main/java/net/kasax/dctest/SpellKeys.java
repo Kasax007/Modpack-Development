@@ -504,6 +504,8 @@ public class SpellKeys {
         check("key 1 selects the sword in slot 1 and casts nothing", r.contains("slot 2 -> 1") && r.contains("no ability"), r);
         clearCooldowns(ctx, srv);
         setup(ctx, srv, "wizards:staff_fire", null);
+        // in survival each fire spell of the book costs a fire rune; without one the HUD says "Missing Fire Rune"
+        srv.runCommand("item replace entity @p inventory.0 with runes:fire_stone 64");
         equipBook(srv, "spell_engine:spell_book[spell_engine:spell_container={access:\"MAGIC\",pool:\"wizards:fire\",slot:\"spell/book\",max_spell_count:3,spell_ids:[\"wizards:fire_breath\",\"wizards:fire_meteor\",\"wizards:fire_wall\"]}]");
         ctx.waitTicks(20);
         select(ctx, 1);
