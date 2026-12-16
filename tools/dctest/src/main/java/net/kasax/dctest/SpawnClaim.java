@@ -100,6 +100,11 @@ public class SpawnClaim {
         ClientReceiveMessageEvents.GAME.register((msg, overlay) -> {
             if (!overlay) CHAT.add(msg.getString());
         });
+        String pack = System.getProperty("dc.datapack", "");
+        if (!pack.isEmpty()) {
+            runPack(ctx, java.nio.file.Path.of(pack).toAbsolutePath());
+            return;
+        }
         try (TestSingleplayerContext sp = ctx.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> {
             s.setSeed("dreamcraft");
             s.setGameMode(WorldCreationUiState.SelectedGameMode.SURVIVAL);
@@ -208,6 +213,84 @@ public class SpawnClaim {
             boolean after = breaks(ctx, srv, b);
             log("INFO op in default mode breaks a block inside the server claim: {} (chat {})", after ? "broken" : "blocked", CHAT.subList(n, CHAT.size()));
             ctx.takeScreenshot("spawnclaim_done");
+        }
+        long failed = CHECKS.stream().filter(c -> c.startsWith("FAIL")).count();
+        log("RESULT {} {}/{} failed: {}", failed == 0 ? "PASS" : "FAIL", CHECKS.size() - failed, CHECKS.size(),
+                CHECKS.stream().filter(c -> c.startsWith("FAIL")).map(c -> c.substring(5)).toList());
+    }
+
+    static final String SERVER_ID = "00000000-0000-0000-0000-000000000000";
+
+    /** Owners of the chunks x0..x1 x z0..z1 in the overworld, counted. */
+    static TreeMap<String, Integer> owners(TestServerContext srv, int x0, int x1, int z0, int z1) {
+        return srv.computeOnServer(s -> {
+            TreeMap<String, Integer> m = new TreeMap<>();
+            for (int x = x0; x <= x1; x++)
+                for (int z = z0; z <= z1; z++) m.merge(owner(s, x, z), 1, Integer::sum);
+            return m;
+        });
+    }
+
+    /**
+     * -Pdatapack=tools/community-server/dreamcraft-spawn-claim: the community server's data pack. It must claim the area
+     * around the server's spawn (blocks 416..511 x 208..303 = chunks 26..31 x 13..18) for the server by itself, as soon
+     * as a player is online and far from that player (the "anyway" keyword), and only once.
+     */
+    static void runPack(ClientGameTestContext ctx, java.nio.file.Path pack) {
+        ctx.runOnClient(mc -> {
+            mc.options.renderDistance().set(4);
+            mc.options.simulationDistance().set(5);
+        });
+        try (TestSingleplayerContext sp = ctx.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> {
+            s.setSeed("dreamcraft");
+            s.setGameMode(WorldCreationUiState.SelectedGameMode.SURVIVAL);
+            s.setAllowCommands(true);
+            s.setDifficulty(Difficulty.PEACEFUL);
+        }).create()) {
+            for (int i = 0; i < 60; i++) {
+                ctx.waitTicks(20);
+                if (i > 5 && ctx.computeOnClient(mc -> mc.levelRenderer.hasRenderedAllSections())) break;
+            }
+            TestServerContext srv = sp.getServer();
+            BlockPos p = srv.computeOnServer(s -> s.getPlayerList().getPlayers().get(0).blockPosition());
+            log("player at {} (chunk {},{}), the spawn area is chunks 26..31 x 13..18", p, p.getX() >> 4, p.getZ() >> 4);
+            TreeMap<String, Integer> before = owners(srv, 26, 31, 13, 18);
+            check("before the data pack the spawn area is free", before.equals(new TreeMap<>(java.util.Map.of("free", 36))), before.toString());
+
+            String copied = srv.computeOnServer(server -> {
+                try {
+                    java.nio.file.Path to = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.DATAPACK_DIR).resolve(pack.getFileName().toString());
+                    ChatAd.copyDir(pack, to);
+                    return to.toString();
+                } catch (java.io.IOException e) {
+                    return "copy failed: " + e;
+                }
+            });
+            log("data pack copied to {}", copied);
+            srv.runCommand("reload");
+            ctx.waitTicks(120);
+            TreeMap<String, Integer> after = owners(srv, 26, 31, 13, 18);
+            check("the data pack claimed all 36 chunks of the spawn area for the server",
+                    after.equals(new TreeMap<>(java.util.Map.of(SERVER_ID, 36))), after.toString());
+            TreeMap<String, Integer> around = new TreeMap<>();
+            for (int[] c : new int[][]{{25, 15}, {32, 15}, {28, 12}, {28, 19}})
+                around.merge(srv.computeOnServer(s -> owner(s, c[0], c[1])), 1, Integer::sum);
+            check("the chunks right next to the area stay free", around.equals(new TreeMap<>(java.util.Map.of("free", 4))), around.toString());
+            int claimed = srv.computeOnServer(s -> {
+                var board = s.getScoreboard();
+                var obj = board.getObjective("dreamcraft_spawn");
+                if (obj == null) return -1;
+                var info = board.getPlayerScoreInfo(net.minecraft.world.scores.ScoreHolder.forNameOnly("#claimed"), obj);
+                return info == null ? 0 : info.value();
+            });
+            check("#claimed is 1 afterwards (the console can read it)", claimed == 1, "#claimed = " + claimed);
+
+            // once only: free the area again from the server side; the data pack must not claim it a second time
+            srv.runCommand("execute as @p run oclaims server unclaim 416 208 511 303 anyway");
+            ctx.waitTicks(120);
+            TreeMap<String, Integer> again = owners(srv, 26, 31, 13, 18);
+            check("it runs once: after an unclaim the area stays free", again.equals(new TreeMap<>(java.util.Map.of("free", 36))), again.toString());
+            ctx.takeScreenshot("spawnclaim_pack");
         }
         long failed = CHECKS.stream().filter(c -> c.startsWith("FAIL")).count();
         log("RESULT {} {}/{} failed: {}", failed == 0 ? "PASS" : "FAIL", CHECKS.size() - failed, CHECKS.size(),

@@ -40,6 +40,32 @@ For the repetition, the test brings the timer forward to 40 ticks. When it runs 
 its own and start the next 45-minute timer. The test does not fast-forward with `/tick sprint`: with the whole pack
 loaded the game ran at only about 6 ticks per second, so 54000 ticks would take two and a half hours.
 
+## `dreamcraft-spawn-claim/` (data pack, from V1.6.12)
+
+The spawn becomes a server claim of Open Parties and Claims: the world spawn (464 110 256) and 48 blocks to each side,
+blocks 416..511 x 208..303 = chunks 26..31 x 13..18 (36 chunks). In a server claim players cannot break or place
+blocks, open containers or blow anything up. Ops who want to build there switch on `/oclaims server-claim-mode` or
+`/oclaims admin-mode`.
+
+- `/oclaims` needs a player to run it, also from the console ("A player is required"). So the data pack waits:
+  `tick.mcfunction` calls `claim.mcfunction` as soon as a player is online. It runs
+  `execute as @a[limit=1] run oclaims server claim 416 208 511 303 anyway` once. The claim belongs to the server
+  (id 00000000-0000-0000-0000-000000000000), not to that player. `anyway` allows a claim far from the player.
+- Functions run with op level 2 (`function-permission-level`), which is what `/oclaims server ...` needs.
+- **Check on the server:** `scoreboard players get #claimed dreamcraft_spawn` is 1 once the claim was made. For a new
+  claim (other spawn, bigger area) edit `claim.mcfunction`, run `/reload` and set
+  `scoreboard players set #claimed dreamcraft_spawn 0`.
+- **By hand (console, while any player is online):**
+  `execute as <player> run oclaims server claim 416 208 511 303 anyway`; `server unclaim` frees it again.
+
+**Location:** `/world/datapacks/dreamcraft-spawn-claim`. Only with OPAC on the server (V1.6.12 and later): without the
+mod the functions do not load.
+
+**Test:** `tools/dctest/dcrun.sh scpack -Pscene=spawnclaim -Pdatapack=$PWD/tools/community-server/dreamcraft-spawn-claim`
+(`SpawnClaim.java`, the test client needs OPAC). A new world gets the data pack and `/reload`. Checks: the 36 chunks
+are free before and claimed by the server afterwards, although the player is far away; the chunks next to the area
+stay free; `#claimed` is 1; after an unclaim the data pack does not claim again (it runs once).
+
 ## `servercore-config.yml` (ServerCore)
 
 ServerCore lowers some settings one step at a time while the server lags, and raises them again when it has room.
