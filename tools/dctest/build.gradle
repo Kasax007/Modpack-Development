@@ -51,6 +51,7 @@ loom {
 			if (project.hasProperty('keysexpect')) vmArg "-Ddc.keysexpect=${project.property('keysexpect')}"
 			if (project.hasProperty('qkept')) vmArg "-Ddc.qkept=${project.property('qkept')}"
 			if (project.hasProperty('datapack')) vmArg "-Ddc.datapack=${project.property('datapack')}"
+			if (project.hasProperty('console')) vmArg "-Ddc.console=true"
 		}
 	}
 }

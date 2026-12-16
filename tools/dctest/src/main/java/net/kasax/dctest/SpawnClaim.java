@@ -100,9 +100,8 @@ public class SpawnClaim {
         ClientReceiveMessageEvents.GAME.register((msg, overlay) -> {
             if (!overlay) CHAT.add(msg.getString());
         });
-        String pack = System.getProperty("dc.datapack", "");
-        if (!pack.isEmpty()) {
-            runPack(ctx, java.nio.file.Path.of(pack).toAbsolutePath());
+        if (Boolean.getBoolean("dc.console")) {
+            runConsole(ctx);
             return;
         }
         try (TestSingleplayerContext sp = ctx.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> {
@@ -231,12 +230,69 @@ public class SpawnClaim {
         });
     }
 
+    /** What the console printed (the command source of {@link #console}); OPAC answers later, so it is a shared list. */
+    static final List<String> CONSOLE = new CopyOnWriteArrayList<>();
+
+    /** Runs a command like the server console does (level 4, output collected in CONSOLE); returns its new lines. */
+    static List<String> console(ClientGameTestContext ctx, TestServerContext srv, String command, int ticks) {
+        int n = CONSOLE.size();
+        srv.runOnServer(s -> {
+            net.minecraft.commands.CommandSource sink = new net.minecraft.commands.CommandSource() {
+                @Override public void sendSystemMessage(net.minecraft.network.chat.Component c) { CONSOLE.add(c.getString()); }
+                @Override public boolean acceptsSuccess() { return true; }
+                @Override public boolean acceptsFailure() { return true; }
+                @Override public boolean shouldInformAdmins() { return false; }
+            };
+            s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withSource(sink), command);
+        });
+        ctx.waitTicks(ticks);
+        List<String> got = new ArrayList<>(CONSOLE.subList(n, CONSOLE.size()));
+        log("console> {} -> {}", command, got);
+        return got;
+    }
+
+    /** The first number in the console's answer to a fill, -1 when there is none ("No blocks were filled"). */
+    static int filled(List<String> answer) {
+        for (String l : answer) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d+)").matcher(l);
+            if (l.startsWith("Successfully") && m.find()) return Integer.parseInt(m.group(1));
+        }
+        return -1;
+    }
+
     /**
-     * -Pdatapack=tools/community-server/dreamcraft-spawn-claim: the community server's data pack. It must claim the area
-     * around the server's spawn (blocks 416..511 x 208..303 = chunks 26..31 x 13..18) for the server by itself, as soon
-     * as a player is online and far from that player (the "anyway" keyword), and only once.
+     * The TNT check the console can do on the live server: a 3x3x3 stone cube at y 299..301 around (x, 300, z), built only
+     * where all 27 blocks are air (structure_void first, so nothing else is touched), TNT in its middle, then the stone
+     * that is left is counted (stone -> glass) and the cube removed again. Returns the stone left of 26, -1 when the
+     * place was not free.
      */
-    static void runPack(ClientGameTestContext ctx, java.nio.file.Path pack) {
+    static int consoleBlast(ClientGameTestContext ctx, TestServerContext srv, int x, int z) {
+        String box = (x - 1) + " 299 " + (z - 1) + " " + (x + 1) + " 301 " + (z + 1);
+        boolean loaded = console(ctx, srv, "forceload query " + x + " " + z, 2).stream().anyMatch(l -> l.contains("is marked"));
+        if (!loaded) console(ctx, srv, "forceload add " + x + " " + z, 20);
+        int left = -1;
+        if (filled(console(ctx, srv, "fill " + box + " minecraft:structure_void replace minecraft:air", 2)) == 27) {
+            console(ctx, srv, "fill " + box + " minecraft:stone replace minecraft:structure_void", 2);
+            console(ctx, srv, "setblock " + x + " 300 " + z + " minecraft:air", 2);
+            console(ctx, srv, "summon minecraft:tnt " + x + ".5 300 " + z + ".5 {fuse:2}", 40);
+            left = Math.max(0, filled(console(ctx, srv, "fill " + box + " minecraft:glass replace minecraft:stone", 2)));
+            console(ctx, srv, "fill " + box + " minecraft:air replace minecraft:glass", 2);
+        } else {
+            console(ctx, srv, "fill " + box + " minecraft:air replace minecraft:structure_void", 2);
+        }
+        if (!loaded) console(ctx, srv, "forceload remove " + x + " " + z, 2);
+        return left;
+    }
+
+    /**
+     * -Pconsole: the commands the community server's console sends (bisect1612.py claim), from the server's own command
+     * source like the console. The claim of the spawn area for the server (blocks 416..511 x 208..303 = chunks 26..31 x
+     * 13..18, far from the player: "anyway") run as the op that is online, then the check the console can do itself:
+     * TNT in a stone cube high above the spawn breaks nothing, while the same blast outside does. A data pack cannot make
+     * the claim: functions are parsed on a worker thread, where OPAC's "server" literal does not load ("Failed to load
+     * function"), and OPAC wants the player who runs it to be an op (level 2) or to have its permission node.
+     */
+    static void runConsole(ClientGameTestContext ctx) {
         ctx.runOnClient(mc -> {
             mc.options.renderDistance().set(4);
             mc.options.simulationDistance().set(5);
@@ -253,44 +309,41 @@ public class SpawnClaim {
             }
             TestServerContext srv = sp.getServer();
             BlockPos p = srv.computeOnServer(s -> s.getPlayerList().getPlayers().get(0).blockPosition());
-            log("player at {} (chunk {},{}), the spawn area is chunks 26..31 x 13..18", p, p.getX() >> 4, p.getZ() >> 4);
+            String name = srv.computeOnServer(s -> s.getPlayerList().getPlayers().get(0).getScoreboardName());
+            log("player {} at {} (chunk {},{}), the spawn area is chunks 26..31 x 13..18", name, p, p.getX() >> 4, p.getZ() >> 4);
             TreeMap<String, Integer> before = owners(srv, 26, 31, 13, 18);
-            check("before the data pack the spawn area is free", before.equals(new TreeMap<>(java.util.Map.of("free", 36))), before.toString());
+            check("before the claim the spawn area is free", before.equals(new TreeMap<>(java.util.Map.of("free", 36))), before.toString());
 
-            String copied = srv.computeOnServer(server -> {
-                try {
-                    java.nio.file.Path to = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.DATAPACK_DIR).resolve(pack.getFileName().toString());
-                    ChatAd.copyDir(pack, to);
-                    return to.toString();
-                } catch (java.io.IOException e) {
-                    return "copy failed: " + e;
-                }
-            });
-            log("data pack copied to {}", copied);
-            srv.runCommand("reload");
-            ctx.waitTicks(120);
+            int chat = CHAT.size();
+            List<String> answer = console(ctx, srv, "execute as " + name + " run oclaims server claim 416 208 511 303 anyway", 100);
+            log("OPAC in the player's chat: {}", CHAT.subList(chat, CHAT.size()));
             TreeMap<String, Integer> after = owners(srv, 26, 31, 13, 18);
-            check("the data pack claimed all 36 chunks of the spawn area for the server",
-                    after.equals(new TreeMap<>(java.util.Map.of(SERVER_ID, 36))), after.toString());
+            check("the console claims all 36 chunks of the spawn area for the server (op online, far away)",
+                    after.equals(new TreeMap<>(java.util.Map.of(SERVER_ID, 36))), after + ", console: " + answer);
             TreeMap<String, Integer> around = new TreeMap<>();
             for (int[] c : new int[][]{{25, 15}, {32, 15}, {28, 12}, {28, 19}})
                 around.merge(srv.computeOnServer(s -> owner(s, c[0], c[1])), 1, Integer::sum);
             check("the chunks right next to the area stay free", around.equals(new TreeMap<>(java.util.Map.of("free", 4))), around.toString());
-            int claimed = srv.computeOnServer(s -> {
-                var board = s.getScoreboard();
-                var obj = board.getObjective("dreamcraft_spawn");
-                if (obj == null) return -1;
-                var info = board.getPlayerScoreInfo(net.minecraft.world.scores.ScoreHolder.forNameOnly("#claimed"), obj);
-                return info == null ? 0 : info.value();
-            });
-            check("#claimed is 1 afterwards (the console can read it)", claimed == 1, "#claimed = " + claimed);
 
-            // once only: free the area again from the server side; the data pack must not claim it a second time
-            srv.runCommand("execute as @p run oclaims server unclaim 416 208 511 303 anyway");
-            ctx.waitTicks(120);
-            TreeMap<String, Integer> again = owners(srv, 26, 31, 13, 18);
-            check("it runs once: after an unclaim the area stays free", again.equals(new TreeMap<>(java.util.Map.of("free", 36))), again.toString());
-            ctx.takeScreenshot("spawnclaim_pack");
+            int in = consoleBlast(ctx, srv, 470, 262);
+            int out = consoleBlast(ctx, srv, 600, 262);
+            check("console check: TNT high above the spawn breaks nothing inside the claim", in == 26, in + " of 26 stone left");
+            check("console check: the same blast outside the claim breaks stone (control)", out >= 0 && out < 26, out + " of 26 stone left");
+            int glass = srv.computeOnServer(s -> {
+                int g = 0;
+                for (int[] c : new int[][]{{470, 262}, {600, 262}})
+                    for (int dx = -1; dx <= 1; dx++)
+                        for (int dy = -1; dy <= 1; dy++)
+                            for (int dz = -1; dz <= 1; dz++)
+                                if (!s.overworld().getBlockState(new BlockPos(c[0] + dx, 300 + dy, c[1] + dz)).isAir()) g++;
+                return g;
+            });
+            check("console check: the test cubes are gone again", glass == 0, glass + " blocks left");
+
+            List<String> undo = console(ctx, srv, "execute as " + name + " run oclaims server unclaim 416 208 511 303 anyway", 100);
+            TreeMap<String, Integer> freed = owners(srv, 26, 31, 13, 18);
+            check("the console unclaims it again", freed.equals(new TreeMap<>(java.util.Map.of("free", 36))), freed + ", console: " + undo);
+            ctx.takeScreenshot("spawnclaim_console");
         }
         long failed = CHECKS.stream().filter(c -> c.startsWith("FAIL")).count();
         log("RESULT {} {}/{} failed: {}", failed == 0 ? "PASS" : "FAIL", CHECKS.size() - failed, CHECKS.size(),

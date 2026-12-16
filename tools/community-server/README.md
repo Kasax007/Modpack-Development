@@ -40,31 +40,39 @@ For the repetition, the test brings the timer forward to 40 ticks. When it runs 
 its own and start the next 45-minute timer. The test does not fast-forward with `/tick sprint`: with the whole pack
 loaded the game ran at only about 6 ticks per second, so 54000 ticks would take two and a half hours.
 
-## `dreamcraft-spawn-claim/` (data pack, from V1.6.12)
+## `spawn_claim.py` (the spawn as a server claim, from V1.6.12)
 
 The spawn becomes a server claim of Open Parties and Claims: the world spawn (464 110 256) and 48 blocks to each side,
 blocks 416..511 x 208..303 = chunks 26..31 x 13..18 (36 chunks). In a server claim players cannot break or place
 blocks, open containers or blow anything up. Ops who want to build there switch on `/oclaims server-claim-mode` or
-`/oclaims admin-mode`.
+`/oclaims admin-mode`. The server-claim config (`world/serverconfig/openpartiesandclaims-server-claim-config.toml`)
+also turns off PvP (`playersByPlayers = false`) and hostile mob spawns (`naturalSpawnHostile = false`) in server
+claims; outside them PvP stays on.
 
-- `/oclaims` needs a player to run it, also from the console ("A player is required"). So the data pack waits:
-  `tick.mcfunction` calls `claim.mcfunction` as soon as a player is online. It runs
-  `execute as @a[limit=1] run oclaims server claim 416 208 511 303 anyway` once. The claim belongs to the server
-  (id 00000000-0000-0000-0000-000000000000), not to that player. `anyway` allows a claim far from the player.
-- Functions run with op level 2 (`function-permission-level`), which is what `/oclaims server ...` needs.
-- **Check on the server:** `scoreboard players get #claimed dreamcraft_spawn` is 1 once the claim was made. For a new
-  claim (other spawn, bigger area) edit `claim.mcfunction`, run `/reload` and set
-  `scoreboard players set #claimed dreamcraft_spawn 0`.
-- **By hand (console, while any player is online):**
-  `execute as <player> run oclaims server claim 416 208 511 303 anyway`; `server unclaim` frees it again.
+`/oclaims` needs a player to run it, also from the console, and that player must be an op (level 2) or have OPAC's
+permission node. The claim belongs to the server (id 00000000-0000-0000-0000-000000000000), not to that player.
+`anyway` allows a claim far from the player.
 
-**Location:** `/world/datapacks/dreamcraft-spawn-claim`. Only with OPAC on the server (V1.6.12 and later): without the
-mod the functions do not load.
+- `python3 tools/community-server/spawn_claim.py cea4ac7f claim [OP]` (OP defaults to iwaL, who must be online) sends
+  `execute as OP run oclaims server claim 416 208 511 303 anyway` and then checks the protection.
+- `... check`: only the check. A 3x3x3 stone cube at y 299..301 above the spawn, TNT in the middle; all 26 stone
+  blocks must be left. The cube is only built where all 27 blocks are air (they become `structure_void` first), and it
+  is gone again afterwards. The chunk is force-loaded only for the check.
+- `... watch`: reads the console log every two minutes until OP joins, then does `claim` (at most 12 hours).
+- By hand, from the console: `execute as <op> run oclaims server claim 416 208 511 303 anyway`; OPAC answers in the
+  console ("Finished claiming the chunks from (26, 13) to (31, 18) as Server Claim ... Successfully claimed the
+  chunk(s)!"). `server unclaim` with the same coordinates frees it again.
 
-**Test:** `tools/dctest/dcrun.sh scpack -Pscene=spawnclaim -Pdatapack=$PWD/tools/community-server/dreamcraft-spawn-claim`
-(`SpawnClaim.java`, the test client needs OPAC). A new world gets the data pack and `/reload`. Checks: the 36 chunks
-are free before and claimed by the server afterwards, although the player is far away; the chunks next to the area
-stay free; `#claimed` is 1; after an unclaim the data pack does not claim again (it runs once).
+A data pack cannot do the claim (tried in V1.6.12 before the release): Minecraft parses functions on a worker thread,
+where OPAC's `server` literal does not load ("Failed to load function ... Incorrect argument for command"), and a
+function has no op player. Files cannot be put into the world either: the panel's file API writes text only (UTF-8),
+and OPAC's claim files are binary NBT.
+
+**Test:** `tools/dctest/dcrun.sh sccon -Pscene=spawnclaim -Pconsole` (`SpawnClaim.java`). It runs exactly these
+commands with the server's own command source, as the console does: the 36 chunks are free before and claimed by the
+server afterwards while the player is far away, the chunks next to the area stay free, TNT above the spawn leaves 26
+of 26 stone blocks, the same blast outside the claim leaves 2 (control), the cubes are gone again, and the unclaim
+frees the area.
 
 ## `servercore-config.yml` (ServerCore)
 

@@ -179,6 +179,10 @@ Add a check here whenever a bug reaches players: the release check is the list o
   - TNT inside the claim must break nothing, while the same blast outside does.
   - `[spawnclaim]` lines. Inside the claim an op in the default mode gets "You are not allowed to interact with this
     block"; that line is only logged.
+  - `-Pconsole`: instead the commands the community server's console sends
+    (`tools/community-server/spawn_claim.py`), with the server's own command source: the spawn area claim for the
+    server while the player is far away, the TNT check above the spawn (inside the claim and, as a control, outside),
+    the unclaim. The console's answers are logged as `console>` lines.
 - `-Pscene=bccheck -Pout=DIR [-Pchecks=deck,hammock,compressor,sounds,boss,structures,trench,pets,dreamstar]`:
   `BcCheck` runs the Beach Craft / Dreamcraft checklist tests (raft deck carrying in turns, hammock, compressor crank,
   Leviathan fight in survival, trench mobs, natural structures, Tamagotchi pet homes, Dream Star, sounds).
