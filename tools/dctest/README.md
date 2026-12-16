@@ -3,6 +3,44 @@
 A tiny Fabric mod that runs the whole pack in a client game test (`./gradlew runPack`).
 `tools/dc_prepare.py` copies the pack's mods and configs into `build/run/client` first.
 
+## Release check – before every upload (mandatory since V1.6.11)
+
+A player could not craft planks from wood (16.12.2026), and nothing tested crafting before a release. Since then
+every Dreamcraft version goes out only after `release_check.py` has passed on the finished zips:
+
+1. Upload the new own mods (a plan with `"packs": []`, same state file), then
+   `tools/weekly/weekly_upload.py PLAN STATE --dry-run` builds the client zip and the server pack with their real file
+   ids: the zips that go out (see `tools/weekly/README.md`).
+2. Collect the client jars that go out in one folder (the jars of the last test client plus the new own jars; the
+   author's own mods are found by mod id, exactly one jar each, so the test runs the new jars even if the manifest
+   still has a stand-in id).
+3. `SP=... python3 tools/dctest/release_check.py --client-zip "<work>/Dreamcraft 26.3 Vx.zip"
+   --server-zip "<work>/Dreamcraft 26.3 Vx Server Pack.zip" --jars <folder> --out <dir>` (about 40 minutes, holds the
+   build lock). Report: `<dir>/report.md`, exit code 1 on any FAIL. `--only server` repeats just the server part.
+   The server runs on a Java 25 (`JAVA_HOME` only if it is a 25, else `/opt/jdk25`; the container's default
+   `JAVA_HOME` is a 21, which cannot start Minecraft 26.3).
+4. Only with every check PASS: the real `weekly_upload.py` run.
+
+What it checks (one game per scene, see the docstring of `release_check.py`):
+
+- **Crafting, singleplayer and on the server pack** (`-Pscene=crafting`, `Crafting.java`, `[craft]` lines): with real
+  mouse clicks in the 2×2 inventory grid oak log → 4 planks, 2 planks → 4 sticks, 4 planks → crafting table, shift-click
+  crafting; the crafting table opens (Visual Workbench) and makes planks and a wooden pickaxe; a Graveyard bone staff
+  after owning a staff (needs the NERB whitelist in `config/nerb-server.json5`); Graveyard charred log → planks →
+  sticks and scorched wood → planks (Beach Craft 3.4.13). Singleplayer adds a server-side sweep: every
+  `#minecraft:logs` item and every pair of planks must give a result, and every one of the ~10,100 crafting recipes is
+  laid into a grid from its own ingredients (shaped recipes by reflection, also non-vanilla classes) and must be found.
+  "Another recipe wins" (same input) is listed, not failed. An INFO line shows that `/gamerule limited_crafting true`
+  makes nothing craftable in this pack (NERB `DISABLED` unlocks no recipe): tell server owners to keep it false.
+- **Cooking table** (Cooking for Blockheads) and **loot crates** (Quest Icons, no opening may give nothing).
+- **Server pack**: starts and creates its world, restarts on that world (only then is the pack's data pack
+  `wover-packs/dreamcraft-fixes` active; checked with `/datapack list enabled`), the test client joins (`-Pserver`,
+  offline mode, user `DcTester`, op) and runs the crafting scene. The join itself checks that client and server have
+  the same WorldWeaver blocks and items: `mixin/NoDebugItemsMixin` turns off the 19 BetterEnd/BetterNether debug items
+  that the dev run would otherwise enable (`wover:dev_environment`), as in a real client.
+
+Add a check here whenever a bug reaches players: the release check is the list of things that must never break again.
+
 ## Options
 
 - `-Pscene=boot|smoke|quests|film`: boot only, create a world and look around, open the quest book, or film shots.
@@ -75,7 +113,8 @@ A tiny Fabric mod that runs the whole pack in a client game test (`./gradlew run
   `BcCheck` runs the Beach Craft / Dreamcraft checklist tests (raft deck carrying in turns, hammock, compressor crank,
   Leviathan fight in survival, trench mobs, natural structures, Tamagotchi pet homes, Dream Star, sounds).
   Report `DIR/bccheck_report.json`.
-- `dcrun.sh NAME [-P...]`: one run (Xvfb :96, output in `$DC_OUT` or `$SP/dcrun`); `DC_TIMEOUT=5400` for the long
-  quest run.
+- `dcrun.sh NAME [-P...]`: one run (Xvfb `:${DC_DISPLAY:-96}`, output in `$DC_OUT` or `$SP/dcrun`);
+  `DC_TIMEOUT=5400` for the long quest run. `-Puser=NAME` sets the player name, `-Pserver=HOST:PORT` makes the scene
+  join that server instead of creating a world (scenes that support it: `crafting`).
 - Static part: `tools/qsource.py` (survival source of every quest item from all pack jars).
 - Upgrade test: `tools/prodtest/mk121.py` makes a V1.2.1 copy of the installed V1.3 instance (hard links).

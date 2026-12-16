@@ -24,6 +24,16 @@ Plan (`plan-<date>.json`):
   Pack game versions: `pack_versions`.
 
 Before the run: build the jars (`./gradlew build -x test` with Java 25 in each mod repo) and commit the release branches.
+
+**Every Dreamcraft version must pass the release check before it is uploaded** (since V1.6.11, after a player could
+not craft):
+1. Upload the new mods first: a plan with `"packs": []` and the same state file.
+2. `weekly_upload.py PLAN STATE --dry-run` builds the client zip and the server pack in `work_dir`. Mods already in
+   the state get their real file ids, so these are the zips that go out (checked on V1.6.11: same entries and CRCs as
+   the upload). A mod not uploaded yet gets the previous file id as a stand-in, which the log shows. A dry run never
+   uploads and writes no state.
+3. `tools/dctest/release_check.py` on exactly these two zips (see `tools/dctest/README.md`, about 40 minutes).
+4. Upload only when its report says PASS.
 After it: mark the server packs on CurseForge by hand (the API has no field for it), create the Challenge Craft GitHub
 release (`gh api -X POST repos/Kasax007/Kasax_Challenge_Craft/actions/workflows/publish.yml/dispatches -f ref=<branch>`),
 fast-forward the `26.3` branches of Beach Craft, Quest Icons and Tamacraft.

@@ -10,8 +10,10 @@
 The CurseForge token is never read here: the session's network proxy adds the X-Api-Token header for
 minecraft.curseforge.com. STATE.json keeps the file ids, so a second run continues where the first one stopped.
 Plan format: see tools/weekly/README.md.
---dry-run uploads nothing: the mods keep the file ids the previous packs have, the packs are built and their manifests
-checked, then it stops (a check of the plan before the real run).
+--dry-run uploads nothing: the packs are built and their manifests checked, then it stops (a check of the plan
+before the real run, and the zips the release check tests). Mods that STATE already has keep their real file ids, so
+with the mods uploaded first the dry-run zips are the ones that go out; the others keep the file ids the previous packs
+have as stand-ins.
 """
 import json, os, subprocess, sys, time, urllib.error, urllib.request, uuid, zipfile
 
@@ -119,16 +121,19 @@ def main():
     os.makedirs(work, exist_ok=True)
 
     if dry:
-        # the file ids the previous packs point to stand in for the new uploads
+        # mods already uploaded keep their real file ids; for the others the file ids the previous packs point to
+        # stand in for the new uploads
+        uploaded = json.load(open(state_path)).get('mods', {}) if os.path.exists(state_path) else {}
         for p in plan['packs']:
             prev_c = download(p['project'], p['prev_client'], os.path.join(work, f'{p["project"]}-{p["prev_client"]}.zip'))
             man = {f['projectID']: f['fileID'] for f in json.loads(zipfile.ZipFile(prev_c).read('manifest.json'))['files']}
             for pid, mod_name in p['files'].items():
-                state.setdefault('mods', {})[mod_name] = man[int(pid)]
+                state.setdefault('mods', {})[mod_name] = uploaded.get(mod_name, man[int(pid)])
+        log('dry run, real file ids:', {k: v for k, v in uploaded.items() if k in state.get('mods', {})})
         for m in plan['mods']:
             if not os.path.exists(m['jar']):
                 sys.exit(f'missing jar {m["jar"]}')
-        log('dry run, stand-in file ids:', state.get('mods', {}))
+        log('dry run, file ids in the packs:', state.get('mods', {}))
     # 1. mods
     for m in plan['mods']:
         if m['name'] in state.get('mods', {}):
@@ -136,6 +141,9 @@ def main():
             continue
         if not os.path.exists(m['jar']):
             sys.exit(f'missing jar {m["jar"]}')
+        if dry:   # a mod that is in no pack of the plan: never upload in a dry run
+            log(m['name'], 'dry run: would upload', m['jar'])
+            continue
         fid, err = upload(m['project'], m['jar'], open(m['changelog'], encoding='utf-8').read(), m['display'],
                           plan['versions'], plan.get('relations'))
         if not fid:

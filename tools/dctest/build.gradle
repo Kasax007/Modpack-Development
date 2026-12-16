@@ -42,6 +42,8 @@ loom {
 			if (project.hasProperty('data')) vmArg "-Ddc.data=${project.property('data')}"
 			if (project.hasProperty('seed')) vmArg "-Ddc.seed=${project.property('seed')}"
 			if (project.hasProperty('checks')) vmArg "-Ddc.checks=${project.property('checks')}"
+			if (project.hasProperty('server')) vmArg "-Ddc.server=${project.property('server')}"
+			if (project.hasProperty('user')) programArgs "--username", project.property('user').toString()
 			if (project.hasProperty('recipes')) vmArg "-Ddc.recipes=${project.property('recipes')}"
 		}
 	}

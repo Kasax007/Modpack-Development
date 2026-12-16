@@ -77,6 +77,10 @@ public class PackTest implements FabricClientGameTest {
             Cooking.run(ctx);
             return;
         }
+        if (scene.equals("crafting")) {
+            Crafting.run(ctx);
+            return;
+        }
         if (scene.equals("recipebutton")) {
             Cooking.button(ctx);
             return;
