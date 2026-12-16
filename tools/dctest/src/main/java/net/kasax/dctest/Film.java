@@ -122,7 +122,37 @@ final class Film {
     /** -Ddc.nostills=true: portrait frames only (with shaders every window resize costs native memory). */
     static final boolean NO_STILLS = Boolean.getBoolean("dc.nostills");
 
+    /**
+     * -Ddc.stillsonly=true: only one landscape still per shot (pictures for the CurseForge page), no portrait frames.
+     * -Ddc.times=shot:time,...: time of day per shot (default noon); -Ddc.fov: field of view (default 80);
+     * -Ddc.warm: ticks rendered before a still, so the shader's exposure and anti-aliasing settle (default 30).
+     */
+    static final boolean STILLS_ONLY = Boolean.getBoolean("dc.stillsonly");
+    static final java.util.Map<String, String> TIMES = new java.util.HashMap<>();
+    static {
+        for (String kv : System.getProperty("dc.times", "").split(",")) {
+            String[] a = kv.split(":");
+            if (a.length == 2) TIMES.put(a[0].trim(), a[1].trim());
+        }
+    }
+    static final int WARM = Integer.getInteger("dc.warm", 30);
+
+    /** A landscape still only: settle, let the shader settle (running the shot's per-tick action), take the still. */
+    void stillOnly(String shot, int settleMax, Runnable perTick) {
+        landscape();
+        settle(settleMax);
+        for (int i = 0; i < WARM; i++) {
+            if (perTick != null) perTick.run();
+            ctx.waitTick();
+        }
+        still(shot);
+    }
+
     void shoot(String shot, int frames, Runnable perTick) {
+        if (STILLS_ONLY) {
+            stillOnly(shot, 900, null);
+            return;
+        }
         portrait();
         settle(900);
         frames(shot, frames, perTick);
@@ -138,7 +168,7 @@ final class Film {
             var o = mc.options;
             o.renderDistance().set(RD);
             o.simulationDistance().set(Math.min(RD, 12));
-            o.fov().set(80);
+            o.fov().set(Integer.getInteger("dc.fov", 80));
             o.bobView().set(false);
             o.showAutosaveIndicator().set(false);
             o.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN);
@@ -163,6 +193,7 @@ final class Film {
         hud(false);
         for (String shot : shots) {
             PackTest.LOG.info("[dctest] shot {}", shot);
+            cmd("time set " + TIMES.getOrDefault(shot, "6000"));
             try {
                 shot(shot);
             } catch (Exception e) {
@@ -209,14 +240,21 @@ final class Film {
                 cmd("quests reset all @p");
                 cmd("quests complete 69EBF5E4D7E44EE2 @p");
                 ctx.waitTicks(10);
-                portrait();
-                ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_J);
-                ctx.waitTicks(20);
-                frames("questbook", 40, null);
-                landscape();
-                ctx.waitTicks(10);
-                still("questbook");
-                portrait();
+                if (STILLS_ONLY) {
+                    landscape();
+                    ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_J);
+                    ctx.waitTicks(30);
+                    still("questbook");
+                } else {
+                    portrait();
+                    ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_J);
+                    ctx.waitTicks(20);
+                    frames("questbook", 40, null);
+                    landscape();
+                    ctx.waitTicks(10);
+                    still("questbook");
+                    portrait();
+                }
                 ctx.setScreen(() -> null);
             }
             case "raft" -> {
@@ -303,13 +341,17 @@ final class Film {
                         cmd("particle minecraft:lava ^-0.5 ^1.5 ^1 0.2 0.2 0.2 0 4");
                     }
                 };
-                portrait();
-                settle(160);
-                frames("magic", 75, cast);
-                landscape();
-                settle(30);
-                still("magic");
-                portrait();
+                if (STILLS_ONLY) {
+                    stillOnly("magic", 160, cast);
+                } else {
+                    portrait();
+                    settle(160);
+                    frames("magic", 75, cast);
+                    landscape();
+                    settle(30);
+                    still("magic");
+                    portrait();
+                }
                 cmd("execute at @p run kill @e[type=!player,distance=..30]");
             }
             case "mutant" -> {
@@ -393,6 +435,65 @@ final class Film {
                 cmds("execute as @p at @p run tp @p ~ ~20 ~ -45 30", "execute as @p at @p run setblock ~ ~-1 ~ minecraft:barrier");
                 camera(CameraType.THIRD_PERSON_BACK);
                 shoot("village", 60, () -> cmd("execute as @p at @p run tp @p ~ ~ ~ ~-0.3 ~"));
+            }
+            case "duel" -> {
+                // fire wizard against a mutant zombie: robes, staff, fireballs on their way
+                cmds("execute in minecraft:overworld run tp @p 40 200 40");
+                findLand(FLAT, 2);
+                cmds("execute as @p at @p run tp @p ~ ~ ~ 180 2", "fill ~-8 ~ ~-14 ~8 ~14 ~2 minecraft:air",
+                        "item replace entity @p weapon.mainhand with wizards:staff_fire", "item replace entity @p weapon.offhand with air",
+                        "item replace entity @p armor.head with wizards:fire_robe_head", "item replace entity @p armor.chest with wizards:fire_robe_chest",
+                        "item replace entity @p armor.legs with wizards:fire_robe_legs", "item replace entity @p armor.feet with wizards:fire_robe_feet");
+                cmds("execute as @p at @p positioned ^1.5 ^ ^9 positioned over motion_blocking_no_leaves run summon mutantmonsters:mutant_zombie ~ ~ ~ {NoAI:1b,Rotation:[0f,0f]}",
+                        "execute as @p at @p positioned ^-3 ^ ^7 positioned over motion_blocking_no_leaves run summon minecraft:zombie ~ ~ ~ {NoAI:1b,Rotation:[20f,0f]}",
+                        "execute as @p at @p positioned ^4.5 ^ ^7.5 positioned over motion_blocking_no_leaves run summon minecraft:skeleton ~ ~ ~ {NoAI:1b,Rotation:[-25f,0f]}");
+                camera(CameraType.THIRD_PERSON_BACK);
+                int[] t = {0};
+                Runnable cast = () -> {
+                    cmd("particle minecraft:flame ~ ~1 ~ 0.5 0.7 0.5 0.01 4");
+                    if (t[0]++ % 7 == 1) {
+                        cmd("summon minecraft:small_fireball ^-0.5 ^1.5 ^1.2 {Motion:[0.0,0.0,-0.9],acceleration_power:0.04}");
+                        cmd("particle minecraft:lava ^-0.5 ^1.5 ^1 0.2 0.2 0.2 0 4");
+                    }
+                };
+                stillOnly("duel", 160, cast);
+                cmd("execute at @p run kill @e[type=!player,distance=..30]");
+            }
+            case "pets" -> {
+                // Tamacraft: six of the rare pets on a meadow in front of the player, facing the camera
+                cmds("execute in minecraft:overworld run tp @p 240 200 240");
+                findLand(FLAT, 2);
+                cmds("execute as @p at @p run tp @p ~ ~ ~ 180 14", "fill ~-8 ~ ~-12 ~8 ~12 ~2 minecraft:air replace #minecraft:logs",
+                        "fill ~-8 ~ ~-12 ~8 ~12 ~2 minecraft:air replace #minecraft:leaves");
+                hands("air");
+                String[][] pets = {{"jungle_dragon", "-3.2", "5.5"}, {"ember_pup", "-1.4", "3.6"}, {"frost_penguin", "0.9", "3.4"},
+                        {"void_kitten", "2.6", "4.2"}, {"pebble_golem", "4.4", "6"}, {"hex_toad", "-0.4", "6.2"}};
+                for (String[] pt : pets) {
+                    cmd("execute as @p at @p positioned ^" + pt[1] + " ^ ^" + pt[2] + " positioned over motion_blocking_no_leaves run summon tamacraft:"
+                            + pt[0] + " ~ ~ ~ {NoAI:1b,Rotation:[0f,0f]}");
+                }
+                camera(CameraType.THIRD_PERSON_BACK);
+                stillOnly("pets", 900, null);
+                cmd("execute at @p run kill @e[type=!player,distance=..30]");
+            }
+            case "petsfront" -> {
+                // Tamacraft: the player looks into the camera, the pets stand in two rows at the player's right side
+                // (screen left in the front view, so text can go on the right), about as far from the camera as the player
+                cmds("execute in minecraft:overworld run tp @p 240 200 240");
+                findLand(FLAT, 2);
+                cmds("execute as @p at @p run tp @p ~ ~ ~ 180 -10", "fill ~-8 ~ ~-10 ~8 ~12 ~4 minecraft:air replace #minecraft:logs",
+                        "fill ~-8 ~ ~-10 ~8 ~12 ~4 minecraft:air replace #minecraft:leaves");
+                hands("air");
+                String[][] pets = {{"frost_penguin", "-1.0", "0.4"}, {"void_kitten", "-1.9", "0.5"}, {"hex_toad", "-2.8", "0.4"},
+                        {"ember_pup", "-1.5", "-0.4"}, {"pebble_golem", "-2.5", "-0.5"}, {"jungle_dragon", "-3.6", "-0.6"}};
+                for (String[] pt : pets) {
+                    cmd("execute as @p at @p positioned ^" + pt[1] + " ^ ^" + pt[2] + " positioned over motion_blocking_no_leaves run summon tamacraft:"
+                            + pt[0] + " ~ ~ ~ {NoAI:1b,Rotation:[180f,0f]}");
+                }
+                camera(CameraType.THIRD_PERSON_FRONT);
+                stillOnly("petsfront", 900, null);
+                camera(CameraType.THIRD_PERSON_BACK);
+                cmd("execute at @p run kill @e[type=!player,distance=..30]");
             }
             default -> {
                 if (shot.startsWith("bc_")) new BcShots(this, ctx, sp).shot(shot);

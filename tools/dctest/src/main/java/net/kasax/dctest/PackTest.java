@@ -280,9 +280,14 @@ public class PackTest implements FabricClientGameTest {
                 });
             }
             sp.getServer().runCommand("quests complete 69EBF5E4D7E44EE2 @a");
+            // -Pqdone=hex ids: quests to complete first, so the book looks like a player in the middle of the pack
+            for (String q : System.getProperty("dc.qdone", "").split(",")) {
+                if (!q.isBlank()) sp.getServer().runCommand("quests complete " + q.trim() + " @a");
+            }
             ctx.waitTicks(20);
             ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_J);
             ctx.waitTicks(30);
+            ctx.runOnClient(mc -> mc.gui.toastManager().clear());
             ctx.takeScreenshot("q_00_book");
             Class<?> screenClass;
             try {
@@ -306,6 +311,7 @@ public class PackTest implements FabricClientGameTest {
                         if (!chapters.equals("all") && !want.contains(name)) continue;
                         ctx.runOnClient(mc -> selectChapter(mc, screenClass, name));
                         ctx.waitTicks(10);
+                        ctx.runOnClient(mc -> mc.gui.toastManager().clear());
                         ctx.takeScreenshot(String.format("q_g%d_c%02d_%s", scale, c++, name));
                     }
                 }
