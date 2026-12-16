@@ -693,6 +693,15 @@
   "env": "*"
  },
  {
+  "title": "Essential Commands",
+  "slug": "essential-commands",
+  "projectID": 475964,
+  "fileID": 8944078,
+  "file": "essential_commands-0.42.0-mc26.3.jar",
+  "modid": "essential_commands",
+  "env": "server"
+ },
+ {
   "title": "Explorations",
   "slug": "explorations",
   "projectID": 550247,
@@ -1419,6 +1428,15 @@
   "fileID": 9563287,
   "file": "nerb-fabric-0.6.2-26.3.jar",
   "modid": "nerb",
+  "env": "*"
+ },
+ {
+  "title": "Open Parties and Claims",
+  "slug": "open-parties-and-claims",
+  "projectID": 636608,
+  "fileID": 9927864,
+  "file": "open-parties-and-claims-fabric-26.3-0.34.1.jar",
+  "modid": "openpartiesandclaims",
   "env": "*"
  },
  {

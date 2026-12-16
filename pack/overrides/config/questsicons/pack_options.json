@@ -1,3 +1,24 @@
 {
-  "upgraded_iron_chests_tidy": "off_by_default"
+  "upgraded_iron_chests_tidy": "off_by_default",
+  "key_migrations": [
+    {
+      "id": "dreamcraft-spell-keys",
+      "keys": {
+        "key.loadToolbarActivator": {"from": "key.keyboard.x", "to": "key.keyboard.period"},
+        "key.effortlessbuilding.undo.desc": {"from": "key.keyboard.z", "to": "key.keyboard.minus"},
+        "key.travelersbackpack.cycle_tool": {"from": "key.keyboard.z", "to": "key.keyboard.grave.accent"},
+        "gui.xaero_enlarge_map": {"from": "key.keyboard.z", "to": "key.keyboard.left.bracket"},
+        "keybindings.spell_engine.spell_hotbar_1": {"from": "key.keyboard.unknown", "to": "key.keyboard.x"},
+        "keybindings.spell_engine.spell_hotbar_2": {"from": "key.keyboard.unknown", "to": "key.keyboard.z"},
+        "keybindings.spell_engine.spell_hotbar_3": {"from": "key.keyboard.unknown", "to": "key.keyboard.caps.lock"},
+        "keybindings.spell_engine.spell_hotbar_4": {"from": "key.keyboard.unknown", "to": "key.mouse.4"}
+      }
+    },
+    {
+      "id": "dreamcraft-opac-party-key",
+      "keys": {
+        "gui.xaero_pac_key_open_party_screen": {"from": "key.keyboard.g", "to": "key.keyboard.unknown"}
+      }
+    }
+  ]
 }
