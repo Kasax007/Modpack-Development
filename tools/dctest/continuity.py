@@ -435,6 +435,80 @@ def key_migrations(client_zip):
     return [m for m in data.get('key_migrations', []) if isinstance(m, dict) and m.get('id') and isinstance(m.get('keys'), dict)]
 
 
+def default_servers(client_zip):
+    """The servers the pack puts into the multiplayer list ("default_servers" in pack_options.json, Quest Icons 1.3.8+)."""
+    try:
+        data = json.loads(zipfile.ZipFile(client_zip).read('overrides/config/questsicons/pack_options.json'))
+    except (KeyError, ValueError):
+        return []
+    return [s for s in data.get('default_servers', []) if isinstance(s, dict) and s.get('id') and s.get('address')]
+
+
+def same_address(a, b):
+    """Two server addresses the game treats as one: case, a trailing dot and the default port 25565 do not count."""
+    def norm(x):
+        x = x.strip().lower()
+        host, port = x, ''
+        if x.count(':') == 1 or (x.startswith('[') and ']:' in x):
+            host, _, port = x.rpartition(':')
+        host = host.rstrip('.')
+        return host if port in ('', '25565') else f'{host}:{port}'
+    return norm(a) == norm(b)
+
+
+# The player's own multiplayer list for the update check (release_check.py writes it as servers.dat before the start).
+PLAYER_SERVERS = [('My Server', 'my-server.example.invalid'), ('Friends', 'friends.example.invalid:25570')]
+
+
+def server_checks(dump, servers, journal, player=()):
+    """Quest Icons' default servers in the multiplayer list after a start: each server of the pack is listed once, at
+    the top (or the bottom) as the pack says, the player's own servers (player: (name, address) in their order) are all
+    still there in their order, and the journal names every entry. Without default servers in the pack: no checks."""
+    if not servers:
+        return []
+    listed = dump.get('servers')
+    if listed is None:
+        return [check('the multiplayer list is in the key dump', False, 'no "servers" in the dump (old test harness?)',
+                      'server list')]
+    where = {s['id']: [i for i, row in enumerate(listed) if same_address(row['ip'], s['address'])] for s in servers}
+    tops = [s for s in servers if s.get('position', 'top') == 'top']
+    wrong = []
+    for s in servers:
+        at = where[s['id']]
+        if len(at) != 1:
+            wrong.append(f"{s['address']}: listed {len(at)} times")
+        elif s in tops and at[0] >= len(tops):
+            wrong.append(f"{s['address']}: at place {at[0] + 1}, not on top")
+        elif s not in tops and at[0] < len(listed) - (len(servers) - len(tops)):
+            wrong.append(f"{s['address']}: at place {at[0] + 1}, not at the bottom")
+    text = ', '.join(f"{r['name']} ({r['ip']})" for r in listed)
+    out = [check("the pack's servers are in the multiplayer list once, where the pack wants them", not wrong,
+                 (_short(wrong, 4) + '; ' if wrong else '') + f'list: {text}', 'server list')]
+    if player:
+        mine = [(r['name'], r['ip']) for r in listed if not any(same_address(r['ip'], s['address']) for s in servers)]
+        out.append(check("the player's own servers stay, in their order", mine == list(player),
+                         f'before: {list(player)}; after: {mine}', 'server list'))
+    missing = [s['id'] for s in servers if s['id'] not in journal]
+    out.append(check('the journal names every default server (a deleted one is not added again)', not missing,
+                     f'journal: {journal}' + (f'; missing: {missing}' if missing else ''), 'server list'))
+    return out
+
+
+def servers_dat(entries):
+    """servers.dat (uncompressed NBT, as the game writes it) with these (name, address) servers, none hidden."""
+    import struct
+
+    def name(n):
+        b = n.encode('utf-8')
+        return struct.pack('>H', len(b)) + b
+
+    def string(key, value):
+        return b'\x08' + name(key) + name(value)
+
+    body = b''.join(string('name', n) + string('ip', ip) + b'\x01' + name('hidden') + b'\x00' + b'\x00' for n, ip in entries)
+    return b'\x0a' + name('') + b'\x09' + name('servers') + b'\x0a' + struct.pack('>i', len(entries)) + body + b'\x00'
+
+
 def options_keys(path):
     """The key_<binding>:<key> lines of an options.txt."""
     keys = {}

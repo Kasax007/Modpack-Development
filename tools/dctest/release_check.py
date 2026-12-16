@@ -25,6 +25,9 @@ What is checked (one FAIL = no upload):
      pack_options.json), the keys it moves are in place (also in options.txt), and no key got a second binding that it
      did not have in the last release. Then an update: the game starts with the last release's options.txt; bindings no
      migration touches keep their key, the moved ones are in place, no new double binding.
+     The same two starts check the multiplayer list (Quest Icons "default_servers"): the pack's servers are listed once
+     where the pack wants them, and on the update the player's own servers (the last release's list plus two of their
+     own, written as servers.dat before the start) are all still there in their order.
 4. Server pack (offline mode, port 25598):
    - start 1: creates its world (boot log without unknown ERROR);
    - start 2 on that world: the pack's data pack is active, the whole quest book loads, Chunky generates new land in
@@ -35,7 +38,7 @@ What is checked (one FAIL = no upload):
      client joins it (same blocks and items as the server, the server sends the whole quest book, J opens it, the
      quests done there are still done) and crafts there. Without a last release the client joins start 2's world.
 5. OUT/report.md and OUT/report.json; exit code 1 if any check failed. OUT/baseline holds this release's baseline
-   (release.json, registry.json.gz, canary.tar.gz, keys.json, options.txt) for --promote.
+   (release.json, registry.json.gz, canary.tar.gz, keys.json, options.txt, the journals of Quest Icons) for --promote.
 
 Needs Java 25, Xvfb and Mesa EGL (see README). One game JVM at a time: the script holds the lock file (--lock,
 default $SP/ref/build.lock) for the whole run. A full run takes about 50 minutes.
@@ -470,15 +473,26 @@ def keys_phase(a, base, prev, base_out, user, add, log, info):
     """Key bindings on a new installation and on an update from the last release (see the module doc, step 3)."""
     opts = os.path.join(RUN, 'options.txt')
     journal = os.path.join(RUN, 'config', 'questsicons', 'applied_key_migrations.txt')
+    # Quest Icons' default servers: the multiplayer list and the journal of the servers already added
+    dat = os.path.join(RUN, 'servers.dat')
+    ds_journal = os.path.join(RUN, 'config', 'questsicons', 'applied_default_servers.txt')
+    files = (opts, journal, dat, dat + '_old', ds_journal)
     kept = {}
-    for p in (opts, journal):
+    for p in files:
         if os.path.exists(p):
             with open(p, 'rb') as f:
                 kept[p] = f.read()
     migrations = continuity.key_migrations(a.client_zip)
+    servers = continuity.default_servers(a.client_zip)
+
+    def ds_ids():
+        if not os.path.exists(ds_journal):
+            return []
+        return [l.strip() for l in read_text(ds_journal).splitlines() if l.strip() and not l.startswith('#')]
+
     try:
-        # a new installation: no options.txt, no journal (prepare_client already emptied config/)
-        for p in (opts, journal):
+        # a new installation: no options.txt, no journals, no server list (prepare_client already emptied config/)
+        for p in files:
             if os.path.exists(p):
                 os.remove(p)
         dump = os.path.join(a.out, 'keys_new.json')
@@ -497,6 +511,7 @@ def keys_phase(a, base, prev, base_out, user, add, log, info):
         checks, inf = continuity.key_checks_new(new, migrations, prev_dump, prev['version'] if prev else None)
         add(None, checks)
         info.extend(inf)
+        add(None, continuity.server_checks(new, servers, ds_ids()))
         # this release's options for the next release's update check
         shutil.copy(dump, os.path.join(base_out, 'keys.json'))
         if os.path.exists(opts):
@@ -505,6 +520,10 @@ def keys_phase(a, base, prev, base_out, user, add, log, info):
             shutil.copy(journal, os.path.join(base_out, 'applied_key_migrations.txt'))
         elif os.path.exists(os.path.join(base_out, 'applied_key_migrations.txt')):
             os.remove(os.path.join(base_out, 'applied_key_migrations.txt'))
+        if os.path.exists(ds_journal):
+            shutil.copy(ds_journal, os.path.join(base_out, 'applied_default_servers.txt'))
+        elif os.path.exists(os.path.join(base_out, 'applied_default_servers.txt')):
+            os.remove(os.path.join(base_out, 'applied_default_servers.txt'))
 
         # an update: the last release's options.txt and journal
         old_opts = os.path.join(base, 'options.txt') if base else None
@@ -521,6 +540,18 @@ def keys_phase(a, base, prev, base_out, user, add, log, info):
             old_journal = [l.strip() for l in read_text(old_journal_path).splitlines() if l.strip() and not l.startswith('#')]
         elif os.path.exists(journal):
             os.remove(journal)
+        # the player's multiplayer list: what the last release left in it, then two servers of their own
+        player = list(continuity.PLAYER_SERVERS)
+        before = [(r['name'], r['ip']) for r in (prev_dump or {}).get('servers', [])]
+        with open(dat, 'wb') as f:
+            f.write(continuity.servers_dat(before + player))
+        for p in (dat + '_old', ds_journal):
+            if os.path.exists(p):
+                os.remove(p)
+        old_ds = os.path.join(base, 'applied_default_servers.txt')
+        if os.path.exists(old_ds):
+            os.makedirs(os.path.dirname(ds_journal), exist_ok=True)
+            shutil.copy(old_ds, ds_journal)
         dump2 = os.path.join(a.out, 'keys_update.json')
         if os.path.exists(dump2):
             os.remove(dump2)
@@ -529,12 +560,15 @@ def keys_phase(a, base, prev, base_out, user, add, log, info):
         if not os.path.exists(dump2):
             add('key bindings', [{'check': 'key dump written (update)', 'ok': False, 'details': f'no {dump2}'}])
             return
-        checks, inf = continuity.key_checks_update(read_json(dump2), continuity.options_keys(old_opts), old_journal,
+        upd = read_json(dump2)
+        checks, inf = continuity.key_checks_update(upd, continuity.options_keys(old_opts), old_journal,
                                                    migrations, new, prev['version'], prev_dump)
         add(None, checks)
         info.extend(inf)
+        before_pack = [b for b in before if not any(continuity.same_address(b[1], s['address']) for s in servers)]
+        add(None, continuity.server_checks(upd, servers, ds_ids(), before_pack + player))
     finally:
-        for p in (opts, journal):
+        for p in files:
             if p in kept:
                 os.makedirs(os.path.dirname(p), exist_ok=True)
                 with open(p, 'wb') as f:
@@ -704,7 +738,8 @@ def promote(out):
         sys.exit(f"{out}: the release check failed ({report['failed']} checks), nothing promoted")
     dest = os.path.join(BASELINES, facts['version'])
     os.makedirs(dest, exist_ok=True)
-    for f in ('release.json', 'registry.json.gz', 'canary.tar.gz', 'keys.json', 'options.txt', 'applied_key_migrations.txt'):
+    for f in ('release.json', 'registry.json.gz', 'canary.tar.gz', 'keys.json', 'options.txt', 'applied_key_migrations.txt',
+              'applied_default_servers.txt'):
         if os.path.exists(os.path.join(src, f)):
             shutil.copy(os.path.join(src, f), os.path.join(dest, f))
     shutil.copy(os.path.join(out, 'report.md'), os.path.join(dest, 'report.md'))

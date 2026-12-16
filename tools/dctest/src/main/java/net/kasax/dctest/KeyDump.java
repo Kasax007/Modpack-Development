@@ -4,6 +4,7 @@ import com.google.gson.GsonBuilder;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.multiplayer.ServerList;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -67,9 +68,23 @@ public class KeyDump {
         } catch (IOException e) {
             PackTest.LOG.info("[keys] journal: {}", e.toString());
         }
+        // The multiplayer list (servers.dat) as the game reads it: Quest Icons' default servers run at the same moment.
+        List<Map<String, Object>> servers = ctx.computeOnClient(mc -> {
+            ServerList list = new ServerList(mc);
+            list.load();
+            List<Map<String, Object>> l = new ArrayList<>();
+            for (int i = 0; i < list.size(); i++) {
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("name", list.get(i).name);
+                row.put("ip", list.get(i).ip);
+                l.add(row);
+            }
+            return l;
+        });
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("options_existed", optionsExisted);
         out.put("journal", journal);
+        out.put("servers", servers);
         out.put("bindings", rows);
         String dump = System.getProperty("dc.dump", "");
         if (dump.isEmpty()) {
