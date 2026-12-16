@@ -1,0 +1,46 @@
+{
+ "work_dir": "/tmp/claude-0/s/227496826151/scratchpad/weekly-2026-12-16-v169",
+ "versions": [
+  17045,
+  7499,
+  9638,
+  9639,
+  14454
+ ],
+ "pack_versions": [
+  17045,
+  7499
+ ],
+ "relations": [
+  {
+   "slug": "fabric-api",
+   "type": "requiredDependency"
+  }
+ ],
+ "mods": [],
+ "packs": [
+  {
+   "name": "Dreamcraft",
+   "project": 545167,
+   "version": "V1.6.9",
+   "prev_client": 10222901,
+   "prev_server": 10222904,
+   "files": {},
+   "server_jars": [],
+   "extra_files": {
+    "738663": 9563287,
+    "916747": 9573422,
+    "231484": 10031261
+   },
+   "extra_server_jars": [
+    "/tmp/claude-0/s/227496826151/scratchpad/up/nerb062/nerb-fabric-0.6.2-26.3.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/up/shat05/shatterlib-fabric-0.7.0-beta.5-26.3.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/up/cfb0304/cookingforblockheads-fabric-26.3-26.3.0.4.jar"
+   ],
+   "overlay": "/tmp/claude-0/s/227496826151/scratchpad/ovl169",
+   "changelog": "/home/user/Modpack-Development/docs/curseforge/changelog-26.3-V1.6.9.md",
+   "display": "Dreamcraft 26.3 V1.6.9",
+   "server_display": "Dreamcraft 26.3 V1.6.9 Server Pack"
+  }
+ ]
+}

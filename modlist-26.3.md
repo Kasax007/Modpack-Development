@@ -52,7 +52,7 @@ Tamacraft (formerly Tamagotchi), Quest Icons and Beach Craft are my own mods.
 | [Construction Wand (Fabric)](https://www.curseforge.com/minecraft/mc-mods/construction-wand-fabric) | constructionwand-2.1.3+26.3.jar | both |
 | [Continuity](https://www.curseforge.com/minecraft/mc-mods/continuity) | continuity-3.0.1+26.3.jar | client |
 | [Controlling](https://www.curseforge.com/minecraft/mc-mods/controlling) | Controlling-fabric-26.3-26.3.4.jar | client |
-| [Cooking for Blockheads](https://www.curseforge.com/minecraft/mc-mods/cooking-for-blockheads) | cookingforblockheads-fabric-26.3-26.3.0.2.jar | both |
+| [Cooking for Blockheads](https://www.curseforge.com/minecraft/mc-mods/cooking-for-blockheads) | cookingforblockheads-fabric-26.3-26.3.0.4.jar | both |
 | [Copper Hopper](https://www.curseforge.com/minecraft/mc-mods/copper-hopper) | copperhopper-fabric-0.25.2+26.3.jar | both |
 | [CraftedCore](https://www.curseforge.com/minecraft/mc-mods/crafted-core) | craftedcore-fabric-8.3.2.jar | both |
 | [Crafting Tweaks](https://www.curseforge.com/minecraft/mc-mods/crafting-tweaks) | craftingtweaks-fabric-26.3-26.3.0.1.jar | both |
@@ -162,7 +162,7 @@ Tamacraft (formerly Tamagotchi), Quest Icons and Beach Craft are my own mods.
 | [Neruina - Ticking Entity Fixer](https://www.curseforge.com/minecraft/mc-mods/neruina) | neruina-3.3.5+26.3-fabric.jar | both |
 | [Not Enough Animations](https://www.curseforge.com/minecraft/mc-mods/not-enough-animations) | notenoughanimations-fabric-1.12.7-mc26.3.jar | both |
 | [Not Enough Crashes (Fabric)](https://www.curseforge.com/minecraft/mc-mods/not-enough-crashes) | notenoughcrashes-fabric-4.5.1+26.3.jar | both |
-| [Not Enough Recipe Book [NERB]](https://www.curseforge.com/minecraft/mc-mods/notenoughrecipebook) | nerb-fabric-0.5-26.3.jar | both |
+| [Not Enough Recipe Book [NERB]](https://www.curseforge.com/minecraft/mc-mods/notenoughrecipebook) | nerb-fabric-0.6.2-26.3.jar | both |
 | [Overflowing Bars](https://www.curseforge.com/minecraft/mc-mods/overflowing-bars) | overflowingbars-v26.3.0-mc26.3.x+fabric.jar | client |
 | [Packet Fixer](https://www.curseforge.com/minecraft/mc-mods/packet-fixer) | PacketFixer-fabric-3.3.6.jar | both |
 | [Paladins & Priests (RPG Series)](https://www.curseforge.com/minecraft/mc-mods/paladins-and-priests) | paladins-fabric-3.1.4.1+26.3.jar | both |
@@ -193,7 +193,7 @@ Tamacraft (formerly Tamagotchi), Quest Icons and Beach Craft are my own mods.
 | [ScalableLux](https://www.curseforge.com/minecraft/mc-mods/scalablelux) | ScalableLux-fabric-mc26.3-0.3.0-alpha.0.6-all.jar | both |
 | [Searchables](https://www.curseforge.com/minecraft/mc-mods/searchables) | Searchables-fabric-26.3-1.0.3.jar | client |
 | [Server Performance - Smooth Chunk Save](https://www.curseforge.com/minecraft/mc-mods/smooth-chunk-save) | smoothchunk-fabric-26.1-4.4.jar | both |
-| [ShatterLib | OctoLib](https://www.curseforge.com/minecraft/mc-mods/shatterbyte-lib) | shatterlib-fabric-0.7.0-beta.1+26.3.jar | both |
+| [ShatterLib | OctoLib](https://www.curseforge.com/minecraft/mc-mods/shatterbyte-lib) | shatterlib-fabric-0.7.0-beta.5-26.3.jar | both |
 | [Shogi](https://www.curseforge.com/minecraft/mc-mods/shogi) | shogi-fabric-26.3-26.3.0.3.jar | both |
 | [Shoulder Surfing Reloaded](https://www.curseforge.com/minecraft/mc-mods/shoulder-surfing-reloaded) | ShoulderSurfing-Fabric-26.3-5.3.0.jar | client |
 | [Shulker Box Tooltip [Fabric/Forge/NeoForge]](https://www.curseforge.com/minecraft/mc-mods/shulkerboxtooltip) | shulkerboxtooltip-fabric-5.4.3+26.3.jar | both |

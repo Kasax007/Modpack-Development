@@ -426,8 +426,8 @@
   "title": "Cooking for Blockheads",
   "slug": "cooking-for-blockheads",
   "projectID": 231484,
-  "fileID": 9035244,
-  "file": "cookingforblockheads-fabric-26.3-26.3.0.2.jar",
+  "fileID": 10031261,
+  "file": "cookingforblockheads-fabric-26.3-26.3.0.4.jar",
   "modid": "cookingforblockheads",
   "env": "*"
  },
@@ -1416,8 +1416,8 @@
   "title": "Not Enough Recipe Book [NERB]",
   "slug": "notenoughrecipebook",
   "projectID": 738663,
-  "fileID": 9372178,
-  "file": "nerb-fabric-0.5-26.3.jar",
+  "fileID": 9563287,
+  "file": "nerb-fabric-0.6.2-26.3.jar",
   "modid": "nerb",
   "env": "*"
  },
@@ -1695,8 +1695,8 @@
   "title": "ShatterLib | OctoLib",
   "slug": "shatterbyte-lib",
   "projectID": 916747,
-  "fileID": 9011332,
-  "file": "shatterlib-fabric-0.7.0-beta.1+26.3.jar",
+  "fileID": 9573422,
+  "file": "shatterlib-fabric-0.7.0-beta.5-26.3.jar",
   "modid": "shatterlib",
   "env": "*"
  },

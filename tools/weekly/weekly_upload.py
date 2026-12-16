@@ -122,7 +122,7 @@ def main():
         for m in plan['mods']:
             if not os.path.exists(m['jar']):
                 sys.exit(f'missing jar {m["jar"]}')
-        log('dry run, stand-in file ids:', state['mods'])
+        log('dry run, stand-in file ids:', state.get('mods', {}))
     # 1. mods
     for m in plan['mods']:
         if m['name'] in state.get('mods', {}):
@@ -156,6 +156,10 @@ def main():
             args += ['--file', pid, str(state['mods'][mod_name])]
         for mod_name in p.get('server_jars', []):
             args += ['--jar', next(m['jar'] for m in plan['mods'] if m['name'] == mod_name)]
+        for pid, fid in p.get('extra_files', {}).items():   # mods of other authors: project id -> CurseForge file id
+            args += ['--file', pid, str(fid)]
+        for jar in p.get('extra_server_jars', []):   # their jars (the same files) for the server pack
+            args += ['--jar', jar]
         if p.get('overlay'):   # changed pack files (quests, configs, wover-packs), laid out like pack/overrides
             args += ['--overlay', p['overlay']]
         if p.get('client_name'):
