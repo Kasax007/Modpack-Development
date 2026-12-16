@@ -160,6 +160,76 @@ final class Cooking {
         PackTest.LOG.info("[cooking] done");
     }
 
+    /**
+     * Only the recipe book button of the inventory (-Pscene=recipebutton): what a real click on it does to JEI's overlay
+     * toggle (read while the mouse button is held and after it is released), and what a direct press of the button does.
+     */
+    static void button(ClientGameTestContext ctx) {
+        try (TestSingleplayerContext sp = ctx.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> {
+            s.setSeed("dreamcraft");
+            s.setGameMode(WorldCreationUiState.SelectedGameMode.SURVIVAL);
+            s.setAllowCommands(true);
+        }).create()) {
+            ctx.waitTicks(100);
+            ctx.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(Minecraft.getInstance().player));
+            ctx.waitTicks(20);
+            ctx.takeScreenshot("b_01_inventory");
+            String button = ctx.computeOnClient(mc -> recipeButton(mc));
+            double[] at = ctx.computeOnClient(mc -> {
+                for (var w : net.fabricmc.fabric.api.client.screen.v1.Screens.getWidgets(mc.gui.screen())) {
+                    if (!(w instanceof net.minecraft.client.gui.components.ImageButton)) continue;
+                    double sc = mc.getWindow().getGuiScale();
+                    return new double[]{(w.getX() + w.getWidth() / 2.0) * sc, (w.getY() + w.getHeight() / 2.0) * sc, sc};
+                }
+                return null;
+            });
+            PackTest.LOG.info("[button] {}; JEI overlay enabled: {}", button, jeiOverlay());
+            if (at == null) return;
+            ctx.getInput().setCursorPos(at[0], at[1]);
+            ctx.waitTicks(2);
+            String under = ctx.computeOnClient(mc -> {
+                double x = mc.mouseHandler.xpos() / at[2], y = mc.mouseHandler.ypos() / at[2];
+                return "cursor " + mc.mouseHandler.xpos() + "," + mc.mouseHandler.ypos() + " = GUI " + x + "," + y + ", child there: "
+                        + mc.gui.screen().getChildAt(x, y).map(c -> c.getClass().getSimpleName()).orElse("none");
+            });
+            PackTest.LOG.info("[button] {}", under);
+            ctx.getInput().holdMouse(0);
+            ctx.waitTicks(2);
+            PackTest.LOG.info("[button] mouse held: JEI overlay enabled: {}", jeiOverlay());
+            ctx.getInput().releaseMouse(0);
+            ctx.waitTicks(2);
+            PackTest.LOG.info("[button] mouse released: JEI overlay enabled: {}", jeiOverlay());
+            ctx.waitTicks(20);
+            ctx.takeScreenshot("b_02_after_real_click");
+            // the button's own press, without the mouse
+            String pressed = ctx.computeOnClient(mc -> {
+                for (var w : net.fabricmc.fabric.api.client.screen.v1.Screens.getWidgets(mc.gui.screen())) {
+                    if (!(w instanceof net.minecraft.client.gui.components.ImageButton b)) continue;
+                    b.onPress(new net.minecraft.client.input.MouseButtonEvent(b.getX() + 1, b.getY() + 1, new net.minecraft.client.input.MouseButtonInfo(0, 0)));
+                    return "pressed; JEI overlay enabled: " + jeiOverlay();
+                }
+                return "no button";
+            });
+            PackTest.LOG.info("[button] direct press: {}", pressed);
+            ctx.waitTicks(20);
+            ctx.takeScreenshot("b_03_after_direct_press");
+            String back = ctx.computeOnClient(mc -> {
+                for (var w : net.fabricmc.fabric.api.client.screen.v1.Screens.getWidgets(mc.gui.screen())) {
+                    if (!(w instanceof net.minecraft.client.gui.components.ImageButton b)) continue;
+                    b.onPress(new net.minecraft.client.input.MouseButtonEvent(b.getX() + 1, b.getY() + 1, new net.minecraft.client.input.MouseButtonInfo(0, 0)));
+                    return "pressed again; JEI overlay enabled: " + jeiOverlay();
+                }
+                return "no button";
+            });
+            PackTest.LOG.info("[button] {}", back);
+            ctx.waitTicks(20);
+            ctx.takeScreenshot("b_04_after_second_press");
+            ctx.setScreen(() -> null);
+            ctx.waitTicks(5);
+        }
+        PackTest.LOG.info("[button] done");
+    }
+
     /** The recipe book button of the open screen: its sprites are the vanilla recipe book's (NERB's TOGGLE needs that). */
     private static String recipeButton(Minecraft mc) {
         for (var w : net.fabricmc.fabric.api.client.screen.v1.Screens.getWidgets(mc.gui.screen())) {

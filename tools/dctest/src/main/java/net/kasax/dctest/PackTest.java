@@ -77,6 +77,10 @@ public class PackTest implements FabricClientGameTest {
             Cooking.run(ctx);
             return;
         }
+        if (scene.equals("recipebutton")) {
+            Cooking.button(ctx);
+            return;
+        }
         // The Drippy overlay only shows while resources load: trigger a reload and catch it.
         ctx.runOnClient(mc -> { mc.reloadResourcePacks(); });
         ctx.waitTicks(2);
