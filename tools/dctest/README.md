@@ -170,6 +170,15 @@ Add a check here whenever a bug reaches players: the release check is the list o
   off hand vs. the Trinkets slot `spell/book`, with an inventory screenshot. Cooldowns are cleared with
   `SpellCooldownManager.reset(null)` (removing the spell ids leaves the group cooldown `group:weapon`). `[spellkeys]`
   lines.
+- `-Pscene=spawnclaim`: `SpawnClaim` checks the spawn claim for the community server with Open Parties and Claims.
+  Since V1.6.12 the pack has OPAC; for an older run dir, copy the OPAC jar into `mods/` for the run.
+  - It logs every `/oclaims` form an op can use (186 in OPAC 0.34.1).
+  - Like an op in the game it runs `/oclaims server claim ~-40 ~-40 ~40 ~40` and `/oclaims server unclaim …`, then
+    `/oclaims server-claim-mode`, `/oclaims claim …` and `/oclaims server-claim-mode` again.
+  - It reads the claims back through OPAC's API: 36 chunks, owner `00000000-…` (the server).
+  - TNT inside the claim must break nothing, while the same blast outside does.
+  - `[spawnclaim]` lines. Inside the claim an op in the default mode gets "You are not allowed to interact with this
+    block"; that line is only logged.
 - `-Pscene=bccheck -Pout=DIR [-Pchecks=deck,hammock,compressor,sounds,boss,structures,trench,pets,dreamstar]`:
   `BcCheck` runs the Beach Craft / Dreamcraft checklist tests (raft deck carrying in turns, hammock, compressor crank,
   Leviathan fight in survival, trench mobs, natural structures, Tamagotchi pet homes, Dream Star, sounds).

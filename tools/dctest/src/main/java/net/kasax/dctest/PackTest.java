@@ -65,6 +65,10 @@ public class PackTest implements FabricClientGameTest {
             ChatAd.run(ctx);
             return;
         }
+        if (scene.equals("spawnclaim")) {
+            SpawnClaim.run(ctx);
+            return;
+        }
         if (scene.equals("keys")) {
             KeyDump.run(ctx);
             return;

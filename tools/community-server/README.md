@@ -12,11 +12,20 @@ Every 45 minutes the server writes one chat line:
 The link opens Bisect Hosting's order page with Dreamcraft 26.3 already selected. It also carries the partner id, so
 the order counts for us.
 
-- `load.mcfunction` schedules the first message.
-- `announce.mcfunction` prints the message and schedules the next one, 54000 ticks later.
+- `load.mcfunction` schedules the first message and creates the scoreboard objective `dreamcraft_ads`.
+- `announce.mcfunction` prints the message, schedules the next one 54000 ticks later and adds 1 to `#sent`.
 
 **Location:** `/world/datapacks/dreamcraft-server-ads`. A restart or `/reload` turns it on. Afterwards
 `datapack list enabled` must show `file/dreamcraft-server-ads`.
+
+**Check on the server:** `scoreboard players get #sent dreamcraft_ads` in the console shows how many messages went
+out. The timer counts game ticks. An empty server pauses after 60 seconds (`pause-when-empty-seconds`), so the count
+only grows while players are online: one message per 45 minutes of play. Before the first message the console
+answers "none is set".
+
+While the empty server is paused, `/reload` loads the files but runs `load.mcfunction` only when the first player
+joins. To see the objective right away, restart the server instead (nobody online) or run
+`function dreamcraft_ads:load`.
 
 **Test:** `tools/dctest/dcrun.sh chatad -Pscene=chatad -Pdatapack=tools/community-server/dreamcraft-server-ads`
 (`ChatAd.java`). A new singleplayer world gets the data pack, and `/reload` must enable it and start the timer.
@@ -24,7 +33,8 @@ Then the test checks:
 
 - the message's text and code;
 - the link, through Minecraft's "open this link?" screen;
-- the hover text.
+- the hover text;
+- the counter `#sent` after two messages.
 
 For the repetition, the test brings the timer forward to 40 ticks. When it runs out, the message must come again on
 its own and start the next 45-minute timer. The test does not fast-forward with `/tick sprint`: with the whole pack
