@@ -375,15 +375,17 @@ m = B.chapter('power', '&54. Paths of Power', 'questsicons:icon_magic', ['&7Wiza
 m.quest('start', '&5Paths of Power', 0, 0, [
     KEEPER + '"Every dreamer carries a power. Which one is yours?"',
     '',
-    TIP + 'The RPG series adds four classes. Each has its own &eworkbench&7, weapons, armor and &espells&7. Weapons show their spells in their tooltip; the spells appear on a &espell hotbar&7 above your item bar.',
+    TIP + 'The RPG series adds four classes. Each has its own &eworkbench&7, weapons, armor and &espells&7. Weapons show their spells in their tooltip; the spells appear on a &espell hotbar&7 to the left of your item bar, with the key above each spell.',
+    TIP + 'A &eshield&7 or food in your offhand moves your weapon\'s spell from right-click to key &e1&7. To keep the number keys for your items, bind &eSpell Hotbar Slot&7 keys in Options > Controls > Key Binds (search "spell hotbar").',
     TIP + 'You may follow one path or all of them.'],
     [check('Show me the paths')], [rxp(50)], icon='questsicons:icon_magic', deps=['deep:diamond'], shape='star', size=1.5)
 m.quest('binding', 'The Spell Binding Table', 0, 2.6, [
-    TIP + 'At the &eSpell Binding Table&7 you bind &eSpell Scrolls&7 to a &eSpell Book&7 for levels and lapis. Hold the book in your offhand and its spells join your weapon\'s spells.',
+    TIP + 'At the &eSpell Binding Table&7 you bind &eSpell Scrolls&7 to a &eSpell Book&7 for levels and lapis. Put the book into the &eSpell Book&7 slot at the top left of your inventory and its spells join your weapon\'s spells.',
     TIP + 'Spell books are also found in loot chests.'],
     [item('spell_engine:spell_binding')], [give('minecraft:lapis_lazuli', 32), levels(5)], deps=['start'], shape='square')
 m.quest('spellbook', 'A Book of Spells', 1.5, 4.2, [
-    TIP + 'Craft or find a &eSpell Book&7, bind a scroll to it and hold it in your offhand: its spells join the spells of your weapon. Every class has its own books and scrolls.'],
+    TIP + 'Craft or find a &eSpell Book&7, bind a scroll to it and put it into the &eSpell Book&7 slot at the top left of your inventory: its spells join the spells of your weapon. Every class has its own books and scrolls.',
+    TIP + 'Book spells use the number keys 2, 3, 4 … To keep 1-9 for your items, bind &eSpell Hotbar Slot&7 keys in Options > Controls > Key Binds (search "spell hotbar").'],
     [item('#spell_engine:spell_books')], [give('minecraft:lapis_lazuli', 16), levels(5)], deps=['binding'], optional=True)
 # Wizard
 m.quest('wizard', '&9Path of the Wizard', 3, -3, [

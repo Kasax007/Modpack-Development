@@ -22,7 +22,8 @@
 			description: [
 				"&d&o\"Every dreamer carries a power. Which one is yours?\""
 				""
-				"&7The RPG series adds four classes. Each has its own &eworkbench&7, weapons, armor and &espells&7. Weapons show their spells in their tooltip; the spells appear on a &espell hotbar&7 above your item bar."
+				"&7The RPG series adds four classes. Each has its own &eworkbench&7, weapons, armor and &espells&7. Weapons show their spells in their tooltip; the spells appear on a &espell hotbar&7 to the left of your item bar, with the key above each spell."
+				"&7A &eshield&7 or food in your offhand moves your weapon's spell from right-click to key &e1&7. To keep the number keys for your items, bind &eSpell Hotbar Slot&7 keys in Options > Controls > Key Binds (search \"spell hotbar\")."
 				"&7You may follow one path or all of them."
 			]
 			tasks: [
@@ -40,7 +41,7 @@
 			shape: "square"
 			dependencies: ["8B0905B72719884C"]
 			description: [
-				"&7At the &eSpell Binding Table&7 you bind &eSpell Scrolls&7 to a &eSpell Book&7 for levels and lapis. Hold the book in your offhand and its spells join your weapon's spells."
+				"&7At the &eSpell Binding Table&7 you bind &eSpell Scrolls&7 to a &eSpell Book&7 for levels and lapis. Put the book into the &eSpell Book&7 slot at the top left of your inventory and its spells join your weapon's spells."
 				"&7Spell books are also found in loot chests."
 			]
 			tasks: [
@@ -64,7 +65,8 @@
 			dependencies: ["B19B75E1AAAF1E51"]
 			optional: true
 			description: [
-				"&7Craft or find a &eSpell Book&7, bind a scroll to it and hold it in your offhand: its spells join the spells of your weapon. Every class has its own books and scrolls."
+				"&7Craft or find a &eSpell Book&7, bind a scroll to it and put it into the &eSpell Book&7 slot at the top left of your inventory: its spells join the spells of your weapon. Every class has its own books and scrolls."
+				"&7Book spells use the number keys 2, 3, 4 … To keep 1-9 for your items, bind &eSpell Hotbar Slot&7 keys in Options > Controls > Key Binds (search \"spell hotbar\")."
 			]
 			tasks: [
 				{ id: "EA4FE695F5A22124", type: "item", item: "#spell_engine:spell_books" }

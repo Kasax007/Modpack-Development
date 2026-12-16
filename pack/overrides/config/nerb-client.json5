@@ -12,5 +12,5 @@
    * 
    * Values: HIDDEN, INACTIVE, TOGGLE, RECIPE_BOOK
    */
-  buttonMode: "TOGGLE"
+  buttonMode: "HIDDEN"
 }
