@@ -1,6 +1,23 @@
 {
- "_doc": "What may go from one Dreamcraft release to the next without failing the release check (continuity.py). Every entry needs its reason: a removed mod, a reworked quest, ids a mod update dropped on purpose. Keys: quest_ids {chapter/quest/task/reward id (16 hex digits): reason}; mods {CurseForge project id or mod id: reason}; registry {\"kind:mod:id\", \"kind:mod:*\" or \"*:mod:*\": reason}, kinds item, block, entity, block_entity_type, enchantment, mob_effect, potion, villager_profession, biome, structure, dimension. Empty while nothing has gone.",
+ "_doc": "What may go from one Dreamcraft release to the next without failing the release check (continuity.py). Every entry needs its reason: a removed mod, a reworked quest, ids a mod update dropped on purpose. Keys: quest_ids {chapter/quest/task/reward id (16 hex digits): reason}; mods {CurseForge project id or mod id: reason}; registry {\"kind:mod:id\", \"kind:mod:*\" or \"*:mod:*\": reason}, kinds item, block, entity, block_entity_type, enchantment, mob_effect, potion, villager_profession, biome, structure, dimension. Empty while nothing has gone. client_only {\"item:mod:id\" or \"block:mod:id\": reason}: blocks and items only the test client has (it runs in Fabric's development environment), left out of the canary.",
  "quest_ids": {},
  "mods": {},
- "registry": {}
+ "registry": {},
+ "client_only": {
+  "item:archers:aether_heavy_crossbow": "The RPG series (Spell Engine) registers its Aether weapons in Fabric's development environment even without the Aether mod: only the test client has them, players and servers do not.",
+  "item:archers:aether_longbow": "The RPG series (Spell Engine) registers its Aether weapons in Fabric's development environment even without the Aether mod: only the test client has them, players and servers do not.",
+  "item:archers:aether_rapid_crossbow": "The RPG series (Spell Engine) registers its Aether weapons in Fabric's development environment even without the Aether mod: only the test client has them, players and servers do not.",
+  "item:archers:aether_spear": "The RPG series (Spell Engine) registers its Aether weapons in Fabric's development environment even without the Aether mod: only the test client has them, players and servers do not.",
+  "item:formations:template_editor": "Formations registers its template editor (one of its development tools) only in Fabric's development environment: only the test client has it.",
+  "item:paladins:aether_claymore": "The RPG series (Spell Engine) registers its Aether weapons in Fabric's development environment even without the Aether mod: only the test client has them, players and servers do not.",
+  "item:paladins:aether_great_hammer": "The RPG series (Spell Engine) registers its Aether weapons in Fabric's development environment even without the Aether mod: only the test client has them, players and servers do not.",
+  "item:paladins:aether_holy_staff": "The RPG series (Spell Engine) registers its Aether weapons in Fabric's development environment even without the Aether mod: only the test client has them, players and servers do not.",
+  "item:paladins:aether_kite_shield": "The RPG series (Spell Engine) registers its Aether weapons in Fabric's development environment even without the Aether mod: only the test client has them, players and servers do not.",
+  "item:paladins:aether_mace": "The RPG series (Spell Engine) registers its Aether weapons in Fabric's development environment even without the Aether mod: only the test client has them, players and servers do not.",
+  "item:rogues:aether_dagger": "The RPG series (Spell Engine) registers its Aether weapons in Fabric's development environment even without the Aether mod: only the test client has them, players and servers do not.",
+  "item:rogues:aether_double_axe": "The RPG series (Spell Engine) registers its Aether weapons in Fabric's development environment even without the Aether mod: only the test client has them, players and servers do not.",
+  "item:rogues:aether_glaive": "The RPG series (Spell Engine) registers its Aether weapons in Fabric's development environment even without the Aether mod: only the test client has them, players and servers do not.",
+  "item:rogues:aether_sickle": "The RPG series (Spell Engine) registers its Aether weapons in Fabric's development environment even without the Aether mod: only the test client has them, players and servers do not.",
+  "item:wizards:aether_wizard_staff": "The RPG series (Spell Engine) registers its Aether weapons in Fabric's development environment even without the Aether mod: only the test client has them, players and servers do not."
+ }
 }

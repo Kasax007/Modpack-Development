@@ -29,7 +29,10 @@ What is checked (one FAIL = no upload):
      where the pack wants them, and on the update the player's own servers (the last release's list plus two of their
      own, written as servers.dat before the start) are all still there in their order.
 4. Server pack (offline mode, port 25598):
-   - start 1: creates its world (boot log without unknown ERROR);
+   - start 1: creates its world (boot log without unknown ERROR) with a probe data pack (one function for every block
+     and item of the test client's registry): the server knows all of them but those continuity_allow.json lists as
+     client_only (the test client runs in Fabric's development environment, where the RPG series registers more);
+     unknown ids stay out of the canary;
    - start 2 on that world: the pack's data pack is active, the whole quest book loads, Chunky generates new land in
      the overworld, the Nether, the End and the Endless Sea without unknown errors, the commands of
      server_commands.json are there or off (homes and teleports on, survival shortcuts off), and the canary is built (one of
@@ -616,22 +619,39 @@ def server_phase(a, facts, prev, base, reg, user, qexpect, add, log):
         set_props(root, {'level-name': level})
         srv.start()
         up = bool(srv.wait('Done (', 900))
-        known, new = errors(srv.text())
+        # the probe's functions with ids the server does not know fail on purpose (continuity.canary_probe)
+        text = '\n'.join(line for line in srv.text().splitlines() if not continuity.PROBE_LINE.search(line))
+        known, new = errors(text)
         add('server', [{'check': check, 'ok': up, 'details': f'{len(known) + len(new)} ERROR lines in the boot log'}])
-        add('server', [error_check('server', f'boot log ({save_as})', srv.text())])
+        add('server', [error_check('server', f'boot log ({save_as})', text)])
         return up
 
     def stop(save_as):
         srv.stop()
         shutil.copy(srv.out, os.path.join(a.out, f'server_{save_as}.log'))
 
-    # start 1: a new world
+    # start 1: a new world, with the probe: which blocks and items of the registry dump does the server know?
+    probe = continuity.canary_probe(world, reg) if reg else None
     up = boot('server pack starts and creates its world', 'releasecheck', '1_new_world')
+    boot_log = srv.text()
     stop('1_new_world')
+    shutil.rmtree(os.path.join(world, 'datapacks', continuity.PROBE), ignore_errors=True)
     manifest = None
     if up and reg:
-        manifest = continuity.canary_datapack(world, reg, facts['version'])
-        log(f"canary: {manifest['blocks']} blocks, {manifest['items']} items in {manifest['chests']} chests")
+        unknown = continuity.canary_unknown(boot_log, probe)
+        allowed = continuity.load_allow().get('client_only', {})
+        unexplained = [u for u in unknown if u not in allowed]
+        ran = continuity.PROBE_CONTROL in boot_log
+        add('continuity', [{
+            'check': 'the server knows every block and item of the test client (but those in continuity_allow.json '
+                     'client_only)', 'ok': ran and not unexplained,
+            'details': (f'{len(probe)} ids probed, {len(unknown)} unknown to the server, {len(unknown) - len(unexplained)}'
+                        ' of them allowed' if ran else 'the probe did not load (its control id was not reported)')
+                       + (f"; not allowed: {', '.join(unexplained[:12])}" + (' ...' if len(unexplained) > 12 else '')
+                          if unexplained else '')}])
+        manifest = continuity.canary_datapack(world, reg, facts['version'], skip=unknown)
+        log(f"canary: {manifest['blocks']} blocks, {manifest['items']} items in {manifest['chests']} chests"
+            f" ({len(unknown)} ids left out: unknown to the server)")
     # start 2: the same world again
     if up:
         up = boot('server starts again on its world', 'releasecheck', '2_restart')

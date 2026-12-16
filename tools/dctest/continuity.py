@@ -628,11 +628,61 @@ SKIP_BLOCKS = {'minecraft:air', 'minecraft:cave_air', 'minecraft:void_air', 'min
 SKIP_ITEMS = {'minecraft:air'}
 
 
-def canary_layout(reg):
+PROBE = 'dc_canary_probe'
+PROBE_FAIL = re.compile(r'Failed to load function ' + PROBE + r':([bi])/(\d+)')
+PROBE_LINE = re.compile(r'Failed to load function ' + PROBE + ':')     # expected ERROR lines of the probe
+PROBE_CONTROL = f'Failed to load function {PROBE}:control'              # its id is unknown on purpose
+
+
+def canary_ids(reg, skip=frozenset()):
+    """The blocks and items of the canary: everything in the registry dump but air, the moving piston and skip
+    ({'block:mod:id' or 'item:mod:id'}: what the server does not know, see canary_probe)."""
+    blocks = [b for b in reg.get('block', []) if b not in SKIP_BLOCKS and f'block:{b}' not in skip]
+    items = [i for i in sorted(reg['items']) if i not in SKIP_ITEMS and f'item:{i}' not in skip]
+    return blocks, items
+
+
+def canary_probe(world_dir, reg):
+    """Writes a probe data pack into a world: one function for every block and item of the canary. A function fails
+    to load when the server does not know its id, and only that one (one unknown id keeps a whole function from
+    loading, so the canary's build function would not load at all). The registry dump comes from the test client,
+    which runs in Fabric's development environment, where some mods register more than for players: the RPG series
+    registers its Aether weapons there without the Aether mod. Read with canary_unknown; remove before the canary
+    world is packed. A control function names an item no mod has: its failure (PROBE_CONTROL in the log) shows that
+    the probe loaded. Returns {'b/<n>' or 'i/<n>': 'block:<id>' or 'item:<id>'}."""
+    import shutil
+    blocks, items = canary_ids(reg)
+    base = os.path.join(world_dir, 'datapacks', PROBE)
+    if os.path.isdir(base):
+        shutil.rmtree(base)
+    fn = os.path.join(base, 'data', PROBE, 'function')
+    os.makedirs(os.path.join(fn, 'b'))
+    os.makedirs(os.path.join(fn, 'i'))
+    json.dump({'pack': {'id': PROBE, 'min_format': 121, 'max_format': 999,
+                        'description': 'Dreamcraft release check: which blocks and items the server knows'}},
+              open(os.path.join(base, 'pack.mcmeta'), 'w'))
+    open(os.path.join(fn, 'control.mcfunction'), 'w').write(
+        f'item replace block 0 0 0 container.0 with {PROBE}:no_such_item\n')
+    ids = {}
+    for n, b in enumerate(blocks):
+        open(os.path.join(fn, 'b', f'{n}.mcfunction'), 'w').write(f'setblock 0 0 0 {b} strict\n')
+        ids[f'b/{n}'] = f'block:{b}'
+    for n, it in enumerate(items):
+        open(os.path.join(fn, 'i', f'{n}.mcfunction'), 'w').write(f'item replace block 0 0 0 container.0 with {it}\n')
+        ids[f'i/{n}'] = f'item:{it}'
+    return ids
+
+
+def canary_unknown(log_text, ids):
+    """The ids of the probe (canary_probe) that the server does not know: their functions failed to load."""
+    return sorted({ids[f'{m.group(1)}/{m.group(2)}'] for m in PROBE_FAIL.finditer(log_text)
+                   if f'{m.group(1)}/{m.group(2)}' in ids})
+
+
+def canary_layout(reg, skip=frozenset()):
     """Positions of the canary: one of every block in a square at y 300, every item in chests (27 a chest, every
     second block) at y 304."""
-    blocks = [b for b in reg.get('block', []) if b not in SKIP_BLOCKS]
-    items = [i for i in sorted(reg['items']) if i not in SKIP_ITEMS]
+    blocks, items = canary_ids(reg, skip)
     w = 96
     bl = [(CANARY_X + i % w, CANARY_BLOCK_Y, CANARY_Z + i // w, b) for i, b in enumerate(blocks)]
     chests = []
@@ -644,10 +694,11 @@ def canary_layout(reg):
     return bl, chests, area
 
 
-def canary_datapack(world_dir, reg, version):
+def canary_datapack(world_dir, reg, version, skip=()):
     """Writes the canary data pack into a world: dc_canary:build places it, dc_canary:check (made of air and NBT tests
-    only, so it loads in any later version) reports every block that became air and every item that left its chest."""
-    bl, chests, area = canary_layout(reg)
+    only, so it loads in any later version) reports every block that became air and every item that left its chest.
+    skip: ids the server does not know (canary_unknown), left out."""
+    bl, chests, area = canary_layout(reg, frozenset(skip))
     base = os.path.join(world_dir, 'datapacks', 'dc_canary')
     fn = os.path.join(base, 'data', 'dc_canary', 'function')
     os.makedirs(fn, exist_ok=True)
@@ -670,7 +721,8 @@ def canary_datapack(world_dir, reg, version):
         f.write('say CANARY-CHECKED\n')
     x1, z1, x2, z2 = area
     manifest = {'version': version, 'blocks': len(bl), 'items': sum(len(c[3]) for c in chests), 'chests': len(chests),
-                'area': area, 'probe': [x1, CANARY_BLOCK_Y, z1], 'probe2': [x2 - 1, CANARY_BLOCK_Y, z2 - 1]}
+                'area': area, 'probe': [x1, CANARY_BLOCK_Y, z1], 'probe2': [x2 - 1, CANARY_BLOCK_Y, z2 - 1],
+                'left_out': sorted(skip)}
     json.dump(manifest, open(os.path.join(world_dir, 'dc_canary.json'), 'w'), indent=1)
     return manifest
 
