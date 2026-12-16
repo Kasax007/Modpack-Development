@@ -324,7 +324,7 @@ def start(name='start_v16.png'):
 # ----------------------------------------------------------------------------------------------- the page
 IMG_URL = 'https://raw.githubusercontent.com/Kasax007/Modpack-Development/26.3/docs/curseforge/img/'
 BISECT = ('https://www.bisecthosting.com/configure?id=597&amp;plan=minecraft&amp;billing_cycle=monthly&amp;game_version=java'
-          '&amp;modpack=2344&amp;source=mod&amp;aid=4395')
+          '&amp;modpack=27187&amp;source=mod&amp;aid=4395')
 
 
 def esc(s):
