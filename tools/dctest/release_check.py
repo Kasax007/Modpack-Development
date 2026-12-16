@@ -37,7 +37,9 @@ What is checked (one FAIL = no upload):
      the overworld, the Nether, the End and the Endless Sea without unknown errors, the commands of
      server_commands.json are there or off (homes and teleports on, survival shortcuts off), and the canary is built (one of
      every block, every item in chests) and saved: the world becomes this release's canary (with quests marked done);
-   - start 3 on the last release's canary world: it loads, no block and no item of the canary is gone, and the test
+   - start 3 on the last release's canary world: it loads, no block and no item of the canary is gone (blocks that
+     were already air in the last release's own save do not count: plants without soil, falling blocks, leaves and
+     half beds break while the canary is built; continuity.canary_saved_air reads them from its region files), and the test
      client joins it (same blocks and items as the server, the server sends the whole quest book, J opens it, the
      quests done there are still done) and crafts there. Without a last release the client joins start 2's world.
 5. OUT/report.md and OUT/report.json; exit code 1 if any check failed. OUT/baseline holds this release's baseline
@@ -708,6 +710,12 @@ def server_phase(a, facts, prev, base, reg, user, qexpect, add, log):
             t.extractall(root, filter='data')
         os.rename(os.path.join(root, top), dest)
         pman = read_json(os.path.join(dest, 'dc_canary.json'))
+        # blocks that broke while the last release built its canary (plants without soil, falling blocks, leaves) were
+        # already air in its save: read from the region files, they do not count against this release
+        before = continuity.canary_saved_air(dest)
+        if before is None:
+            log(f"canary: could not read the saved blocks of {prev['version']}'s canary, every block is checked")
+        before = before or set()
         up3 = boot(f"the world of {prev['version']} loads in {facts['version']}", 'lastrelease', '3_last_release')
         if up3:
             srv.command('tick freeze')
@@ -715,7 +723,7 @@ def server_phase(a, facts, prev, base, reg, user, qexpect, add, log):
             mark = len(srv.text())
             m = srv.ask('function dc_canary:check', re.compile(r'CANARY-CHECKED|Unknown function[^\n]*'), 600) if loaded else None
             part = srv.text()[mark:]
-            lost_blocks = re.findall(r'CANARY-LOST block (\S+)', part)
+            lost_blocks = [b for b in re.findall(r'CANARY-LOST block (\S+)', part) if b not in before]
             lost_items = re.findall(r'CANARY-LOST item (\S+)', part)
             checked = bool(m and m.group(0) == 'CANARY-CHECKED')
             note = '' if checked else (m.group(0)[:160] if m else 'canary area not loaded' if not loaded else 'no answer')
@@ -724,7 +732,8 @@ def server_phase(a, facts, prev, base, reg, user, qexpect, add, log):
                                                if lost else '')
             add('continuity', [
                 {'check': f"every block of {prev['version']}'s canary is still there", 'ok': checked and not lost_blocks,
-                 'details': gone(pman['blocks'], 'blocks', lost_blocks)},
+                 'details': gone(pman['blocks'] - len(before), 'blocks', lost_blocks)
+                 + (f" ({len(before)} more were already air in {prev['version']}'s own save: not checked)" if before else '')},
                 {'check': f"every item in {prev['version']}'s canary chests is still there", 'ok': checked and not lost_items,
                  'details': gone(pman['items'], 'items', lost_items)}])
             srv.command('tick unfreeze')

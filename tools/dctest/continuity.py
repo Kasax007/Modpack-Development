@@ -733,6 +733,80 @@ def canary_datapack(world_dir, reg, version, skip=()):
     return manifest
 
 
+def _region_sections(region_dir, cx, cz, cache):
+    """The block sections of one chunk from an Anvil region file: {section y: (palette names, packed longs)}, or None
+    when the chunk is not in the file."""
+    import struct, zlib
+    import nbt
+    if (cx, cz) in cache:
+        return cache[(cx, cz)]
+    path = os.path.join(region_dir, f'r.{cx >> 5}.{cz >> 5}.mca')
+    secs = None
+    if os.path.exists(path):
+        with open(path, 'rb') as f:
+            data = f.read()
+        i = 4 * ((cx & 31) + (cz & 31) * 32)
+        off = int.from_bytes(data[i:i + 3], 'big') * 4096
+        if off:
+            n = struct.unpack('>i', data[off:off + 4])[0]
+            comp, raw = data[off + 4], data[off + 5:off + 4 + n]
+            raw = zlib.decompress(raw) if comp == 2 else gzip.decompress(raw) if comp == 1 else raw if comp == 3 else None
+            if raw is None:
+                raise ValueError(f'{path}: chunk compression {comp} is not supported')
+            f = io.BytesIO(raw)
+            if f.read(1)[0] != nbt.COMPOUND:
+                raise ValueError(f'{path}: chunk is not a compound')
+            nbt._read(f, nbt.STRING)
+            secs = {}
+            for s in nbt._read(f, nbt.COMPOUND).get('sections', []):
+                bs = s.get('block_states')
+                if bs is not None:
+                    # 26.x writes a palette entry without properties as a bare name (in a list of mixed types: {'': name})
+                    pal = [p if isinstance(p, str) else p.get('') or p.get('id') or p.get('Name') for p in bs['palette']]
+                    secs[s['Y'].value] = (pal, bs['data'].value if 'data' in bs else None)
+    cache[(cx, cz)] = secs
+    return secs
+
+
+def saved_block(region_dir, x, y, z, cache):
+    """The block id at x y z in a saved world (region files), None when its chunk was never saved."""
+    import math
+    secs = _region_sections(region_dir, x >> 4, z >> 4, cache)
+    if secs is None:
+        return None
+    pal, longs = secs.get(y >> 4, (['minecraft:air'], None))
+    if len(pal) == 1 or not longs:
+        return pal[0]
+    bits = max(4, math.ceil(math.log2(len(pal))))
+    per = 64 // bits
+    idx = ((y & 15) << 8) | ((z & 15) << 4) | (x & 15)
+    return pal[(longs[idx // per] >> ((idx % per) * bits)) & ((1 << bits) - 1)]
+
+
+def canary_saved_air(world_dir):
+    """The canary blocks that were already air when the canary world was saved: plants without soil, falling blocks,
+    leaves, lanterns and half beds break while the server that built the canary keeps running (V1.6.11: 255 of 15050).
+    Read from the world's region files and its build function, so start 3 checks only the blocks that the last release
+    itself kept. Returns {block id}, or None when the region files cannot be read."""
+    build = os.path.join(world_dir, 'datapacks', 'dc_canary', 'data', 'dc_canary', 'function', 'build.mcfunction')
+    region = next((d for d in (os.path.join(world_dir, 'dimensions', 'minecraft', 'overworld', 'region'),
+                               os.path.join(world_dir, 'region')) if os.path.isdir(d)), None)
+    if not (region and os.path.exists(build)):
+        return None
+    cache, air = {}, set()
+    try:
+        for line in read_text(build).splitlines():
+            m = re.match(r'setblock (-?\d+) (-?\d+) (-?\d+) (\S+) strict$', line)
+            if m and m.group(4) != 'minecraft:chest':
+                x, y, z = int(m.group(1)), int(m.group(2)), int(m.group(3))
+                if saved_block(region, x, y, z, cache) in (None, 'minecraft:air'):
+                    air.add(m.group(4))
+    except (OSError, ValueError, KeyError, IndexError, EOFError) as e:
+        print(f'canary_saved_air: {e}', file=sys.stderr)
+        return None
+    return air
+
+
 def forceload_commands(area):
     """forceload takes at most 256 chunks per command: one command per strip of chunks."""
     x1, z1, x2, z2 = area
