@@ -11,7 +11,7 @@ import json, sys, os, glob, math
 sys.path.insert(0, os.path.dirname(__file__))
 import dc_quests as D
 import qjars
-SP = '/tmp/claude-0/-home-user/4ca9508b-4f8c-5a8e-91dc-6059d6cc887c/scratchpad'
+SP = os.environ.get('SP', '/tmp/claude-0/-home-user/4ca9508b-4f8c-5a8e-91dc-6059d6cc887c/scratchpad')
 
 game = sys.argv[sys.argv.index('--game') + 1] if '--game' in sys.argv else None
 if not game and '--offline' not in sys.argv and os.path.exists(f'{SP}/regdump.json'):

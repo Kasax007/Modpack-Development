@@ -5,6 +5,10 @@ from their previous versions with `../repack.py`, checks every manifest file (HT
 uploads each pack plus its server pack (as additional file) and waits for the approval. `STATE.json` keeps the file
 ids, so a second run continues where the first stopped and never uploads a file twice.
 
+The server pack (about 450 MB) is retried up to five times. A connection reset in the middle of the upload counts as
+a failed attempt, and before every attempt the script checks the client file's additional files for one with the
+server pack's display name, so a pack that arrived despite the reset is not uploaded twice.
+
 The CurseForge token is not in any file: the session's network proxy adds the `X-Api-Token` header for
 `minecraft.curseforge.com` (a network secret of the cloud environment).
 

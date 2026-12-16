@@ -66,6 +66,12 @@ def additional_status(project, parent, file_id):
     return next((f.get('status') for f in d.get('data', []) if f['id'] == file_id), None)
 
 
+def additional_named(project, parent, display):
+    """Id of an additional file of PARENT with this display name (pending files are listed too), else None."""
+    d = get_json(f'https://www.curseforge.com/api/v1/mods/{project}/files/{parent}/additional-files')
+    return next((f['id'] for f in d.get('data', []) if f.get('displayName') == display), None)
+
+
 def wait_approved(check, what, minutes=120):
     t0 = time.time()
     while time.time() - t0 < minutes * 60:
@@ -196,7 +202,16 @@ def main():
             log(p['name'], 'client uploaded', fid)
         server_changelog = p.get('server_changelog_text') or changelog
         for attempt in range(5):
-            fid, err = upload(p['project'], server_zip, server_changelog, p['server_display'], parent=ps['client'])
+            # a connection reset in the middle of the big upload raises instead of returning an error: count it as a
+            # failed attempt, and before the next one check that CurseForge did not create the file after all
+            fid = additional_named(p['project'], ps['client'], p['server_display'])
+            if fid:
+                log(p['name'], 'server pack is already on CurseForge:', fid)
+                break
+            try:
+                fid, err = upload(p['project'], server_zip, server_changelog, p['server_display'], parent=ps['client'])
+            except (urllib.error.URLError, OSError) as e:
+                fid, err = None, repr(e)
             if fid:
                 break
             log(p['name'], 'server upload failed, retrying in a minute:', err)
