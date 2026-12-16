@@ -19,6 +19,12 @@
       "keys": {
         "gui.xaero_pac_key_open_party_screen": {"from": "key.keyboard.g", "to": "key.keyboard.unknown"}
       }
+    },
+    {
+      "id": "dreamcraft-rechiseled-chisel-key",
+      "keys": {
+        "rechiseled.keys.open_chisel": {"from": "key.keyboard.n", "to": "key.keyboard.comma"}
+      }
     }
   ],
   "default_servers": [

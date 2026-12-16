@@ -283,7 +283,7 @@ def load_allow(path=ALLOW):
 
 def _allowed(allow, kind, key):
     """continuity_allow.json: {"quest_ids": {id: reason}, "mods": {project id or mod id: reason},
-    "registry": {"block:mod:id" or "block:mod:*" or "*:mod:*": reason}, "keys": {key: reason}}."""
+    "registry": {"block:mod:id" or "block:mod:*" or "*:mod:*": reason}, "keys": {key or binding name: reason}}."""
     table = allow.get(kind, {})
     if key in table:
         return table[key]
@@ -540,7 +540,8 @@ def _pair_text(pairs):
 def key_checks_new(dump, migrations, prev_dump=None, prev_version=None, allow=None):
     """A new installation (no options.txt): every key migration of the pack ran, the keys it moves are where the pack
     wants them (in the game and in options.txt), and no key got a second binding that it did not have in the last
-    release (continuity_allow.json "keys": {key: reason} allows one)."""
+    release (continuity_allow.json "keys": {key or binding name: reason} allows the pairs on that key or with that
+    binding, e.g. JEI's bindings that need a modifier key the dump does not show)."""
     allow = allow if allow is not None else load_allow()
     checks, info = [], []
     have = {b['name']: b for b in dump['bindings']}
@@ -563,10 +564,15 @@ def key_checks_new(dump, migrations, prev_dump=None, prev_version=None, allow=No
                         _short(wrong, 6) if wrong else f'{n} bindings', 'key bindings'))
     conf = key_conflicts(dump)
     if prev_dump is not None:
-        new_pairs = {p for p in _pairs(conf) - _pairs(key_conflicts(prev_dump)) if not _allowed(allow, 'keys', p[0])}
+        fresh = _pairs(conf) - _pairs(key_conflicts(prev_dump))
+        allowed = {p for p in fresh if any(_allowed(allow, 'keys', x) for x in p)}
+        new_pairs = fresh - allowed
+        by = sorted({x for p in allowed for x in p if _allowed(allow, 'keys', x)})
         checks.append(check(f'no key has a second binding that it did not have in {prev_version}', not new_pairs,
                             _short(_pair_text(new_pairs), 8) if new_pairs
-                            else f'{len(conf)} keys with more than one binding, none of them new', 'key bindings'))
+                            else f'{len(conf)} keys with more than one binding, none of them new'
+                            + (f' (continuity_allow.json allows {len(allowed)} new pairs: {_short(by, 4)})' if allowed else ''),
+                            'key bindings'))
     info.append(f'key bindings, new installation: {len(dump["bindings"])}; keys with more than one binding (not F3): '
                 + ('; '.join(f'{k} = {", ".join(v)}' for k, v in conf.items()) or 'none'))
     return checks, info
