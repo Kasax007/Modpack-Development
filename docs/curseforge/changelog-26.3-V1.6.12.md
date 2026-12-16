@@ -9,6 +9,10 @@
     key is free. You can change all of them in Options → Controls → Key Binds.
   - On macOS, Caps Lock works like a switch in games: it stays "pressed" until you press it again. Mac players can
     put Spell Hotbar 3 on another key.
+- **The chisel has a key: , (comma).** Rechiseled 1.3 opens a chisel from anywhere in your inventory or from a
+  trinket slot with a key of its own (right click with the chisel in hand still works). Rechiseled puts it on N, where
+  voice chat and Tech Reborn's night vision already are, so the pack moves it to **,** (comma). If you change it
+  yourself, your key stays.
 - **Claims and parties: Open Parties and Claims.** Claim chunks to protect your builds and chests from other
   players, and found a party with your friends to share them. Press **'** (apostrophe) for the menu; your claims
   show on Xaero's maps. The party screen has no key of its own (G belongs to Woodwalkers): open it from the menu or

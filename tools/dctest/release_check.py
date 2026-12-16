@@ -583,30 +583,29 @@ def keys_phase(a, base, prev, base_out, user, add, log, info):
 
 
 def command_checks(srv, facts, add):
-    """server_commands.json: the commands each mod of the server pack must or must not have, asked with 'help'."""
+    """server_commands.json: the commands each mod of the server pack must or must not have. The console's 'help' lists
+    every command once ('/name ...'); 'help <command>' says nothing at all for a command without arguments (/back,
+    /afk), so the whole list is read once, up to a marker."""
     spec = {k: v for k, v in read_json(SERVER_COMMANDS).items() if not k.startswith('_')}
-
-    def known(cmd):
-        m = srv.ask(f'help {cmd}', re.compile(r'Unknown command or insufficient permissions|/' + re.escape(cmd) + r'(?=\s|$)',
-                                              re.M), 30)
-        return None if not m else not m.group(0).startswith('Unknown')
-
+    mark = len(srv.text())
+    srv.command('help')
+    end = srv.ask('say DC-HELP-END', 'DC-HELP-END', 60)
+    roots = set(re.findall(r'(?:System chat|\]): /([^\s(\[<|]+)', srv.text()[mark:]))
+    listed = bool(end) and len(roots) > 20
     for mod, want in spec.items():
         if mod not in facts['server']['mods']:
             continue
-        present = {c: known(c) for c in want.get('present', [])}
-        absent = {c: known(c) for c in want.get('absent', [])}
-        silent = [c for c, k in {**present, **absent}.items() if k is None]
-        missing = [c for c, k in present.items() if k is False]
-        there = [c for c, k in absent.items() if k]
+        present, absent = want.get('present', []), want.get('absent', [])
+        missing = [c for c in present if c not in roots]
+        there = [c for c in absent if c in roots]
+        note = '' if listed else f'; the console help listed {len(roots)} commands'
         add('server commands', [
-            {'check': f'{mod}: the commands players need are there', 'ok': not missing and not silent,
-             'details': f'/{", /".join(present)}' + (f'; missing: /{", /".join(missing)}' if missing else '')
-                        + (f'; no answer for: {", ".join(silent)}' if silent else '')}])
+            {'check': f'{mod}: the commands players need are there', 'ok': listed and not missing,
+             'details': f'/{", /".join(present)}' + (f'; missing: /{", /".join(missing)}' if missing else '') + note}])
         if absent:
             add('server commands', [
-                {'check': f'{mod}: the commands that are switched off are off', 'ok': not there,
-                 'details': f'{len(absent)} commands' + (f'; still there: /{", /".join(there)}' if there else '')}])
+                {'check': f'{mod}: the commands that are switched off are off', 'ok': listed and not there,
+                 'details': f'{len(absent)} commands' + (f'; still there: /{", /".join(there)}' if there else '') + note}])
 
 
 def server_phase(a, facts, prev, base, reg, user, qexpect, add, log):
