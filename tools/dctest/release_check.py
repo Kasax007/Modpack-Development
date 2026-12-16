@@ -511,7 +511,7 @@ def keys_phase(a, base, prev, base_out, user, add, log, info):
         checks, inf = continuity.key_checks_new(new, migrations, prev_dump, prev['version'] if prev else None)
         add(None, checks)
         info.extend(inf)
-        add(None, continuity.server_checks(new, servers, ds_ids()))
+        add(None, continuity.server_checks(new, servers, ds_ids()), missing_ok=not servers)   # no default servers: no checks
         # this release's options for the next release's update check
         shutil.copy(dump, os.path.join(base_out, 'keys.json'))
         if os.path.exists(opts):
@@ -566,7 +566,7 @@ def keys_phase(a, base, prev, base_out, user, add, log, info):
         add(None, checks)
         info.extend(inf)
         before_pack = [b for b in before if not any(continuity.same_address(b[1], s['address']) for s in servers)]
-        add(None, continuity.server_checks(upd, servers, ds_ids(), before_pack + player))
+        add(None, continuity.server_checks(upd, servers, ds_ids(), before_pack + player), missing_ok=not servers)
     finally:
         for p in files:
             if p in kept:

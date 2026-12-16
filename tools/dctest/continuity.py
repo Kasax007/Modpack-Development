@@ -546,10 +546,10 @@ def key_checks_new(dump, migrations, prev_dump=None, prev_version=None, allow=No
     have = {b['name']: b for b in dump['bindings']}
     ids = [m['id'] for m in migrations]
     missing = [i for i in ids if i not in dump['journal']]
-    checks.append(check('every key migration of the pack ran', not missing and not dump['options_existed'],
-                        f'pack: {ids or "none"}; journal: {dump["journal"]}'
-                        + ('; options.txt existed before the start (not a new installation)' if dump['options_existed'] else ''),
-                        'key bindings'))
+    # No check of dump['options_existed'] here: Fabric's client game test writes options.txt when the game creates its
+    # options, so the file always exists by the time the test runs. release_check.py deletes it before this start.
+    checks.append(check('every key migration of the pack ran', not missing,
+                        f'pack: {ids or "none"}; journal: {dump["journal"]}', 'key bindings'))
     wrong, n = [], 0
     for m in migrations:
         for name, move in m['keys'].items():
