@@ -9,6 +9,8 @@ games.bisecthosting.com (saved once through the credential form). Without the pr
   python3 bisecthosting.py res SID                  state, RAM, CPU, disk, uptime
   python3 bisecthosting.py backups SID              the daily backups
   python3 bisecthosting.py cmd SID 'COMMAND'        send a console command (the server must be running)
+  python3 bisecthosting.py log SID [N]              the last N lines of logs/latest.log (default 40)
+  python3 bisecthosting.py push SID LOCAL REMOTE    copy a local folder of text files (a data pack) to REMOTE
 
 What works and what does not (tested 16.12.2026):
   - files: create-folder {root,name}, copy {location} ("name copy.ext"), rename {root, files:[{from,to}]} (also moves),
@@ -69,6 +71,34 @@ def write(sid, path, content):
         raise RuntimeError(f'write {path}: {st} {txt[:200]}')
 
 
+def mkdir(sid, path):
+    """Creates the folder PATH and its parents; folders that already exist are fine."""
+    parts = [p for p in path.strip('/').split('/') if p]
+    for i in range(len(parts)):
+        root = '/' + '/'.join(parts[:i])
+        if parts[i] in [n for n, is_file, _, _ in ls(sid, root) if not is_file]:
+            continue
+        st, txt = call('POST', f'/servers/{sid}/files/create-folder', {'root': root, 'name': parts[i]})
+        if st not in (200, 204):
+            raise RuntimeError(f'create-folder {root}/{parts[i]}: {st} {txt[:200]}')
+
+
+def push(sid, local, remote):
+    """Copies the text files under the local folder to the remote folder (created as needed); returns the files."""
+    import os
+    done = []
+    for d, dirs, files in sorted(os.walk(local)):
+        dirs.sort()
+        rel = os.path.relpath(d, local)
+        rdir = remote.rstrip('/') + ('' if rel == '.' else '/' + rel.replace(os.sep, '/'))
+        mkdir(sid, rdir)
+        for f in sorted(files):
+            with open(os.path.join(d, f), encoding='utf-8') as fh:
+                write(sid, rdir + '/' + f, fh.read())
+            done.append(rdir + '/' + f)
+    return done
+
+
 def main(argv):
     if not argv:
         print(__doc__)
@@ -91,6 +121,12 @@ def main(argv):
     elif op == 'backups':
         for b in get(f'/servers/{argv[1]}/dailybackups').get('data', []):
             print(json.dumps(b.get('attributes', b))[:300])
+    elif op == 'log':
+        lines = read(argv[1], '/logs/latest.log').splitlines()
+        print('\n'.join(lines[-int(argv[2] if len(argv) > 2 else 40):]))
+    elif op == 'push':
+        for f in push(argv[1], argv[2], argv[3]):
+            print('written', f)
     elif op == 'cmd':
         st, txt = call('POST', f'/servers/{argv[1]}/command', {'command': argv[2]})
         print(st, txt[:200])
