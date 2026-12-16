@@ -1,0 +1,52 @@
+# Dreamcraft: ServerCore settings for the server pack. Only the values that differ from ServerCore's defaults are
+# listed; ServerCore adds the rest (with its comments) when the server starts.
+# The server lowers these settings one step at a time while a tick takes longer than 40 ms (target 35 ms + 5) and
+# raises them again below 30 ms. It lowers in the order of the list (first what players notice least) and raises in
+# the reverse order. View and simulation distance start at the values in server.properties.
+dynamic:
+  enabled: true
+  target-mspt: 35
+  default-values:
+    CHUNK_TICK_DISTANCE: 8
+    MOBCAP_PERCENTAGE: 100
+  dynamic-settings:
+  - setting: CHUNK_TICK_DISTANCE
+    max: 8
+    min: 5
+    increment: 1
+    interval: 15
+  - setting: MOBCAP_PERCENTAGE
+    max: 100
+    min: 70
+    increment: 10
+    interval: 15
+  - setting: SIMULATION_DISTANCE
+    max: 8
+    min: 6
+    increment: 1
+    interval: 15
+  - setting: VIEW_DISTANCE
+    max: 12
+    min: 8
+    increment: 1
+    interval: 30
+  - setting: CHUNK_TICK_DISTANCE
+    max: 5
+    min: 3
+    increment: 1
+    interval: 15
+  - setting: MOBCAP_PERCENTAGE
+    max: 70
+    min: 50
+    increment: 10
+    interval: 15
+  - setting: SIMULATION_DISTANCE
+    max: 6
+    min: 4
+    increment: 1
+    interval: 15
+  - setting: VIEW_DISTANCE
+    max: 8
+    min: 6
+    increment: 1
+    interval: 60
