@@ -61,6 +61,10 @@ public class PackTest implements FabricClientGameTest {
             SpellKeys.run(ctx);
             return;
         }
+        if (scene.equals("keys")) {
+            KeyDump.run(ctx);
+            return;
+        }
         if (scene.equals("market")) {
             marketScene(ctx);
             return;

@@ -1,7 +1,7 @@
 """continuity.py - does an update keep what players and server owners have? Part of the release check.
 
-What a release is gets written down when it is checked (its "baseline": release.json, registry.json.gz, canary.tar.gz)
-and the next release is compared against it:
+What a release is gets written down when it is checked (its "baseline": release.json, registry.json.gz, canary.tar.gz,
+keys.json, options.txt) and the next release is compared against it:
   - quest book: every chapter, quest, task and reward id of the last release is still there (progress, completed quests
     and claimed rewards are stored under these ids), client and server pack carry the same quest book, and every item,
     mob, place and advancement a quest names exists in the game;
@@ -12,6 +12,8 @@ and the next release is compared against it:
     profession, biome, structure or dimension of the last release is gone;
   - the canary world (built by the last release's server pack: one of every block, every item in chests, quests done)
     loads in the new server pack with nothing missing.
+  - key bindings (from the game, see KeyDump): on a new installation and on an update from the last release's
+    options.txt the pack's key migrations ran, every other key is kept, and no key gets a second binding.
 Ids that may go (a removed mod, a reworked quest) are listed with their reason in continuity_allow.json.
 
   python3 continuity.py facts CLIENT.zip SERVER.zip OUT.json     write the facts of a release
@@ -281,7 +283,7 @@ def load_allow(path=ALLOW):
 
 def _allowed(allow, kind, key):
     """continuity_allow.json: {"quest_ids": {id: reason}, "mods": {project id or mod id: reason},
-    "registry": {"block:mod:id" or "block:mod:*" or "*:mod:*": reason}}."""
+    "registry": {"block:mod:id" or "block:mod:*" or "*:mod:*": reason}, "keys": {key: reason}}."""
     table = allow.get(kind, {})
     if key in table:
         return table[key]
@@ -417,6 +419,131 @@ def registry_checks(prev, new, prev_version, allow=None):
                             f'{len(a)} before, {len(b)} now' + (f'; gone: {_short(gone)}' if gone else ''), 'registries'))
         if b - a:
             info.append(f'{kind}: {len(b - a)} new ({_short(sorted(b - a), 8)})')
+    return checks, info
+
+
+# ---------------------------------------------------------------------------------------------------- key bindings
+UNBOUND = 'key.keyboard.unknown'
+
+
+def key_migrations(client_zip):
+    """The key migrations the pack ships ("key_migrations" in config/questsicons/pack_options.json, Quest Icons 1.3.8+)."""
+    try:
+        data = json.loads(zipfile.ZipFile(client_zip).read('overrides/config/questsicons/pack_options.json'))
+    except (KeyError, ValueError):
+        return []
+    return [m for m in data.get('key_migrations', []) if isinstance(m, dict) and m.get('id') and isinstance(m.get('keys'), dict)]
+
+
+def options_keys(path):
+    """The key_<binding>:<key> lines of an options.txt."""
+    keys = {}
+    if path and os.path.exists(path):
+        for line in read_text(path).splitlines():
+            if line.startswith('key_') and ':' in line:
+                name, _, key = line[4:].rpartition(':')
+                keys[name] = key
+    return keys
+
+
+def key_conflicts(dump):
+    """Keys with more than one binding outside the F3 combinations (they share keys on purpose): {key: binding names}."""
+    by_key = {}
+    for b in dump['bindings']:
+        if not b['debug'] and b['key'] != UNBOUND:
+            by_key.setdefault(b['key'], []).append(b['name'])
+    return {k: sorted(v) for k, v in sorted(by_key.items()) if len(v) > 1}
+
+
+def _pairs(conflicts):
+    return {(k, a, b) for k, names in conflicts.items() for i, a in enumerate(names) for b in names[i + 1:]}
+
+
+def _pair_text(pairs):
+    return [f'{k}: {a} + {b}' for k, a, b in sorted(pairs)]
+
+
+def key_checks_new(dump, migrations, prev_dump=None, prev_version=None, allow=None):
+    """A new installation (no options.txt): every key migration of the pack ran, the keys it moves are where the pack
+    wants them (in the game and in options.txt), and no key got a second binding that it did not have in the last
+    release (continuity_allow.json "keys": {key: reason} allows one)."""
+    allow = allow if allow is not None else load_allow()
+    checks, info = [], []
+    have = {b['name']: b for b in dump['bindings']}
+    ids = [m['id'] for m in migrations]
+    missing = [i for i in ids if i not in dump['journal']]
+    checks.append(check('every key migration of the pack ran', not missing and not dump['options_existed'],
+                        f'pack: {ids or "none"}; journal: {dump["journal"]}'
+                        + ('; options.txt existed before the start (not a new installation)' if dump['options_existed'] else ''),
+                        'key bindings'))
+    wrong, n = [], 0
+    for m in migrations:
+        for name, move in m['keys'].items():
+            n += 1
+            b = have.get(name)
+            if b is None:
+                wrong.append(f'{name}: no such binding in the game')
+            elif b['key'] != move.get('to') or b['saved'] != move.get('to'):
+                wrong.append(f"{name}: {b['key']} (options.txt {b['saved']}, default {b['default']}), the pack wants {move.get('to')}")
+    checks.append(check('the keys the pack moves are in place, also in options.txt', not wrong,
+                        _short(wrong, 6) if wrong else f'{n} bindings', 'key bindings'))
+    conf = key_conflicts(dump)
+    if prev_dump is not None:
+        new_pairs = {p for p in _pairs(conf) - _pairs(key_conflicts(prev_dump)) if not _allowed(allow, 'keys', p[0])}
+        checks.append(check(f'no key has a second binding that it did not have in {prev_version}', not new_pairs,
+                            _short(_pair_text(new_pairs), 8) if new_pairs
+                            else f'{len(conf)} keys with more than one binding, none of them new', 'key bindings'))
+    info.append(f'key bindings, new installation: {len(dump["bindings"])}; keys with more than one binding (not F3): '
+                + ('; '.join(f'{k} = {", ".join(v)}' for k, v in conf.items()) or 'none'))
+    return checks, info
+
+
+def key_checks_update(dump, old_keys, old_journal, migrations, new_dump, prev_version, prev_dump=None):
+    """An update: a game with the last release's options.txt (and its migration journal) starts the new release.
+    Bindings no migration of this update touches keep their key; a binding a migration names moves like on a new
+    installation when it was still on the migration's 'from', else it keeps the player's key; no key gets a second
+    binding that neither the new installation nor the last release has."""
+    checks, info = [], []
+    have = {b['name']: b for b in dump['bindings']}
+    fresh = {b['name']: b for b in new_dump['bindings']}
+    ran = [m for m in migrations if m['id'] not in old_journal]
+    ids = [m['id'] for m in migrations]
+    missing = [i for i in ids if i not in dump['journal']]
+    checks.append(check(f'every key migration of the pack ran on the update from {prev_version}',
+                        not missing and dump['options_existed'],
+                        f'journal of {prev_version}: {old_journal or "none"}; now: {dump["journal"]}'
+                        + ('' if dump['options_existed'] else f'; the options.txt of {prev_version} was not there'), 'key bindings'))
+    touched = {name: move for m in ran for name, move in m['keys'].items()}
+    changed, gone = [], []
+    for name, key in old_keys.items():
+        if name in touched:
+            continue
+        b = have.get(name)
+        if b is None:
+            gone.append(name)
+        elif b['key'] != key:
+            changed.append(f"{name}: {key} -> {b['key']}")
+    checks.append(check(f'every other key binding of {prev_version} is kept', not changed,
+                        _short(changed, 6) if changed else f'{len(old_keys) - len(gone)} bindings kept', 'key bindings'))
+    if gone:
+        info.append(f'key bindings of {prev_version} that are no longer in the game: {_short(sorted(gone), 10)}')
+    wrong = []
+    for name, move in touched.items():
+        b, f = have.get(name), fresh.get(name)
+        if b is None or f is None:
+            wrong.append(f'{name}: no such binding in the game')
+            continue
+        old = old_keys.get(name, move.get('from'))
+        want = f['key'] if old == move.get('from') else old
+        if b['key'] != want or b['saved'] != want:
+            wrong.append(f"{name}: was {old}, now {b['key']} (options.txt {b['saved']}), expected {want}")
+    checks.append(check('the keys the update moves are in place, also in options.txt', not wrong,
+                        _short(wrong, 6) if wrong else f'{len(touched)} bindings', 'key bindings'))
+    known = _pairs(key_conflicts(new_dump)) | (_pairs(key_conflicts(prev_dump)) if prev_dump else set())
+    extra = _pairs(key_conflicts(dump)) - known
+    checks.append(check('the update gives no key a second binding', not extra,
+                        _short(_pair_text(extra), 8) if extra else 'same keys with more than one binding as a new installation',
+                        'key bindings'))
     return checks, info
 
 

@@ -1,0 +1,49 @@
+{
+ "_doc": "Commands the server pack must have (present) or must not have (absent), by mod id. release_check.py asks the server console 'help <command>' on start 2; a mod that is not in the server pack is skipped. Essential Commands: players get homes, teleport requests, /back, /spawn and warps; shortcuts that change survival play stay off (config/EssentialCommands.properties).",
+ "essential_commands": {
+  "present": [
+   "home",
+   "tpa",
+   "tpaccept",
+   "tpdeny",
+   "back",
+   "spawn",
+   "warp",
+   "afk",
+   "gametime"
+  ],
+  "absent": [
+   "workbench",
+   "stonecutter",
+   "grindstone",
+   "anvil",
+   "enderchest",
+   "wastebin",
+   "suicide",
+   "fly",
+   "invuln",
+   "nick",
+   "nickname",
+   "rtp",
+   "top",
+   "heal",
+   "feed",
+   "repair",
+   "near",
+   "day",
+   "night",
+   "rules",
+   "motd",
+   "bed",
+   "sleep",
+   "extinguish"
+  ]
+ },
+ "openpartiesandclaims": {
+  "present": [
+   "opac",
+   "oparties",
+   "oclaims"
+  ]
+ }
+}

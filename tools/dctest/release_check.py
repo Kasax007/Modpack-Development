@@ -1,7 +1,7 @@
 """release_check.py - the Dreamcraft release check. Run it on the finished zips before every upload.
 
     python3 tools/dctest/release_check.py --client-zip C.zip --server-zip S.zip --jars DIR [--out DIR]
-            [--baseline DIR | --no-baseline] [--only static,world,crafting,cooking,crates,server] [--lock FILE]
+            [--baseline DIR | --no-baseline] [--only static,world,crafting,cooking,crates,keys,server] [--lock FILE]
     python3 tools/dctest/release_check.py --promote OUT      after the upload: OUT/baseline becomes the last release
 
 What is checked (one FAIL = no upload):
@@ -21,16 +21,21 @@ What is checked (one FAIL = no upload):
    - crafting: 2x2 grid by mouse, crafting table, Graveyard staffs and burnt wood, every log, plank pair and crafting
      recipe of the pack.
    - cooking: Cooking for Blockheads cooking table.  - crates: Quest Icons loot crates (no opening gives nothing).
+   - keys: a new installation (no options.txt): every key migration of the pack ran (Quest Icons, "key_migrations" in
+     pack_options.json), the keys it moves are in place (also in options.txt), and no key got a second binding that it
+     did not have in the last release. Then an update: the game starts with the last release's options.txt; bindings no
+     migration touches keep their key, the moved ones are in place, no new double binding.
 4. Server pack (offline mode, port 25598):
    - start 1: creates its world (boot log without unknown ERROR);
    - start 2 on that world: the pack's data pack is active, the whole quest book loads, Chunky generates new land in
-     the overworld, the Nether, the End and the Endless Sea without unknown errors, and the canary is built (one of
+     the overworld, the Nether, the End and the Endless Sea without unknown errors, the commands of
+     server_commands.json are there or off (homes and teleports on, survival shortcuts off), and the canary is built (one of
      every block, every item in chests) and saved: the world becomes this release's canary (with quests marked done);
    - start 3 on the last release's canary world: it loads, no block and no item of the canary is gone, and the test
      client joins it (same blocks and items as the server, the server sends the whole quest book, J opens it, the
      quests done there are still done) and crafts there. Without a last release the client joins start 2's world.
 5. OUT/report.md and OUT/report.json; exit code 1 if any check failed. OUT/baseline holds this release's baseline
-   (release.json, registry.json.gz, canary.tar.gz) for --promote.
+   (release.json, registry.json.gz, canary.tar.gz, keys.json, options.txt) for --promote.
 
 Needs Java 25, Xvfb and Mesa EGL (see README). One game JVM at a time: the script holds the lock file (--lock,
 default $SP/ref/build.lock) for the whole run. A full run takes about 50 minutes.
@@ -64,6 +69,7 @@ OWN = {690531: 'questsicons', 1010922: 'raft', 1758309: 'tamacraft'}
 DEV_RUN = ('fabric-api', 'neruina')
 # Where the baselines of the released versions live (one folder per version, see --promote).
 BASELINES = os.environ.get('DC_BASELINES', '/home/user/Archive/research/dreamcraft-releases')
+SERVER_COMMANDS = os.path.join(HERE, 'server_commands.json')
 CHUNKY = (('minecraft:overworld', 192), ('minecraft:the_nether', 160), ('minecraft:the_end', 160), ('raft:raftdim', 160))
 KNOWN = read_json(os.path.join(HERE, 'known_errors.json'))['errors']
 
@@ -328,7 +334,7 @@ def main():
     ap.add_argument('--server-zip')
     ap.add_argument('--jars', help='folder with the client jars of the pack (not the run dir)')
     ap.add_argument('--out', default=os.path.join(os.environ.get('SP', '/tmp'), 'release_check'))
-    ap.add_argument('--only', default='static,world,crafting,cooking,crates,server')
+    ap.add_argument('--only', default='static,world,crafting,cooking,crates,keys,server')
     ap.add_argument('--baseline', help=f'baseline folder of the last release (default: the newest in {BASELINES})')
     ap.add_argument('--no-baseline', action='store_true', help='check without a last release (first run)')
     ap.add_argument('--lock', default=os.path.join(os.environ.get('SP', '/tmp'), 'ref', 'build.lock'))
@@ -434,6 +440,9 @@ def main():
         add('loot crates', [{'check': f'crates: {what}', 'ok': lost == '0' and total != '0',
                              'details': f'{lost} of {total} openings gave nothing'} for what, lost, total in found])
 
+    if 'keys' in only:
+        keys_phase(a, base, prev, base_out, user, add, log, info)
+
     # ------------------------------------------------------------ 4. server pack
     if 'server' in only:
         server_phase(a, facts, prev, base, reg, user, qexpect, add, log)
@@ -455,6 +464,110 @@ def main():
         f.write('\n## Log\n\n```\n' + '\n'.join(lines) + '\n```\n')
     log(f'report: {os.path.join(a.out, "report.md")} - {len(results) - len(failed)}/{len(results)} PASS')
     return 1 if failed else 0
+
+
+def keys_phase(a, base, prev, base_out, user, add, log, info):
+    """Key bindings on a new installation and on an update from the last release (see the module doc, step 3)."""
+    opts = os.path.join(RUN, 'options.txt')
+    journal = os.path.join(RUN, 'config', 'questsicons', 'applied_key_migrations.txt')
+    kept = {}
+    for p in (opts, journal):
+        if os.path.exists(p):
+            with open(p, 'rb') as f:
+                kept[p] = f.read()
+    migrations = continuity.key_migrations(a.client_zip)
+    try:
+        # a new installation: no options.txt, no journal (prepare_client already emptied config/)
+        for p in (opts, journal):
+            if os.path.exists(p):
+                os.remove(p)
+        dump = os.path.join(a.out, 'keys_new.json')
+        if os.path.exists(dump):
+            os.remove(dump)
+        text = scene('rc_keys_new', a.out, ['-Pscene=keys', f'-Pdump={dump}'] + user, log)
+        add('key bindings', [error_check('key bindings', 'log of the new installation', text)])
+        if not os.path.exists(dump):
+            add('key bindings', [{'check': 'key dump written (new installation)', 'ok': False, 'details': f'no {dump}'}])
+            return
+        new = read_json(dump)
+        prev_dump_path = os.path.join(base, 'keys.json') if base else None
+        prev_dump = read_json(prev_dump_path) if prev_dump_path and os.path.exists(prev_dump_path) else None
+        if prev and prev_dump is None:
+            info.append(f'key bindings: no keys.json in the baseline of {prev["version"]}, no comparison')
+        checks, inf = continuity.key_checks_new(new, migrations, prev_dump, prev['version'] if prev else None)
+        add(None, checks)
+        info.extend(inf)
+        # this release's options for the next release's update check
+        shutil.copy(dump, os.path.join(base_out, 'keys.json'))
+        if os.path.exists(opts):
+            shutil.copy(opts, os.path.join(base_out, 'options.txt'))
+        if os.path.exists(journal):
+            shutil.copy(journal, os.path.join(base_out, 'applied_key_migrations.txt'))
+        elif os.path.exists(os.path.join(base_out, 'applied_key_migrations.txt')):
+            os.remove(os.path.join(base_out, 'applied_key_migrations.txt'))
+
+        # an update: the last release's options.txt and journal
+        old_opts = os.path.join(base, 'options.txt') if base else None
+        if not (old_opts and os.path.exists(old_opts)):
+            if prev:
+                info.append(f'key bindings: no options.txt in the baseline of {prev["version"]}, no update check')
+            return
+        shutil.copy(old_opts, opts)
+        old_journal_path = os.path.join(base, 'applied_key_migrations.txt')
+        old_journal = []
+        if os.path.exists(old_journal_path):
+            os.makedirs(os.path.dirname(journal), exist_ok=True)
+            shutil.copy(old_journal_path, journal)
+            old_journal = [l.strip() for l in read_text(old_journal_path).splitlines() if l.strip() and not l.startswith('#')]
+        elif os.path.exists(journal):
+            os.remove(journal)
+        dump2 = os.path.join(a.out, 'keys_update.json')
+        if os.path.exists(dump2):
+            os.remove(dump2)
+        text = scene('rc_keys_update', a.out, ['-Pscene=keys', f'-Pdump={dump2}'] + user, log)
+        add('key bindings', [error_check('key bindings', 'log of the update', text)])
+        if not os.path.exists(dump2):
+            add('key bindings', [{'check': 'key dump written (update)', 'ok': False, 'details': f'no {dump2}'}])
+            return
+        checks, inf = continuity.key_checks_update(read_json(dump2), continuity.options_keys(old_opts), old_journal,
+                                                   migrations, new, prev['version'], prev_dump)
+        add(None, checks)
+        info.extend(inf)
+    finally:
+        for p in (opts, journal):
+            if p in kept:
+                os.makedirs(os.path.dirname(p), exist_ok=True)
+                with open(p, 'wb') as f:
+                    f.write(kept[p])
+            elif os.path.exists(p):
+                os.remove(p)
+
+
+def command_checks(srv, facts, add):
+    """server_commands.json: the commands each mod of the server pack must or must not have, asked with 'help'."""
+    spec = {k: v for k, v in read_json(SERVER_COMMANDS).items() if not k.startswith('_')}
+
+    def known(cmd):
+        m = srv.ask(f'help {cmd}', re.compile(r'Unknown command or insufficient permissions|/' + re.escape(cmd) + r'(?=\s|$)',
+                                              re.M), 30)
+        return None if not m else not m.group(0).startswith('Unknown')
+
+    for mod, want in spec.items():
+        if mod not in facts['server']['mods']:
+            continue
+        present = {c: known(c) for c in want.get('present', [])}
+        absent = {c: known(c) for c in want.get('absent', [])}
+        silent = [c for c, k in {**present, **absent}.items() if k is None]
+        missing = [c for c, k in present.items() if k is False]
+        there = [c for c, k in absent.items() if k]
+        add('server commands', [
+            {'check': f'{mod}: the commands players need are there', 'ok': not missing and not silent,
+             'details': f'/{", /".join(present)}' + (f'; missing: /{", /".join(missing)}' if missing else '')
+                        + (f'; no answer for: {", ".join(silent)}' if silent else '')}])
+        if absent:
+            add('server commands', [
+                {'check': f'{mod}: the commands that are switched off are off', 'ok': not there,
+                 'details': f'{len(absent)} commands' + (f'; still there: /{", /".join(there)}' if there else '')}])
 
 
 def server_phase(a, facts, prev, base, reg, user, qexpect, add, log):
@@ -493,6 +606,7 @@ def server_phase(a, facts, prev, base, reg, user, qexpect, add, log):
         enabled = m.group(1) if m else ''
         add('server', [{'check': "the pack's data pack is active", 'ok': 'dreamcraft' in enabled.lower(),
                         'details': enabled[-300:] if m else 'no answer to /datapack list enabled'}])
+        command_checks(srv, facts, add)
         q = re.search(r"Loaded quest book '.*?': (\d+) chapters, (\d+) quests", srv.text())
         add('server', [{'check': 'the server loads the whole quest book',
                         'ok': bool(q) and f'{q.group(1)},{q.group(2)}' == qexpect,
@@ -590,7 +704,7 @@ def promote(out):
         sys.exit(f"{out}: the release check failed ({report['failed']} checks), nothing promoted")
     dest = os.path.join(BASELINES, facts['version'])
     os.makedirs(dest, exist_ok=True)
-    for f in ('release.json', 'registry.json.gz', 'canary.tar.gz'):
+    for f in ('release.json', 'registry.json.gz', 'canary.tar.gz', 'keys.json', 'options.txt', 'applied_key_migrations.txt'):
         if os.path.exists(os.path.join(src, f)):
             shutil.copy(os.path.join(src, f), os.path.join(dest, f))
     shutil.copy(os.path.join(out, 'report.md'), os.path.join(dest, 'report.md'))

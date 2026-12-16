@@ -17,7 +17,7 @@ book, and continuity between versions (nothing a player has may get lost in an u
    author's own mods are found by mod id, exactly one jar each).
 3. `SP=... python3 tools/dctest/release_check.py --client-zip "<work>/Dreamcraft 26.3 Vx.zip"
    --server-zip "<work>/Dreamcraft 26.3 Vx Server Pack.zip" --jars <folder> --out <dir>` (about 50 minutes, holds the
-   build lock). Report: `<dir>/report.md`, exit code 1 on any FAIL. `--only static,world,crafting,cooking,crates,server`
+   build lock). Report: `<dir>/report.md`, exit code 1 on any FAIL. `--only static,world,crafting,cooking,crates,keys,server`
    picks parts (a server-only run reuses `<dir>/regdump.json` of an earlier world run).
    The server runs on a Java 25 (`JAVA_HOME` only if it is a 25, else `/opt/jdk25`).
 4. Only with every check PASS: the real `weekly_upload.py` run.
@@ -37,6 +37,9 @@ first run). A baseline folder holds what the check of that release wrote:
   `setblock … strict` while ticks are frozen, plus the first quest of every chapter marked done for `DcTester`
   (`plant_quest_progress`, the format of `quest_progress.dat`). Its data pack `dc_canary` has a check function made of
   air and NBT tests only, so it loads in any later version.
+- `keys.json` and `options.txt`: every key binding of a new installation of that release (`KeyDump`) and the
+  `options.txt` it wrote, plus `applied_key_migrations.txt` when Quest Icons moved keys. The next check starts a game
+  with this `options.txt` (an update of a player who kept the defaults).
 
 Ids that may disappear on purpose (a removed mod, a reworked quest) go into `continuity_allow.json` with the reason;
 ERROR lines that are understood and harmless go into `known_errors.json` with the reason.
@@ -69,11 +72,22 @@ ERROR lines that are understood and harmless go into `known_errors.json` with th
   "Another recipe wins" (same input) is listed, not failed. An INFO line shows that `/gamerule limited_crafting true`
   makes nothing craftable in this pack (NERB `DISABLED` unlocks no recipe): tell server owners to keep it false.
 - **Cooking table** (Cooking for Blockheads) and **loot crates** (Quest Icons, no opening may give nothing).
+- **Key bindings** (`-Pscene=keys`, `KeyDump.java`, two short games on the title screen): a new installation (no
+  `options.txt`, no journal) and an update (the last release's `options.txt` and journal). The pack's key migrations
+  (Quest Icons 1.3.8+, `key_migrations` in `config/questsicons/pack_options.json`) must all have run, the keys they move
+  must be where the pack wants them, in the game and in `options.txt`; on the update every other binding keeps its key;
+  and no key may get a second binding (outside the F3 combinations) that it did not have in the last release. A new mod
+  whose default key collides with an existing one fails here (Open Parties and Claims put "party screen" on G, where
+  Woodwalkers transforms: V1.6.12 moves it to "not bound"). A collision that is fine goes into
+  `continuity_allow.json` (`"keys": {"key.keyboard.g": "reason"}`). INFO lists all keys with more than one binding.
 - **Server pack** (offline mode, port 25598, `pause-when-empty-seconds=0`):
   - start 1 creates its world; start 2 on that world: the pack's data pack `wover-packs/dreamcraft-fixes` is active
     (`/datapack list enabled`), the server loads the whole quest book (its log line against the release files), Chunky
     generates new land (radius 160–192) in the overworld, the Nether, the End and `raft:raftdim` without unknown
-    errors, and this release's canary is built and saved;
+    errors, the commands of `server_commands.json` answer `help` (by mod, only mods in the server pack: Essential
+    Commands' homes, teleport requests, /back, /spawn and warps are there, its survival shortcuts like /workbench,
+    /enderchest, /fly, /heal are off; Open Parties and Claims' /opac, /oparties, /oclaims), and this release's canary
+    is built and saved;
   - start 3 on the last release's canary world: it loads, no block of the canary became air and no item left its
     chest, and the test client joins it (`-Pserver`, offline user `DcTester`, op): the join checks that client and
     server have the same WorldWeaver blocks and items (`mixin/NoDebugItemsMixin` turns off the dev-only debug items),
@@ -129,6 +143,11 @@ Add a check here whenever a bug reaches players: the release check is the list o
 - The integrated server ticks in real time while a frame takes 0.5–2 s to render. Server-side processes run ahead of
   the film clock.
 - `KeyFix` fills key bindings that are registered late, so the game test's option reset does not crash.
+- The game test snapshots the options when they load and resets the game to them before the test. Keys a mod moves
+  while the client starts (Quest Icons' key migrations) would be moved back in the game while `options.txt` keeps
+  them, so `KeyFix` takes the keys into the snapshot after every `CLIENT_STARTED` listener.
+- Key codes in a mod's bytecode are SDL scancodes, not GLFW codes (`new KeyMapping(name, 8, …)` is E, the vanilla
+  inventory key). Read default keys from the game (`KeyMapping.getDefaultKey()`, the key dump).
 
 ## Quest check and checklist tests (added 4.11.2026, first full run still to do)
 
