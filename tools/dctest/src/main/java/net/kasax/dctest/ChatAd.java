@@ -190,6 +190,14 @@ final class ChatAd {
             List<Long> t2 = srv.computeOnServer(ChatAd::timers);
             check("and starts the next 45 minute timer, still only one", t2.size() == 1 && t2.get(0) > PERIOD - 200 && t2.get(0) <= PERIOD,
                     "ticks left " + t2);
+            int sent = srv.computeOnServer(s -> {
+                var board = s.getScoreboard();
+                var obj = board.getObjective("dreamcraft_ads");
+                if (obj == null) return -1;
+                var info = board.getPlayerScoreInfo(net.minecraft.world.scores.ScoreHolder.forNameOnly("#sent"), obj);
+                return info == null ? 0 : info.value();
+            });
+            check("the counter for the console (#sent) counts both messages", sent == 2, "#sent = " + sent);
             ctx.takeScreenshot("chatad_again");
         }
         long failed = CHECKS.stream().filter(c -> c.startsWith("FAIL")).count();
