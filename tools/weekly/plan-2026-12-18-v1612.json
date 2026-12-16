@@ -44,7 +44,8 @@
    },
    "extra_server_jars": [
     "/tmp/claude-0/s/227496826151/scratchpad/p1/new1612/open-parties-and-claims-fabric-26.3-0.34.1.jar",
-    "/tmp/claude-0/s/227496826151/scratchpad/p1/new1612/essential_commands-0.42.0-mc26.3.jar"
+    "/tmp/claude-0/s/227496826151/scratchpad/p1/new1612/essential_commands-0.42.0-mc26.3.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/p1/new1612/servercore-fabric-1.5.21-26.3.jar"
    ],
    "overlay": "/tmp/claude-0/s/227496826151/scratchpad/ovl1612",
    "changelog": "/tmp/claude-0/s/227496826151/scratchpad/p1/wt/docs/curseforge/changelog-26.3-V1.6.12.md",

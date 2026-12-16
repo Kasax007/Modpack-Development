@@ -20,5 +20,8 @@
         "gui.xaero_pac_key_open_party_screen": {"from": "key.keyboard.g", "to": "key.keyboard.unknown"}
       }
     }
+  ],
+  "default_servers": [
+    {"id": "dreamcraft-community-server", "name": "Dreamcraft Community Server", "address": "209.102.254.137"}
   ]
 }

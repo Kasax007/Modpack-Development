@@ -1710,6 +1710,15 @@
   "env": "*"
  },
  {
+  "title": "ServerCore",
+  "slug": "servercore",
+  "projectID": 550579,
+  "fileID": 9702473,
+  "file": "servercore-fabric-1.5.21-26.3.jar",
+  "modid": "servercore",
+  "env": "server"
+ },
+ {
   "title": "ShatterLib | OctoLib",
   "slug": "shatterbyte-lib",
   "projectID": 916747,
