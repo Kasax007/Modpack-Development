@@ -45,6 +45,11 @@ loom {
 			if (project.hasProperty('server')) vmArg "-Ddc.server=${project.property('server')}"
 			if (project.hasProperty('user')) programArgs "--username", project.property('user').toString()
 			if (project.hasProperty('recipes')) vmArg "-Ddc.recipes=${project.property('recipes')}"
+			if (project.hasProperty('qexpect')) vmArg "-Ddc.qexpect=${project.property('qexpect')}"
+			if (project.hasProperty('worldgen')) vmArg "-Ddc.worldgen=${project.property('worldgen')}"
+			if (project.hasProperty('nodev')) vmArg "-Ddc.nodev=true"
+			if (project.hasProperty('keysexpect')) vmArg "-Ddc.keysexpect=${project.property('keysexpect')}"
+			if (project.hasProperty('qkept')) vmArg "-Ddc.qkept=${project.property('qkept')}"
 		}
 	}
 }

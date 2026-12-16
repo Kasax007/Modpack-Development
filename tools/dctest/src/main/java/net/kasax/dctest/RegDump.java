@@ -22,8 +22,9 @@ import java.util.TreeSet;
 import java.util.stream.Collectors;
 
 /**
- * Writes the ids the running pack really has (items with names, mobs, advancements, structures, biomes, dimensions and
- * the tags of these registries) to one JSON file. tools/qcheck.py --game FILE checks the quest book against it.
+ * Writes the ids the running pack really has (items with names, blocks, mobs, block entities, enchantments, effects,
+ * potions, professions, advancements, structures, biomes, dimensions and the tags) to one JSON file; the release check
+ * compares it with the last release (continuity.py). tools/qcheck.py --game FILE checks the quest book against it.
  * Also logs whether the Dream Star recipes of Quest Icons loaded (their load conditions need the pack's mods), plus the
  * recipes named in -Precipes=a,b (e.g. the pack's own data pack recipes).
  */
@@ -45,11 +46,17 @@ final class RegDump {
         }
         root.add("items", items);
         root.add("entity", ids(BuiltInRegistries.ENTITY_TYPE.keySet().stream().map(Identifier::toString).collect(Collectors.toCollection(TreeSet::new))));
+        root.add("block", ids(builtIn(BuiltInRegistries.BLOCK)));
+        root.add("block_entity_type", ids(builtIn(BuiltInRegistries.BLOCK_ENTITY_TYPE)));
+        root.add("mob_effect", ids(builtIn(BuiltInRegistries.MOB_EFFECT)));
+        root.add("potion", ids(builtIn(BuiltInRegistries.POTION)));
+        root.add("villager_profession", ids(builtIn(BuiltInRegistries.VILLAGER_PROFESSION)));
         root.add("advancement", ids(server.getAdvancements().getAllAdvancements().stream().map(h -> h.id().toString())
                 .collect(Collectors.toCollection(TreeSet::new))));
         var access = server.registryAccess();
         root.add("structure", ids(keys(access.lookupOrThrow(Registries.STRUCTURE))));
         root.add("biome", ids(keys(access.lookupOrThrow(Registries.BIOME))));
+        root.add("enchantment", ids(keys(access.lookupOrThrow(Registries.ENCHANTMENT))));
         root.add("dimension", ids(server.levelKeys().stream().map(k -> k.identifier().toString()).collect(Collectors.toCollection(TreeSet::new))));
         JsonObject tags = new JsonObject();
         tags.add("item", ids(tagIds(BuiltInRegistries.ITEM)));
@@ -77,12 +84,16 @@ final class RegDump {
         PackTest.LOG.info("[dctest] component reward parses as {} with {}", stack, stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA));
         Files.createDirectories(file.getParent());
         Files.writeString(file, new GsonBuilder().setPrettyPrinting().create().toJson(root), StandardCharsets.UTF_8);
-        PackTest.LOG.info("[dctest] registry dump: {} items, {} mobs, {} advancements -> {}", items.size(),
-                root.getAsJsonArray("entity").size(), root.getAsJsonArray("advancement").size(), file);
+        PackTest.LOG.info("[dctest] registry dump: {} items, {} blocks, {} mobs, {} advancements -> {}", items.size(),
+                root.getAsJsonArray("block").size(), root.getAsJsonArray("entity").size(), root.getAsJsonArray("advancement").size(), file);
     }
 
     private static TreeSet<String> keys(HolderLookup.RegistryLookup<?> lookup) {
         return lookup.listElementIds().map(k -> k.identifier().toString()).collect(Collectors.toCollection(TreeSet::new));
+    }
+
+    private static TreeSet<String> builtIn(Registry<?> registry) {
+        return registry.keySet().stream().map(Identifier::toString).collect(Collectors.toCollection(TreeSet::new));
     }
 
     private static TreeSet<String> tagIds(Registry<?> registry) {

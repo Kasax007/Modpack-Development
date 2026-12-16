@@ -37,6 +37,12 @@ import java.util.TreeSet;
  * the sword again, the mouse wheel always switches, Left Alt opens the Effortless Building radial menu, which releases
  * the bypass key). -Pchecks=book: a spell book adds its spells only in the Trinkets slot "spell/book", not in the off
  * hand (server option spell_container_from_offhand_any = false).
+ *
+ * -Pchecks=migrated (Dreamcraft V1.6.12): the keys after Quest Icons' key migration (pack_options.json
+ * "key_migrations"), nothing bound here. -Pkeysexpect=binding=key,... names the key each binding must have at the
+ * title screen; then, unless -Pchecks also has "keysonly", the abilities on the new keys: dagger + shield, X casts and
+ * 1 selects the sword; fire staff + spell book, Z, Caps Lock and Mouse 4 cast slots 2-4 and 3 selects slot 3. Lines
+ * "[spellkeys] CHECK ... PASS|FAIL" and "[spellkeys] RESULT".
  */
 public class SpellKeys {
     static void log(String f, Object... a) { PackTest.LOG.info("[spellkeys] " + f, a); }
@@ -421,8 +427,113 @@ public class SpellKeys {
         ctx.waitTicks(10);
     }
 
+    static final List<String> CHECKS = new ArrayList<>();
+
+    static void check(String name, boolean ok, String details) {
+        CHECKS.add((ok ? "PASS " : "FAIL ") + name);
+        log("CHECK {} {}: {}", name, ok ? "PASS" : "FAIL", details);
+    }
+
+    /** -Pkeysexpect: every named binding has the named key (as in options.txt), in the game and in options.txt on disk. */
+    static void keyChecks(ClientGameTestContext ctx) {
+        String expect = System.getProperty("dc.keysexpect", "");
+        Map<String, String> want = new LinkedHashMap<>();
+        for (String pair : expect.split(",")) {
+            int eq = pair.indexOf('=');
+            if (eq > 0) want.put(pair.substring(0, eq).trim(), pair.substring(eq + 1).trim());
+        }
+        Map<String, String> have = ctx.computeOnClient(mc -> {
+            Map<String, String> m = new LinkedHashMap<>();
+            for (KeyMapping km : mc.options.keyMappings) m.put(km.getName(), km.saveString());
+            return m;
+        });
+        Map<String, String> onDisk = new LinkedHashMap<>();
+        try {
+            for (String line : java.nio.file.Files.readAllLines(net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("options.txt"))) {
+                if (!line.startsWith("key_")) continue;
+                int c = line.lastIndexOf(':');
+                if (c > 4) onDisk.put(line.substring(4, c), line.substring(c + 1));
+            }
+        } catch (java.io.IOException e) {
+            log("options.txt: {}", e.toString());
+        }
+        for (var w : want.entrySet()) {
+            String now = have.get(w.getKey()), saved = onDisk.get(w.getKey());
+            check(w.getKey() + " is on " + w.getValue(), w.getValue().equals(now) && w.getValue().equals(saved),
+                    "in the game " + now + ", in options.txt " + saved);
+        }
+        // no key other than unbound has two bindings outside the F3 combinations, among the keys the migration touches
+        for (String k : List.of("key.keyboard.x", "key.keyboard.z", "key.keyboard.caps.lock", "key.mouse.4", "key.keyboard.period",
+                "key.keyboard.minus", "key.keyboard.grave.accent", "key.keyboard.left.bracket")) {
+            List<String> owners = ctx.computeOnClient(mc -> {
+                List<String> o = new ArrayList<>();
+                for (KeyMapping km : mc.options.keyMappings)
+                    if (km.saveString().equals(k) && km.getCategory() != KeyMapping.Category.DEBUG) o.add(km.getName());
+                return o;
+            });
+            check(k + " has at most one binding", owners.size() <= 1, owners.toString());
+        }
+        java.nio.file.Path journal = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("questsicons/applied_key_migrations.txt");
+        String text;
+        try {
+            text = java.nio.file.Files.isRegularFile(journal) ? java.nio.file.Files.readString(journal) : "";
+        } catch (java.io.IOException e) {
+            text = "";
+        }
+        String id = System.getProperty("dc.keysid", "dreamcraft-spell-keys");
+        check("the migration '" + id + "' is recorded as done", text.lines().anyMatch(l -> l.strip().equals(id)), journal + ": " + text.lines().filter(l -> !l.startsWith("#")).toList());
+    }
+
+    static void result() {
+        long failed = CHECKS.stream().filter(c -> c.startsWith("FAIL")).count();
+        log("RESULT {} {}/{} failed: {}", failed == 0 ? "PASS" : "FAIL", CHECKS.size() - failed, CHECKS.size(),
+                CHECKS.stream().filter(c -> c.startsWith("FAIL")).map(c -> c.substring(5)).toList());
+    }
+
+    /** The abilities on the migrated keys (nothing bound by the test). */
+    static void migratedCasts(ClientGameTestContext ctx, TestServerContext srv) {
+        clearCooldowns(ctx, srv);
+        setup(ctx, srv, "rogues:iron_dagger", "minecraft:shield");
+        log("M dagger + shield: hotbar {}", ctx.computeOnClient(SpellKeys::hotbar));
+        ctx.takeScreenshot("sk_m1_dagger_shield");
+        String r = tap(ctx, srv, InputConstants.KEY_X, false, 4, "M1 dagger + shield, X");
+        check("X casts the dagger's ability (Spell Hotbar Slot 1) and keeps the dagger", r.contains("ABILITY USED") && r.contains("slot 2 -> 2"), r);
+        clearCooldowns(ctx, srv);
+        select(ctx, 1);
+        r = tap(ctx, srv, InputConstants.KEY_1, false, 4, "M2 dagger + shield, key 1");
+        check("key 1 selects the sword in slot 1 and casts nothing", r.contains("slot 2 -> 1") && r.contains("no ability"), r);
+        clearCooldowns(ctx, srv);
+        setup(ctx, srv, "wizards:staff_fire", null);
+        equipBook(srv, "spell_engine:spell_book[spell_engine:spell_container={access:\"MAGIC\",pool:\"wizards:fire\",slot:\"spell/book\",max_spell_count:3,spell_ids:[\"wizards:fire_breath\",\"wizards:fire_meteor\",\"wizards:fire_wall\"]}]");
+        ctx.waitTicks(20);
+        select(ctx, 1);
+        ctx.waitTicks(10);
+        log("M staff + book: hotbar {}", ctx.computeOnClient(SpellKeys::hotbar));
+        ctx.takeScreenshot("sk_m2_staff_book");
+        Object[][] keys = {{InputConstants.KEY_Z, false, "Z", 2}, {InputConstants.KEY_CAPSLOCK, false, "Caps Lock", 3}, {InputConstants.MOUSE_BUTTON_4, true, "Mouse 4", 4}};
+        for (Object[] k : keys) {
+            clearCooldowns(ctx, srv);
+            select(ctx, 1);
+            r = tap(ctx, srv, (Integer) k[0], (Boolean) k[1], 4, "M staff + book, " + k[2]);
+            check(k[2] + " casts a spell of the book (Spell Hotbar Slot " + k[3] + ") and keeps the staff", r.contains("ABILITY USED") && r.contains("slot 2 -> 2"), r);
+        }
+        clearCooldowns(ctx, srv);
+        select(ctx, 1);
+        r = tap(ctx, srv, InputConstants.KEY_3, false, 4, "M staff + book, key 3");
+        check("key 3 selects slot 3 and casts nothing", r.contains("slot 2 -> 3") && r.contains("no ability"), r);
+        unequipBook(srv);
+    }
+
     static void run(ClientGameTestContext ctx) {
         String checks = System.getProperty("dc.checks", "");
+        if (checks.contains("migrated")) {
+            ctx.waitTicks(40);
+            keyChecks(ctx);
+            if (checks.contains("keysonly")) {
+                result();
+                return;
+            }
+        }
         try (TestSingleplayerContext sp = ctx.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> {
             s.setSeed("dreamcraft");
             s.setGameMode(WorldCreationUiState.SelectedGameMode.SURVIVAL);
@@ -473,6 +584,12 @@ public class SpellKeys {
                 ctx.setScreen(() -> null);
                 ctx.waitTicks(5);
                 unequipBook(srv);
+                return;
+            }
+            if (checks.contains("migrated")) {
+                migratedCasts(ctx, srv);
+                result();
+                ctx.runOnClient(mc -> mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.FULL));
                 return;
             }
             if (checks.contains("cast")) {

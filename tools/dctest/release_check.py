@@ -1,29 +1,57 @@
 """release_check.py - the Dreamcraft release check. Run it on the finished zips before every upload.
 
     python3 tools/dctest/release_check.py --client-zip C.zip --server-zip S.zip --jars DIR [--out DIR]
-                                          [--only crafting,cooking,crates,server] [--lock FILE]
+            [--baseline DIR | --no-baseline] [--only static,world,crafting,cooking,crates,server] [--lock FILE]
+    python3 tools/dctest/release_check.py --promote OUT      after the upload: OUT/baseline becomes the last release
 
-1. Builds a clean test client: the overrides of the candidate client zip plus, for every mod in its manifest, the
-   client jar from DIR (named in pack/mods.json; the author's own mods by mod id, see OWN; Fabric API comes from the
-   dev run, server-only jars stay out). A jar that is missing or older than the manifest fails the check.
-2. Singleplayer scenes, one game each:
-   - crafting: 2x2 grid by mouse (log -> planks, planks -> sticks, crafting table, shift-click), crafting table
-     (3x3 planks and a wooden pickaxe), Graveyard bone staff and burnt wood, and a server-side sweep: every log, every
-     plank pair, every crafting recipe of the pack must give its result.
-   - cooking: Cooking for Blockheads cooking table (recipes shown, bread cooked from the fridge).
-   - crates: Quest Icons loot crates (no opening may give nothing).
-3. Server: unpacks the candidate server pack, starts it (offline mode, port 25598) so it creates its world, checks
-   the boot log, restarts it on that world and checks that the pack's data pack is active, joins it with the test
-   client and runs the crafting scene there (the join also checks that client and server have the same blocks and
-   items).
-4. Writes OUT/report.md and OUT/report.json. Exit code 1 if any check failed.
+What is checked (one FAIL = no upload):
+1. Release files (continuity.py, seconds): same version in both zips, same quest book and shared configs in client and
+   server pack, no player files in the client overrides (options, servers, saves, waypoints, ...), no world or player
+   files in the server pack. Against the last release (its baseline): no chapter, quest, task or reward id gone (quest
+   progress and claimed rewards are stored under them), no mod gone (client and server pack).
+2. Test client: the overrides of the candidate client zip plus, for every mod in its manifest, the client jar from DIR
+   (pack/mods.json; the author's own mods by mod id, see OWN; Fabric API comes from the dev run, server-only jars stay
+   out). A jar that is missing or older than the manifest fails. Client and server pack must have the same version of
+   every mod they share. The test client runs like a player's game (-Pnodev: no dev-only debug items).
+3. Singleplayer, one game each:
+   - world: a new world like from the menu (created, drawn, the pack's worldgen in the overworld, Nether and End, the
+     Endless Sea exists), J opens the quest book with every chapter and quest, quest progress reaches the player, new
+     chunks generate and draw in all four dimensions; the registry dump of this game is compared with the last release
+     (no item, block, mob, ... gone) and every id the quest book names must exist; no unknown ERROR in the log.
+   - crafting: 2x2 grid by mouse, crafting table, Graveyard staffs and burnt wood, every log, plank pair and crafting
+     recipe of the pack.
+   - cooking: Cooking for Blockheads cooking table.  - crates: Quest Icons loot crates (no opening gives nothing).
+4. Server pack (offline mode, port 25598):
+   - start 1: creates its world (boot log without unknown ERROR);
+   - start 2 on that world: the pack's data pack is active, the whole quest book loads, Chunky generates new land in
+     the overworld, the Nether, the End and the Endless Sea without unknown errors, and the canary is built (one of
+     every block, every item in chests) and saved: the world becomes this release's canary (with quests marked done);
+   - start 3 on the last release's canary world: it loads, no block and no item of the canary is gone, and the test
+     client joins it (same blocks and items as the server, the server sends the whole quest book, J opens it, the
+     quests done there are still done) and crafts there. Without a last release the client joins start 2's world.
+5. OUT/report.md and OUT/report.json; exit code 1 if any check failed. OUT/baseline holds this release's baseline
+   (release.json, registry.json.gz, canary.tar.gz) for --promote.
 
 Needs Java 25, Xvfb and Mesa EGL (see README). One game JVM at a time: the script holds the lock file (--lock,
-default $SP/ref/build.lock) for the whole run. A full run takes about 35 minutes.
+default $SP/ref/build.lock) for the whole run. A full run takes about 50 minutes.
 """
-import argparse, fcntl, json, os, re, shutil, signal, subprocess, sys, time, zipfile
+import argparse, fcntl, gzip, json, os, re, shutil, signal, subprocess, sys, tarfile, time, zipfile
+
+
+def read_json(path):
+    with open(path, encoding='utf-8') as f:
+        return json.load(f)
+
+
+def read_text(path):
+    with open(path, encoding='utf-8', errors='replace') as f:
+        return f.read()
+
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import continuity  # noqa: E402
+
 REPO = os.path.dirname(os.path.dirname(HERE))
 RUN = os.path.join(HERE, 'build', 'run', 'client')
 JAVA = os.environ.get('JAVA_HOME', '') + '/bin/java' if os.environ.get('JAVA_HOME') else None
@@ -34,6 +62,10 @@ PORT = 25598
 OWN = {690531: 'questsicons', 1010922: 'raft', 1758309: 'tamacraft'}
 # Not copied into the test client: the dev run brings Fabric API itself, and Neruina stays out of the test game.
 DEV_RUN = ('fabric-api', 'neruina')
+# Where the baselines of the released versions live (one folder per version, see --promote).
+BASELINES = os.environ.get('DC_BASELINES', '/home/user/Archive/research/dreamcraft-releases')
+CHUNKY = (('minecraft:overworld', 192), ('minecraft:the_nether', 160), ('minecraft:the_end', 160), ('raft:raftdim', 160))
+KNOWN = read_json(os.path.join(HERE, 'known_errors.json'))['errors']
 
 
 def java():
@@ -55,13 +87,41 @@ def mod_env(path):
         return None, '*'
 
 
+def mod_version(path):
+    try:
+        f = json.loads(zipfile.ZipFile(path).read('fabric.mod.json').decode('utf-8', 'replace'), strict=False)
+        return f.get('id'), str(f.get('version', ''))
+    except Exception:
+        return None, ''
+
+
+def version_key(v):
+    return tuple(int(x) for x in re.findall(r'\d+', v or ''))
+
+
+def errors(text):
+    """(known ERROR lines, unknown ERROR lines) of a log."""
+    known, new = [], []
+    for line in text.splitlines():
+        if '/ERROR]' not in line:
+            continue
+        (known if any(re.search(p, line) for p, _ in KNOWN) else new).append(line.strip())
+    return known, new
+
+
+def error_check(group, what, text):
+    known, new = errors(text)
+    return {'group': group, 'check': f'no unknown ERROR in the {what}', 'ok': not new,
+            'details': f'{len(known)} known' + (f', unknown: ' + ' | '.join(e[:160] for e in new[:4]) if new else '')}
+
+
 def prepare_client(jars, client_zip, log):
     """A clean run dir: one jar from DIR for every mod in the candidate zip's manifest (client side), and the zip's
     overrides. pack/mods.json names the jar of each project; the author's own mods (OWN) are not in it and are found
     in DIR by their mod id, so DIR must hold exactly one jar of each, the version that goes out."""
     z = zipfile.ZipFile(client_zip)
     manifest = json.loads(z.read('manifest.json'))
-    mods = json.load(open(os.path.join(REPO, 'pack', 'mods.json')))
+    mods = read_json(os.path.join(REPO, 'pack', 'mods.json'))
     mods = mods if isinstance(mods, list) else mods.get('mods', mods)
     by_project = {m['projectID']: m for m in mods}
     have = sorted(f for f in os.listdir(jars) if f.endswith('.jar'))
@@ -113,19 +173,9 @@ def prepare_client(jars, client_zip, log):
     return missing
 
 
-def prepare_server(server_zip, dest, log):
-    if os.path.isdir(dest):
-        shutil.rmtree(dest)
-    os.makedirs(dest)
-    zipfile.ZipFile(server_zip).extractall(dest)
-    roots = [d for d in os.listdir(dest) if os.path.isdir(os.path.join(dest, d))]
-    root = os.path.join(dest, roots[0]) if len(roots) == 1 else dest
-    open(os.path.join(root, 'eula.txt'), 'w').write('eula=true\n')
-    props = {'online-mode': 'false', 'server-port': str(PORT), 'query.port': str(PORT), 'level-name': 'releasecheck',
-             'level-seed': 'dreamcraft', 'white-list': 'false', 'spawn-protection': '0', 'view-distance': '6',
-             'simulation-distance': '6', 'enable-rcon': 'false'}
+def set_props(root, props):
     p = os.path.join(root, 'server.properties')
-    lines = open(p).read().splitlines() if os.path.exists(p) else []
+    lines = read_text(p).splitlines() if os.path.exists(p) else []
     seen = set()
     for i, line in enumerate(lines):
         k = line.split('=', 1)[0]
@@ -134,6 +184,20 @@ def prepare_server(server_zip, dest, log):
             seen.add(k)
     lines += [f'{k}={v}' for k, v in props.items() if k not in seen]
     open(p, 'w').write('\n'.join(lines) + '\n')
+
+
+def prepare_server(server_zip, dest, log):
+    if os.path.isdir(dest):
+        shutil.rmtree(dest)
+    os.makedirs(dest)
+    zipfile.ZipFile(server_zip).extractall(dest)
+    roots = [d for d in os.listdir(dest) if os.path.isdir(os.path.join(dest, d))]
+    root = os.path.join(dest, roots[0]) if len(roots) == 1 else dest
+    open(os.path.join(root, 'eula.txt'), 'w').write('eula=true\n')
+    set_props(root, {'online-mode': 'false', 'server-port': str(PORT), 'query.port': str(PORT),
+                     'level-name': 'releasecheck', 'level-seed': 'dreamcraft', 'white-list': 'false',
+                     'spawn-protection': '0', 'view-distance': '6', 'simulation-distance': '6', 'enable-rcon': 'false',
+                     'pause-when-empty-seconds': '0'})
     json.dump([{'uuid': USER_UUID, 'name': USER, 'level': 4, 'bypassesPlayerLimit': False}],
               open(os.path.join(root, 'ops.json'), 'w'))
     log(f'server: unpacked to {root}')
@@ -152,28 +216,40 @@ class Server:
                                      start_new_session=True)
 
     def text(self):
-        return open(self.out, encoding='utf-8', errors='replace').read() if os.path.exists(self.out) else ''
+        return read_text(self.out) if os.path.exists(self.out) else ''
 
-    def wait(self, pattern, timeout=900):
+    def alive(self):
+        return self.proc is not None and self.proc.poll() is None
+
+    def wait(self, pattern, timeout=900, since=0):
+        """Waits for a text (or a compiled regex) in the log after position since; returns the match or None."""
         t0 = time.time()
         while time.time() - t0 < timeout:
-            if pattern in self.text():
-                return True
-            if self.proc.poll() is not None:
-                return False
+            text = self.text()[since:]
+            m = pattern.search(text) if hasattr(pattern, 'search') else (pattern if pattern in text else None)
+            if m:
+                return m
+            if not self.alive():
+                return None
             time.sleep(2)
-        return False
+        return None
 
     def command(self, line):
         self.proc.stdin.write(line.encode() + b'\n')
         self.proc.stdin.flush()
+
+    def ask(self, line, pattern, timeout=60):
+        """Sends a command and waits for its answer in the log."""
+        mark = len(self.text())
+        self.command(line)
+        return self.wait(pattern, timeout, mark)
 
     def stop(self):
         if not self.proc or self.proc.poll() is not None:
             return
         try:
             self.command('stop')
-            self.proc.wait(180)
+            self.proc.wait(240)
         except Exception:
             os.killpg(self.proc.pid, signal.SIGTERM)
 
@@ -188,7 +264,7 @@ def scene(name, out, args, log):
     for f in (f'{name}.latest.log', f'{name}.log'):
         p = os.path.join(out, f)
         if os.path.exists(p):
-            text = open(p, encoding='utf-8', errors='replace').read()
+            text = read_text(p)
             break
     log(f'{name}: {int(time.time() - t0)} s')
     return text
@@ -202,45 +278,149 @@ def parse(tag, text):
     return checks
 
 
+def find_baseline(version):
+    """The newest released version before this one that has a baseline folder."""
+    if not os.path.isdir(BASELINES):
+        return None
+    best = None
+    for d in os.listdir(BASELINES):
+        p = os.path.join(BASELINES, d)
+        if os.path.exists(os.path.join(p, 'release.json')) and version_key(d) < version_key(version):
+            if best is None or version_key(d) > version_key(os.path.basename(best)):
+                best = p
+    return best
+
+
+def chunky(srv, dim, radius):
+    """Pre-generates new land in one dimension; returns (finished, details, log slice)."""
+    mark = len(srv.text())
+    t0 = time.time()
+    for c in (f'chunky world {dim}', 'chunky center 0 0', f'chunky radius {radius}', 'chunky start'):
+        srv.command(c)
+        time.sleep(1)
+    m = srv.wait(re.compile(r'Task finished for ' + re.escape(dim) + r'[^\n]*'), 900, mark)
+    part = srv.text()[mark:]
+    done = re.search(r'Processed: ([\d,]+) chunks', m.group(0)) if m else None
+    return bool(m), (f"{done.group(1) if done else '?'} chunks in {int(time.time() - t0)} s" if m
+                     else f'not finished after {int(time.time() - t0)} s, server alive: {srv.alive()}'), part
+
+
+def canary_load_area(srv, manifest, tag):
+    """Forceloads the canary area and waits until both corners are loaded."""
+    for c in continuity.forceload_commands(manifest['area']):
+        srv.command(c)
+    for probe in ('probe', 'probe2'):
+        x, y, z = manifest[probe]
+        ok = False
+        for i in range(60):
+            if srv.ask(f'execute if loaded {x} {y} {z} run say CANARY-LOADED-{tag}-{probe}-{i}',
+                       f'CANARY-LOADED-{tag}-{probe}-{i}', 5):
+                ok = True
+                break
+        if not ok:
+            return False
+    return True
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--client-zip', required=True)
-    ap.add_argument('--server-zip', required=True)
-    ap.add_argument('--jars', required=True, help='folder with the client jars of the pack (not the run dir)')
+    ap.add_argument('--client-zip')
+    ap.add_argument('--server-zip')
+    ap.add_argument('--jars', help='folder with the client jars of the pack (not the run dir)')
     ap.add_argument('--out', default=os.path.join(os.environ.get('SP', '/tmp'), 'release_check'))
-    ap.add_argument('--only', default='crafting,cooking,crates,server')
+    ap.add_argument('--only', default='static,world,crafting,cooking,crates,server')
+    ap.add_argument('--baseline', help=f'baseline folder of the last release (default: the newest in {BASELINES})')
+    ap.add_argument('--no-baseline', action='store_true', help='check without a last release (first run)')
     ap.add_argument('--lock', default=os.path.join(os.environ.get('SP', '/tmp'), 'ref', 'build.lock'))
+    ap.add_argument('--promote', metavar='OUT', help='copy OUT/baseline into the baselines as the released version')
     a = ap.parse_args()
+    if a.promote:
+        return promote(a.promote)
+    if not (a.client_zip and a.server_zip and a.jars):
+        ap.error('--client-zip, --server-zip and --jars are needed')
     if os.path.abspath(a.jars) == os.path.abspath(os.path.join(RUN, 'mods')):
         sys.exit('--jars must not be the run dir: it is emptied first')
     only = set(a.only.split(','))
     os.makedirs(a.out, exist_ok=True)
-    lines = []
+    base_out = os.path.join(a.out, 'baseline')
+    os.makedirs(base_out, exist_ok=True)
+    lines, results, info = [], [], []
 
     def log(s):
         s = time.strftime('%H:%M:%S ') + s
         print(s, flush=True)
         lines.append(s)
 
+    def add(group, checks, missing_ok=False):
+        if not checks and not missing_ok:
+            checks = [{'check': 'scene ran and reported', 'ok': False, 'details': 'no CHECK lines in the log'}]
+        for c in checks:
+            c['group'] = group if group else c.get('group', '')
+            results.append(c)
+            log(f"{c['group']}: {'PASS' if c['ok'] else 'FAIL'} {c['check']} - {c['details'][:160]}")
+
+    # ------------------------------------------------------------ 1. release files and continuity (no game)
+    facts = continuity.facts(a.client_zip, a.server_zip, os.path.join(REPO, 'pack', 'mods.json'))
+    version = facts['version']
+    json.dump(facts, open(os.path.join(base_out, 'release.json'), 'w'), indent=1)
+    base = None if a.no_baseline else (a.baseline or find_baseline(version))
+    prev = read_json(os.path.join(base, 'release.json')) if base else None
+    log(f'{version}: last release {prev["version"] if prev else "none"} ({base})')
+    if 'static' in only:
+        checks, inf = continuity.static_checks(facts, prev)
+        add(None, checks)
+        info.extend(inf)
+        if not prev and not a.no_baseline:
+            add('continuity', [{'check': 'the last release is known', 'ok': False,
+                                'details': f'no baseline in {BASELINES}; first run: --no-baseline'}])
+    qexpect = f"{facts['quests']['count']['chapters']},{facts['quests']['count']['quests']}"
+
     os.makedirs(os.path.dirname(a.lock), exist_ok=True)
     lock = open(a.lock, 'w')
     log(f'waiting for the lock {a.lock}')
     fcntl.flock(lock, fcntl.LOCK_EX)
     log('lock taken')
-    results = []
 
-    def add(group, checks, missing_ok=False):
-        if not checks and not missing_ok:
-            checks = [{'check': 'scene ran and reported', 'ok': False, 'details': 'no CHECK lines in the log'}]
-        for c in checks:
-            c['group'] = group
-            results.append(c)
-            log(f"{group}: {'PASS' if c['ok'] else 'FAIL'} {c['check']} - {c['details'][:160]}")
-
+    # ------------------------------------------------------------ 2. test client
     missing = prepare_client(a.jars, a.client_zip, log)
     if missing:
         add('setup', [{'check': 'all pack jars present', 'ok': False, 'details': str(missing)}])
-    user = ['-Puser=' + USER]
+    client_mods = dict(mod_version(os.path.join(RUN, 'mods', f)) for f in os.listdir(os.path.join(RUN, 'mods')))
+    differ = [f"{m}: client {v}, server {facts['server']['mods'][m]['version']}" for m, v in sorted(client_mods.items())
+              if m in facts['server']['mods'] and facts['server']['mods'][m]['version'] != v]
+    shared = sum(1 for m in client_mods if m in facts['server']['mods'])
+    add('release files', [{'check': 'client and server pack have the same version of every shared mod', 'ok': not differ,
+                           'details': f'{shared} shared mods' + (f'; different: {"; ".join(differ[:8])}' if differ else '')}])
+    user = ['-Puser=' + USER, '-Pnodev']
+
+    # ------------------------------------------------------------ 3. singleplayer
+    reg = None
+    if 'world' in only:
+        dump = os.path.join(a.out, 'regdump.json')
+        if os.path.exists(dump):
+            os.remove(dump)
+        text = scene('rc_world', a.out, ['-Pscene=world', f'-Pdump={dump}', f'-Pqexpect={qexpect}'] + user, log)
+        add('new world (singleplayer)', parse('world', text))
+        add('new world (singleplayer)', [error_check('new world (singleplayer)', 'singleplayer log', text)])
+        if os.path.exists(dump):
+            reg = read_json(dump)
+            with gzip.open(os.path.join(base_out, 'registry.json.gz'), 'wt') as f:
+                json.dump(reg, f)
+            add(None, [continuity.quest_refs(facts['quests'], reg)])
+            prev_reg_path = os.path.join(base, 'registry.json.gz') if base else None
+            if prev_reg_path and os.path.exists(prev_reg_path):
+                with gzip.open(prev_reg_path, 'rt') as f:
+                    checks, inf = continuity.registry_checks(json.load(f), reg, prev['version'])
+                add(None, checks)
+                info.extend(inf)
+            elif prev:
+                add('registries', [{'check': f'registries of {prev["version"]} known', 'ok': False,
+                                    'details': f'no registry.json.gz in {base}'}])
+        else:
+            add('registries', [{'check': 'registry dump written', 'ok': False, 'details': 'no regdump.json'}])
+    elif os.path.exists(os.path.join(a.out, 'regdump.json')):
+        reg = read_json(os.path.join(a.out, 'regdump.json'))   # from an earlier world run into the same OUT
+        log('registries: regdump.json of an earlier run in OUT')
     if 'crafting' in only:
         add('singleplayer crafting', parse('craft', scene('rc_crafting', a.out, ['-Pscene=crafting'] + user, log)))
     if 'cooking' in only:
@@ -253,48 +433,169 @@ def main():
         found = re.findall(r'\[crates\] RESULT (.*?): (\d+) of (\d+) openings gave nothing', text)
         add('loot crates', [{'check': f'crates: {what}', 'ok': lost == '0' and total != '0',
                              'details': f'{lost} of {total} openings gave nothing'} for what, lost, total in found])
+
+    # ------------------------------------------------------------ 4. server pack
     if 'server' in only:
-        root = prepare_server(a.server_zip, os.path.join(a.out, 'server'), log)
-        srv = Server(root)
+        server_phase(a, facts, prev, base, reg, user, qexpect, add, log)
 
-        def boot(check):
-            srv.start()
-            up = srv.wait('Done (', 900)
-            errors = [l for l in srv.text().splitlines() if '/ERROR]' in l]
-            add('server', [{'check': check, 'ok': up, 'details': f'{len(errors)} ERROR lines in the boot log'
-                            + (': ' + ' | '.join(e[:120] for e in errors[:3]) if errors else '')}])
-            return up
-
-        up = boot('server pack starts and creates its world')
-        if up:
-            # A real server runs on a world loaded from disk, and only then is the pack's own data pack
-            # (wover-packs/dreamcraft-fixes) active. So stop, start again and check that it is.
-            srv.stop()
-            shutil.copy(srv.out, os.path.join(a.out, 'server_first_boot.log'))
-            up = boot('server starts again on its world')
-        if up:
-            srv.command('datapack list enabled')
-            time.sleep(5)
-            m = re.search(r'enabled: (.*)', srv.text())
-            add('server', [{'check': "the pack's data pack is active", 'ok': bool(m and 'dreamcraft' in m.group(1).lower()),
-                            'details': m.group(1)[:300] if m else 'no answer to /datapack list enabled'}])
-            add('server crafting', parse('craft', scene('rc_crafting_server', a.out,
-                                                         ['-Pscene=crafting', f'-Pserver=127.0.0.1:{PORT}'] + user, log)))
-        srv.stop()
-        shutil.copy(srv.out, os.path.join(a.out, 'server_boot.log'))
     failed = [r for r in results if not r['ok']]
-    json.dump({'client_zip': a.client_zip, 'server_zip': a.server_zip, 'checks': results,
-               'failed': len(failed)}, open(os.path.join(a.out, 'report.json'), 'w'), indent=1)
+    json.dump({'version': version, 'last_release': prev['version'] if prev else None, 'client_zip': a.client_zip,
+               'server_zip': a.server_zip, 'checks': results, 'info': info, 'failed': len(failed)},
+              open(os.path.join(a.out, 'report.json'), 'w'), indent=1)
     with open(os.path.join(a.out, 'report.md'), 'w') as f:
-        f.write(f'# Release check\n\n- Client: `{os.path.basename(a.client_zip)}`\n- Server: `{os.path.basename(a.server_zip)}`\n'
+        f.write(f'# Release check {version}\n\n- Client: `{os.path.basename(a.client_zip)}`\n'
+                f'- Server: `{os.path.basename(a.server_zip)}`\n- Compared with: {prev["version"] if prev else "-"}\n'
                 f'- Result: **{"PASS" if not failed else f"FAIL ({len(failed)} of {len(results)})"}**\n\n'
                 '| Group | Check | Result | Details |\n| --- | --- | --- | --- |\n')
         for r in results:
             f.write(f"| {r['group']} | {r['check']} | {'PASS' if r['ok'] else '**FAIL**'} | "
-                    f"{r['details'].replace('|', '/')[:200]} |\n")
+                    f"{r['details'].replace('|', '/')[:240]} |\n")
+        if info:
+            f.write('\n## Changes since the last release\n\n' + '\n'.join(f'- {i}' for i in info) + '\n')
         f.write('\n## Log\n\n```\n' + '\n'.join(lines) + '\n```\n')
     log(f'report: {os.path.join(a.out, "report.md")} - {len(results) - len(failed)}/{len(results)} PASS')
     return 1 if failed else 0
+
+
+def server_phase(a, facts, prev, base, reg, user, qexpect, add, log):
+    root = prepare_server(a.server_zip, os.path.join(a.out, 'server'), log)
+    srv = Server(root)
+    world = os.path.join(root, 'releasecheck')
+    base_out = os.path.join(a.out, 'baseline')
+    prev_canary = os.path.join(base, 'canary.tar.gz') if base else None
+    have_prev_canary = bool(prev_canary and os.path.exists(prev_canary))
+
+    def boot(check, level, save_as):
+        set_props(root, {'level-name': level})
+        srv.start()
+        up = bool(srv.wait('Done (', 900))
+        known, new = errors(srv.text())
+        add('server', [{'check': check, 'ok': up, 'details': f'{len(known) + len(new)} ERROR lines in the boot log'}])
+        add('server', [error_check('server', f'boot log ({save_as})', srv.text())])
+        return up
+
+    def stop(save_as):
+        srv.stop()
+        shutil.copy(srv.out, os.path.join(a.out, f'server_{save_as}.log'))
+
+    # start 1: a new world
+    up = boot('server pack starts and creates its world', 'releasecheck', '1_new_world')
+    stop('1_new_world')
+    manifest = None
+    if up and reg:
+        manifest = continuity.canary_datapack(world, reg, facts['version'])
+        log(f"canary: {manifest['blocks']} blocks, {manifest['items']} items in {manifest['chests']} chests")
+    # start 2: the same world again
+    if up:
+        up = boot('server starts again on its world', 'releasecheck', '2_restart')
+    if up:
+        m = srv.ask('datapack list enabled', re.compile(r'enabled: ([^\n]*)'), 30)
+        enabled = m.group(1) if m else ''
+        add('server', [{'check': "the pack's data pack is active", 'ok': 'dreamcraft' in enabled.lower(),
+                        'details': enabled[-300:] if m else 'no answer to /datapack list enabled'}])
+        q = re.search(r"Loaded quest book '.*?': (\d+) chapters, (\d+) quests", srv.text())
+        add('server', [{'check': 'the server loads the whole quest book',
+                        'ok': bool(q) and f'{q.group(1)},{q.group(2)}' == qexpect,
+                        'details': (f'{q.group(1)} chapters, {q.group(2)} quests' if q else 'no "Loaded quest book" line')
+                                   + f' (release files: {qexpect.replace(",", " chapters, ")} quests)'}])
+        for dim, radius in CHUNKY:
+            done, details, part = chunky(srv, dim, radius)
+            known, new = errors(part)
+            add('chunk generation (server)', [{'check': f'Chunky generates new land in {dim}', 'ok': done and not new,
+                                               'details': details + f', {len(known)} known errors'
+                                               + (f", unknown: {' | '.join(e[:140] for e in new[:3])}" if new else '')}])
+        if manifest:
+            ok_pack = 'dc_canary' in enabled
+            loaded = ok_pack and canary_load_area(srv, manifest, 'build')
+            srv.command('tick freeze')
+            m = srv.ask('function dc_canary:build', re.compile(r'CANARY-BUILT ([^\n]*)|Unknown function[^\n]*'), 600) \
+                if loaded else None
+            built = bool(m and m.group(0).startswith('CANARY-BUILT'))
+            add('continuity', [{'check': 'the canary of this release is built (for the next release check)', 'ok': built,
+                                'details': (m.group(0)[:200] if m else 'canary pack not active' if not ok_pack
+                                            else 'canary area not loaded' if not loaded else 'no answer')}])
+            srv.command('tick unfreeze')
+            srv.ask('save-all flush', 'Saved the game', 300)
+        if not have_prev_canary:
+            add('server crafting', parse('craft', scene('rc_crafting_server', a.out,
+                                                         ['-Pscene=crafting', f'-Pserver=127.0.0.1:{PORT}',
+                                                          f'-Pqexpect={qexpect}'] + user, log)))
+    stop('2_restart')
+    if up and manifest and os.path.exists(os.path.join(world, 'level.dat')):
+        done = canary_quests(facts)
+        continuity.plant_quest_progress(world, USER, USER_UUID, done)
+        manifest['quests_done'] = sorted(done)
+        json.dump(manifest, open(os.path.join(world, 'dc_canary.json'), 'w'), indent=1)
+        size = continuity.pack_world(world, os.path.join(base_out, 'canary.tar.gz'),
+                                     continuity.region_files(manifest['area']))
+        log(f'canary world of {facts["version"]}: {size // 1024} KB, {len(done)} quests marked done')
+
+    # start 3: the last release's canary world on this version
+    if have_prev_canary and up:
+        dest = os.path.join(root, 'lastrelease')
+        if os.path.isdir(dest):
+            shutil.rmtree(dest)
+        with tarfile.open(prev_canary) as t:
+            top = t.getnames()[0].split('/')[0]
+            t.extractall(root, filter='data')
+        os.rename(os.path.join(root, top), dest)
+        pman = read_json(os.path.join(dest, 'dc_canary.json'))
+        up3 = boot(f"the world of {prev['version']} loads in {facts['version']}", 'lastrelease', '3_last_release')
+        if up3:
+            srv.command('tick freeze')
+            loaded = canary_load_area(srv, pman, 'check')
+            mark = len(srv.text())
+            m = srv.ask('function dc_canary:check', re.compile(r'CANARY-CHECKED|Unknown function[^\n]*'), 600) if loaded else None
+            part = srv.text()[mark:]
+            lost_blocks = re.findall(r'CANARY-LOST block (\S+)', part)
+            lost_items = re.findall(r'CANARY-LOST item (\S+)', part)
+            checked = bool(m and m.group(0) == 'CANARY-CHECKED')
+            note = '' if checked else (m.group(0)[:160] if m else 'canary area not loaded' if not loaded else 'no answer')
+            def gone(n, what, lost):
+                return note or f'{n} {what}' + (f'; gone: {", ".join(lost[:12])}' + (f' (+{len(lost) - 12})' if len(lost) > 12 else '')
+                                               if lost else '')
+            add('continuity', [
+                {'check': f"every block of {prev['version']}'s canary is still there", 'ok': checked and not lost_blocks,
+                 'details': gone(pman['blocks'], 'blocks', lost_blocks)},
+                {'check': f"every item in {prev['version']}'s canary chests is still there", 'ok': checked and not lost_items,
+                 'details': gone(pman['items'], 'items', lost_items)}])
+            srv.command('tick unfreeze')
+            add('server crafting', parse('craft', scene('rc_crafting_server', a.out,
+                                                         ['-Pscene=crafting', f'-Pserver=127.0.0.1:{PORT}',
+                                                          f'-Pqexpect={qexpect}',
+                                                          '-Pqkept=' + ','.join(pman.get('quests_done', []))] + user, log)))
+        stop('3_last_release')
+        set_props(root, {'level-name': 'releasecheck'})
+
+
+def canary_quests(facts):
+    """The first quest of every chapter, with its tasks and rewards: marked done in the canary world."""
+    first = {}
+    for qid, what in facts['quests']['quests'].items():
+        first.setdefault(what.split(':', 1)[0], qid)
+    tasks, rewards = {}, {}
+    for t, q in facts['quests']['tasks'].items():
+        tasks.setdefault(q, []).append(t)
+    for r, q in facts['quests']['rewards'].items():
+        rewards.setdefault(q, []).append(r)
+    return {q: (tasks.get(q, []), rewards.get(q, [])) for q in first.values()}
+
+
+def promote(out):
+    """After the upload: OUT/baseline becomes the baseline of the released version (BASELINES/<version>)."""
+    src = os.path.join(out, 'baseline')
+    facts = read_json(os.path.join(src, 'release.json'))
+    report = read_json(os.path.join(out, 'report.json'))
+    if report.get('failed'):
+        sys.exit(f"{out}: the release check failed ({report['failed']} checks), nothing promoted")
+    dest = os.path.join(BASELINES, facts['version'])
+    os.makedirs(dest, exist_ok=True)
+    for f in ('release.json', 'registry.json.gz', 'canary.tar.gz'):
+        if os.path.exists(os.path.join(src, f)):
+            shutil.copy(os.path.join(src, f), os.path.join(dest, f))
+    shutil.copy(os.path.join(out, 'report.md'), os.path.join(dest, 'report.md'))
+    print(f'baseline of {facts["version"]}: {dest} ({", ".join(sorted(os.listdir(dest)))})')
+    return 0
 
 
 if __name__ == '__main__':

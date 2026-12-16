@@ -75,6 +75,7 @@ final class Crafting {
             PackTest.LOG.info("[craft] screen after joining: {}", screen);
             ctx.setScreen(() -> null);
             waitDrawn(ctx);
+            serverQuestBook(ctx);
             checks(ctx, c -> ctx.runOnClient(mc -> mc.player.connection.sendCommand(c)), "server " + server);
             ctx.runOnClient(mc -> mc.disconnect(new TitleScreen(), false));
             ctx.waitFor(mc -> mc.level == null, 20 * 120);
@@ -553,6 +554,39 @@ final class Crafting {
         Inventory inv = mc.player.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) if (inv.getItem(i).is(item)) n += inv.getItem(i).getCount();
         return n;
+    }
+
+    /**
+     * On the server: it sends the whole quest book (-Pqexpect=chapters,quests), J opens it, and with -Pqkept=ids (the
+     * release check on the last release's world) the quests done there are still done.
+     */
+    private static void serverQuestBook(ClientGameTestContext ctx) {
+        int[] counts = ctx.computeOnClient(mc -> WorldCheck.bookCounts());
+        String expect = System.getProperty("dc.qexpect", "");
+        if (expect.matches("\\d+,\\d+")) {
+            String[] e = expect.split(",");
+            record("the server sends the whole quest book", counts[0] == Integer.parseInt(e[0]) && counts[1] == Integer.parseInt(e[1]),
+                    counts[0] + " chapters, " + counts[1] + " quests (release files: " + e[0] + ", " + e[1] + ")");
+        }
+        ctx.getInput().pressKey(InputConstants.KEY_J);
+        ctx.waitTicks(30);
+        String screen = ctx.computeOnClient(mc -> mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getName());
+        record("J opens the quest book on the server", screen.endsWith(".QuestBookScreen"), "screen " + screen);
+        ctx.takeScreenshot("craft_server_questbook");
+        ctx.setScreen(() -> null);
+        ctx.waitTicks(5);
+        String kept = System.getProperty("dc.qkept", "");
+        if (!kept.isBlank()) {
+            List<String> lost = new ArrayList<>();
+            int n = 0;
+            for (String q : kept.split(",")) {
+                if (q.isBlank()) continue;
+                n++;
+                long id = Long.parseUnsignedLong(q.trim(), 16);
+                if (!ctx.computeOnClient(mc -> WorldCheck.questDone(id))) lost.add(q.trim());
+            }
+            record("quests done in the last release's world are still done", lost.isEmpty(), n + " quests, not done any more: " + lost);
+        }
     }
 
     private static void record(String name, boolean ok, String details) {

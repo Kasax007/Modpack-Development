@@ -1,0 +1,6 @@
+{
+ "_doc": "What may go from one Dreamcraft release to the next without failing the release check (continuity.py). Every entry needs its reason: a removed mod, a reworked quest, ids a mod update dropped on purpose. Keys: quest_ids {chapter/quest/task/reward id (16 hex digits): reason}; mods {CurseForge project id or mod id: reason}; registry {\"kind:mod:id\", \"kind:mod:*\" or \"*:mod:*\": reason}, kinds item, block, entity, block_entity_type, enchantment, mob_effect, potion, villager_profession, biome, structure, dimension. Empty while nothing has gone.",
+ "quest_ids": {},
+ "mods": {},
+ "registry": {}
+}

@@ -32,8 +32,11 @@ not craft):
    the state get their real file ids, so these are the zips that go out (checked on V1.6.11: same entries and CRCs as
    the upload). A mod not uploaded yet gets the previous file id as a stand-in, which the log shows. A dry run never
    uploads and writes no state.
-3. `tools/dctest/release_check.py` on exactly these two zips (see `tools/dctest/README.md`, about 40 minutes).
+3. `tools/dctest/release_check.py` on exactly these two zips (see `tools/dctest/README.md`, about 50 minutes). It
+   also compares the release with the last one (quest ids, mods, registries, the last release's world).
 4. Upload only when its report says PASS.
+5. After the upload: `release_check.py --promote <out>` stores this release as the baseline of the next check (in the
+   Archive, `research/dreamcraft-releases/<version>`; commit it there).
 After it: mark the server packs on CurseForge by hand (the API has no field for it), create the Challenge Craft GitHub
 release (`gh api -X POST repos/Kasax007/Kasax_Challenge_Craft/actions/workflows/publish.yml/dispatches -f ref=<branch>`),
 fast-forward the `26.3` branches of Beach Craft, Quest Icons and Tamacraft.

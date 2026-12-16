@@ -1,0 +1,16 @@
+{
+ "_doc": "ERROR lines the release check accepts in game and server logs (regex, reason). Anything else is a new error and fails the check until it is understood and either fixed or listed here.",
+ "errors": [
+  ["Failed to start sound manager|Failed to start microphone thread|Error starting SoundSystem|OpenAL", "the test container has no sound device"],
+  ["[Rr]ealms|Failed to fetch Realms|Couldn't connect to realms", "the test client is offline (no Realms)"],
+  ["Illegal option value 0 for options.maxAnisotropy", "the software renderer of the test container"],
+  ["\\(PathMonitor\\) java.nio.file.NoSuchFileException", "a folder the test run dir does not have"],
+  ["Invalid path in mod resource-pack movingelevators", "Moving Elevators ships two textures with spaces in their names (harmless)"],
+  ["Couldn't load structure nova_structures:tavern/tavern_event_farm_jungle", "Nova Structures: typo 'axys' in one tavern piece (known mod bug)"],
+  ["Detected unsafe terrain read during worldgen", "terralith:fortified_village and graveyard:overrun_taiga_village read terrain early (known, no crash)"],
+  ["Failed to fetch mob spawner entity at", "one structure spawner without its entity (known, harmless)"],
+  ["Failed to verify authentication|Failed to fetch user properties|Couldn't get profile|Failed to request yggdrasil|YggdrasilMinecraftSessionService", "offline test accounts"],
+  ["Discord|discord", "no Discord in the test container"],
+  ["\\(craftpresence\\) Unable to get \"[a-z]+\" pack data", "CraftPresence looks for the data of other launchers' packs (atlauncher, curse, mcupdater, modrinth); the test client runs without a launcher"]
+ ]
+}

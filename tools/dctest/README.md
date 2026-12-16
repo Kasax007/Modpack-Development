@@ -6,23 +6,59 @@ A tiny Fabric mod that runs the whole pack in a client game test (`./gradlew run
 ## Release check – before every upload (mandatory since V1.6.11)
 
 A player could not craft planks from wood (16.12.2026), and nothing tested crafting before a release. Since then
-every Dreamcraft version goes out only after `release_check.py` has passed on the finished zips:
+every Dreamcraft version goes out only after `release_check.py` has passed on the finished zips. Since V1.6.12 it also
+covers what the author asked for on 16.12.: crafting, chunk generation, server, singleplayer, a new world, the quest
+book, and continuity between versions (nothing a player has may get lost in an update).
 
 1. Upload the new own mods (a plan with `"packs": []`, same state file), then
    `tools/weekly/weekly_upload.py PLAN STATE --dry-run` builds the client zip and the server pack with their real file
    ids: the zips that go out (see `tools/weekly/README.md`).
 2. Collect the client jars that go out in one folder (the jars of the last test client plus the new own jars; the
-   author's own mods are found by mod id, exactly one jar each, so the test runs the new jars even if the manifest
-   still has a stand-in id).
+   author's own mods are found by mod id, exactly one jar each).
 3. `SP=... python3 tools/dctest/release_check.py --client-zip "<work>/Dreamcraft 26.3 Vx.zip"
-   --server-zip "<work>/Dreamcraft 26.3 Vx Server Pack.zip" --jars <folder> --out <dir>` (about 40 minutes, holds the
-   build lock). Report: `<dir>/report.md`, exit code 1 on any FAIL. `--only server` repeats just the server part.
-   The server runs on a Java 25 (`JAVA_HOME` only if it is a 25, else `/opt/jdk25`; the container's default
-   `JAVA_HOME` is a 21, which cannot start Minecraft 26.3).
+   --server-zip "<work>/Dreamcraft 26.3 Vx Server Pack.zip" --jars <folder> --out <dir>` (about 50 minutes, holds the
+   build lock). Report: `<dir>/report.md`, exit code 1 on any FAIL. `--only static,world,crafting,cooking,crates,server`
+   picks parts (a server-only run reuses `<dir>/regdump.json` of an earlier world run).
+   The server runs on a Java 25 (`JAVA_HOME` only if it is a 25, else `/opt/jdk25`).
 4. Only with every check PASS: the real `weekly_upload.py` run.
+5. After the upload: `release_check.py --promote <dir>` makes this release the one the next check compares with
+   (copies `<dir>/baseline` to `$DC_BASELINES/<version>`, default `/home/user/Archive/research/dreamcraft-releases`;
+   commit it in the Archive).
 
-What it checks (one game per scene, see the docstring of `release_check.py`):
+### The last release (baseline)
 
+Each check compares against the newest earlier version in `$DC_BASELINES` (or `--baseline DIR`; `--no-baseline` for a
+first run). A baseline folder holds what the check of that release wrote:
+- `release.json` (`continuity.py facts`): mods of both packs, quest book ids (chapters, quests, tasks, rewards) and
+  every id the quests name, hashes of all override and server files;
+- `registry.json.gz`: the registry dump of that release's game (`RegDump`, with `-Pnodev` like a player's game);
+- `canary.tar.gz`: a small world made by that release's server pack (only the canary region and the world data): one
+  of every block of the game at y 300 near x 20000, z 20000 and every item in chests above it (27 a chest), built with
+  `setblock … strict` while ticks are frozen, plus the first quest of every chapter marked done for `DcTester`
+  (`plant_quest_progress`, the format of `quest_progress.dat`). Its data pack `dc_canary` has a check function made of
+  air and NBT tests only, so it loads in any later version.
+
+Ids that may disappear on purpose (a removed mod, a reworked quest) go into `continuity_allow.json` with the reason;
+ERROR lines that are understood and harmless go into `known_errors.json` with the reason.
+
+### What it checks
+
+- **Release files** (`continuity.py`, seconds): the same version in both zips; client and server pack carry the same
+  quest book and the same shared config files; no player files in the client overrides (`options.txt`,
+  `servers.dat`, saves, Xaero waypoints, JEI bookmarks, pinned quests, ...: an update would overwrite them) and no
+  world or player files in the server pack; client and server pack have the same version of every shared mod.
+- **Continuity** against the last release: no chapter, quest or task id gone (progress and completion are stored under
+  them), no reward id gone (claimed rewards), no mod gone from either pack, no item, block, mob, block entity,
+  enchantment, effect, potion, profession, biome, structure or dimension gone. INFO: mods added or updated, changed
+  configs, new quests.
+- **New world, singleplayer** (`-Pscene=world`, `WorldCheck.java`, `[world]` lines): a world created like from the
+  menu (survival, seed `dreamcraft`, the pack's default world type) is created and drawn; the biome sources of the
+  overworld, the Nether and the End hold the biomes of Terralith, BetterNether and BetterEnd (`-Pworldgen`), the
+  Endless Sea dimension exists; J opens the quest book and the client has every chapter and quest of the release
+  files (`-Pqexpect`); a quest completed on the server shows as done; the player is sent to new land in all four
+  dimensions (spectator) and the 7×7 chunks around him must be generated and drawn (a screenshot each); the registry
+  dump (`-Pdump`) feeds the registry diff and the check that every item, mob, place and advancement the quest book
+  names exists; no unknown ERROR in the log.
 - **Crafting, singleplayer and on the server pack** (`-Pscene=crafting`, `Crafting.java`, `[craft]` lines): with real
   mouse clicks in the 2×2 inventory grid oak log → 4 planks, 2 planks → 4 sticks, 4 planks → crafting table, shift-click
   crafting; the crafting table opens (Visual Workbench) and makes planks and a wooden pickaxe; a Graveyard bone staff
@@ -33,11 +69,17 @@ What it checks (one game per scene, see the docstring of `release_check.py`):
   "Another recipe wins" (same input) is listed, not failed. An INFO line shows that `/gamerule limited_crafting true`
   makes nothing craftable in this pack (NERB `DISABLED` unlocks no recipe): tell server owners to keep it false.
 - **Cooking table** (Cooking for Blockheads) and **loot crates** (Quest Icons, no opening may give nothing).
-- **Server pack**: starts and creates its world, restarts on that world (only then is the pack's data pack
-  `wover-packs/dreamcraft-fixes` active; checked with `/datapack list enabled`), the test client joins (`-Pserver`,
-  offline mode, user `DcTester`, op) and runs the crafting scene. The join itself checks that client and server have
-  the same WorldWeaver blocks and items: `mixin/NoDebugItemsMixin` turns off the 19 BetterEnd/BetterNether debug items
-  that the dev run would otherwise enable (`wover:dev_environment`), as in a real client.
+- **Server pack** (offline mode, port 25598, `pause-when-empty-seconds=0`):
+  - start 1 creates its world; start 2 on that world: the pack's data pack `wover-packs/dreamcraft-fixes` is active
+    (`/datapack list enabled`), the server loads the whole quest book (its log line against the release files), Chunky
+    generates new land (radius 160–192) in the overworld, the Nether, the End and `raft:raftdim` without unknown
+    errors, and this release's canary is built and saved;
+  - start 3 on the last release's canary world: it loads, no block of the canary became air and no item left its
+    chest, and the test client joins it (`-Pserver`, offline user `DcTester`, op): the join checks that client and
+    server have the same WorldWeaver blocks and items (`mixin/NoDebugItemsMixin` turns off the dev-only debug items),
+    the server sends the whole quest book, J opens it, the quests marked done in the old world are still done
+    (`-Pqkept`), and the crafting scene runs there. Without a last release the client joins start 2's world.
+  - No unknown ERROR in any boot log.
 
 Add a check here whenever a bug reaches players: the release check is the list of things that must never break again.
 
