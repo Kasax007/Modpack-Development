@@ -24,7 +24,7 @@ import java.util.regex.Pattern;
  * Archive/dreamcraft/major tools: "setup" (console commands) and "tests" ({mod, steps}). A step is one of
  * c (console command, level 4), p (command typed by the player), w (ticks), shot (screenshot name), tp ([x,y,z,yaw,pitch]),
  * use / attack (presses), sneak (ticks held), jump, inv (opens the inventory), esc (closes the screen), key (key code),
- * screen (regex the class of the open screen must match). c and p take "expect" (regex over the answer lines) and
+ * screen (regex the class of the open screen must match), modcfg (opens a mod's settings screen through Mod Menu). c and p take "expect" (regex over the answer lines) and
  * "name"; every expectation becomes a [newmods] CHECK line. Ends with [newmods] RESULT.
  */
 public class NewMods {
@@ -41,6 +41,7 @@ public class NewMods {
     }
 
     static List<String> console(ClientGameTestContext ctx, TestServerContext srv, String command, int ticks) {
+        if (srv == null) return player(ctx, command, ticks);   // -Pserver: the test player (an operator there) types it
         int n = CONSOLE.size();
         srv.runOnServer(s -> {
             net.minecraft.commands.CommandSource sink = new net.minecraft.commands.CommandSource() {
@@ -159,8 +160,58 @@ public class NewMods {
             ctx.waitTicks(ticks);
             ctx.setScreen(() -> null);
             ctx.waitTicks(5);
+        } else if (st.has("modcfg")) {
+            // the mod's settings screen as Mod Menu opens it (for JEI that screen comes from MezzConfig GUI)
+            String id = st.get("modcfg").getAsString();
+            String[] res = {"null"};
+            ctx.setScreen(() -> {
+                try {
+                    Object scr = Class.forName("com.terraformersmc.modmenu.ModMenu")
+                        .getMethod("getConfigScreen", String.class, net.minecraft.client.gui.screens.Screen.class).invoke(null, id, null);
+                    res[0] = scr == null ? "null" : scr.getClass().getName();
+                    return (net.minecraft.client.gui.screens.Screen) scr;
+                } catch (Throwable e) {
+                    res[0] = "error " + e;
+                    return null;
+                }
+            });
+            ctx.waitTicks(ticks);
+            String open = ctx.computeOnClient(mc -> mc.gui.screen() == null ? "null" : mc.gui.screen().getClass().getName());
+            check(st.has("name") ? st.get("name").getAsString() : "settings screen of " + id,
+                !res[0].equals("null") && !res[0].startsWith("error") && open.equals(res[0]), res[0] + " / open: " + open);
+        } else if (st.has("dist")) {
+            // [x, z, min, max]: the player's horizontal distance from x/z lies between min and max (no commands needed)
+            JsonArray a = st.getAsJsonArray("dist");
+            double[] p = ctx.computeOnClient(mc -> new double[]{mc.player.getX(), mc.player.getY(), mc.player.getZ()});
+            double d = Math.hypot(p[0] - a.get(0).getAsDouble(), p[2] - a.get(1).getAsDouble());
+            check(st.has("name") ? st.get("name").getAsString() : "distance", d >= a.get(2).getAsDouble() && d <= a.get(3).getAsDouble(),
+                String.format("at %.1f %.1f %.1f, %.0f blocks from %s %s", p[0], p[1], p[2], d, a.get(0), a.get(1)));
         } else if (st.has("log")) {
             log("{}", st.get("log").getAsString());
+        }
+    }
+
+    static void waitDrawn(ClientGameTestContext ctx) {
+        for (int i = 0; i < 60; i++) {
+            ctx.waitTicks(20);
+            if (i > 5 && ctx.computeOnClient(mc -> mc.levelRenderer.hasRenderedAllSections())) break;
+        }
+    }
+
+    static void tests(ClientGameTestContext ctx, TestServerContext srv, JsonObject plan) {
+        mod = "setup";
+        for (JsonElement e : plan.getAsJsonArray("setup")) console(ctx, srv, e.getAsString(), 5);
+        for (JsonElement t : plan.getAsJsonArray("tests")) {
+            JsonObject test = t.getAsJsonObject();
+            mod = test.get("mod").getAsString();
+            log("MOD {}", mod);
+            try {
+                for (JsonElement s : test.getAsJsonArray("steps")) step(ctx, srv, s.getAsJsonObject());
+            } catch (Throwable ex) {
+                check("steps ran", false, ex.toString());
+            }
+            ctx.setScreen(() -> null);
+            ctx.waitTicks(2);
         }
     }
 
@@ -173,30 +224,35 @@ public class NewMods {
             log("RESULT FAIL no plan: {}", e.toString());
             return;
         }
-        try (TestSingleplayerContext sp = ctx.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> {
-            s.setSeed(System.getProperty("dc.seed", "dreamcraft"));
-            s.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE);
-            s.setAllowCommands(true);
-            s.setDifficulty(Difficulty.NORMAL);
-        }).create()) {
-            for (int i = 0; i < 60; i++) {
-                ctx.waitTicks(20);
-                if (i > 5 && ctx.computeOnClient(mc -> mc.levelRenderer.hasRenderedAllSections())) break;
+        String server = System.getProperty("dc.server", "");
+        if (server.isEmpty()) {
+            try (TestSingleplayerContext sp = ctx.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> {
+                s.setSeed(System.getProperty("dc.seed", "dreamcraft"));
+                s.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE);
+                s.setAllowCommands(true);
+                s.setDifficulty(Difficulty.NORMAL);
+            }).create()) {
+                waitDrawn(ctx);
+                tests(ctx, sp.getServer(), plan);
             }
-            TestServerContext srv = sp.getServer();
-            mod = "setup";
-            for (JsonElement e : plan.getAsJsonArray("setup")) console(ctx, srv, e.getAsString(), 5);
-            for (JsonElement t : plan.getAsJsonArray("tests")) {
-                JsonObject test = t.getAsJsonObject();
-                mod = test.get("mod").getAsString();
-                log("MOD {}", mod);
-                try {
-                    for (JsonElement s : test.getAsJsonArray("steps")) step(ctx, srv, s.getAsJsonObject());
-                } catch (Throwable ex) {
-                    check("steps ran", false, ex.toString());
-                }
+        } else {
+            // a dedicated server (the server pack): the plan's console commands are typed by the test player
+            log("joining {}", server);
+            ctx.runOnClient(mc -> net.minecraft.client.gui.screens.ConnectScreen.startConnecting(new net.minecraft.client.gui.screens.TitleScreen(), mc,
+                    net.minecraft.client.multiplayer.resolver.ServerAddress.parseString(server),
+                    new net.minecraft.client.multiplayer.ServerData("dctest", server, net.minecraft.client.multiplayer.ServerData.Type.OTHER), false, null));
+            ctx.waitFor(mc -> (mc.player != null && mc.level != null)
+                    || mc.gui.screen() instanceof net.minecraft.client.gui.screens.DisconnectedScreen, 20 * 900);
+            mod = "server";
+            boolean joined = ctx.computeOnClient(mc -> mc.player != null && mc.level != null);
+            check("join " + server, joined, joined ? "in the world" : "refused, see the disconnect reason in the log");
+            if (joined) {
+                ctx.waitTicks(60);
                 ctx.setScreen(() -> null);
-                ctx.waitTicks(2);
+                waitDrawn(ctx);
+                tests(ctx, null, plan);
+                ctx.runOnClient(mc -> mc.disconnect(new net.minecraft.client.gui.screens.TitleScreen(), false));
+                ctx.waitFor(mc -> mc.level == null, 20 * 120);
             }
         }
         long failed = CHECKS.stream().filter(c -> c.startsWith("FAIL")).count();

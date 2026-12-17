@@ -129,7 +129,7 @@ CH['industry'].quest('ep_growth', 'Plant Growth Chamber', 8, 6.5, [
 CH['creatures'].quest('az_start', 'AdventureZ', 0, 6.5, [
     TIP + '&eAdventureZ&7 brings new creatures to every corner of the Dream: mammoths in the snow, rhinos in the desert, crystal beetles in amethyst caves, orcs and shamans in the wild - and a few very angry bosses.',
     '',
-    TIP + 'Defeat any AdventureZ creature to begin.'],
+    TIP + 'Tick the box when you are ready for them.'],
     [check('Off to new adventures')], [rxp(40)], deps=['start'], icon='adventurez:mammoth_spawn_egg')
 CH['creatures'].quest('az_mammoth', 'The Mammoth', 2, 5.5, [
     TIP + '&eMammoths&7 roam cold places. They are peaceful until you hit them - then the tusks come out.'],

@@ -444,7 +444,7 @@
 			description: [
 				"&7&eAdventureZ&7 brings new creatures to every corner of the Dream: mammoths in the snow, rhinos in the desert, crystal beetles in amethyst caves, orcs and shamans in the wild - and a few very angry bosses."
 				""
-				"&7Defeat any AdventureZ creature to begin."
+				"&7Tick the box when you are ready for them."
 			]
 			tasks: [
 				{ id: "158298691415757C", type: "checkmark", title: "Off to new adventures" }
