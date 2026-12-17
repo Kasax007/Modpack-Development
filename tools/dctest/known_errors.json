@@ -11,6 +11,8 @@
   ["Failed to fetch mob spawner entity at", "one structure spawner without its entity (known, harmless)"],
   ["Failed to verify authentication|Failed to fetch user properties|Couldn't get profile|Failed to request yggdrasil|YggdrasilMinecraftSessionService", "offline test accounts"],
   ["Discord|discord", "no Discord in the test container"],
-  ["\\(craftpresence\\) Unable to get \"[a-z]+\" pack data", "CraftPresence looks for the data of other launchers' packs (atlauncher, curse, mcupdater, modrinth); the test client runs without a launcher"]
+  ["\\(craftpresence\\) Unable to get \"[a-z]+\" pack data", "CraftPresence looks for the data of other launchers' packs (atlauncher, curse, mcupdater, modrinth); the test client runs without a launcher"],
+  ["Invalid path in mod resource-pack promenade", "Promenade 6.0.2 ships its Norwegian language file with an invisible character in the name (lang/no_no‌.json); Fabric skips that one file (harmless)"],
+  ["Unable to find loot table value: ResourceKey\\[minecraft:loot_table / endrem:minecraft/chests/simple_dungeon\\]|Unknown import/target loot tables found for Repurposed Structures", "End Remastered 6.2.2 adds a reference to endrem:minecraft/chests/simple_dungeon to the dungeon chest but ships no such table (it gives nothing); Repurposed Structures reports it when it copies dungeon loot into its own dungeons"]
  ]
 }

@@ -178,18 +178,25 @@ final class WorldCheck {
         ctx.waitFor(mc -> mc.level != null && mc.level.dimension().identifier().toString().equals(dim), 20 * 60);
         boolean drawn = waitDrawn(ctx, 120);
         String here = ctx.computeOnClient(mc -> mc.level == null ? "none" : mc.level.dimension().identifier().toString());
-        int[] chunks = sp.getServer().computeOnServer(server -> {
-            ServerLevel level = server.getLevel(ResourceKey.create(Registries.DIMENSION, Identifier.parse(dim)));
-            if (level == null) return new int[]{0, 0};
-            int have = 0, all = 0;
-            for (int dx = -3; dx <= 3; dx++) {
-                for (int dz = -3; dz <= 3; dz++) {
-                    all++;
-                    if (level.getChunkSource().hasChunk((x >> 4) + dx, (z >> 4) + dz)) have++;
+        // The picture can stand before the server has all 7x7 chunks (Incendium's Nether, V1.7.0: 41/49 when drawn after
+        // 23 s): wait up to 60 s more for the last ones, the time in the details shows how long generation took.
+        int[] chunks = {0, 0};
+        for (int i = 0; i < 60; i++) {
+            chunks = sp.getServer().computeOnServer(server -> {
+                ServerLevel level = server.getLevel(ResourceKey.create(Registries.DIMENSION, Identifier.parse(dim)));
+                if (level == null) return new int[]{0, 0};
+                int have = 0, all = 0;
+                for (int dx = -3; dx <= 3; dx++) {
+                    for (int dz = -3; dz <= 3; dz++) {
+                        all++;
+                        if (level.getChunkSource().hasChunk((x >> 4) + dx, (z >> 4) + dz)) have++;
+                    }
                 }
-            }
-            return new int[]{have, all};
-        });
+                return new int[]{have, all};
+            });
+            if (chunks[1] > 0 && chunks[0] == chunks[1]) break;
+            ctx.waitTicks(20);
+        }
         long secs = (System.currentTimeMillis() - t0) / 1000;
         ctx.runOnClient(mc -> mc.gui.toastManager().clear());
         ctx.takeScreenshot(String.format("world_%02d_%s", n, dim.replace(':', '_')));
