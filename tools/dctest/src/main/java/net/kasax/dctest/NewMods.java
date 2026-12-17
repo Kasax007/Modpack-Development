@@ -126,6 +126,26 @@ public class NewMods {
         } else if (st.has("jump")) {
             ctx.getInput().pressKey(o -> o.keyJump);
             ctx.waitTicks(ticks);
+        } else if (st.has("locatetp")) {
+            // "biome ID" or "structure ID": locate it and put the player there, "up" blocks over the ground
+            String what = st.get("locatetp").getAsString();
+            List<String> got = console(ctx, srv, "locate " + what, ticks);
+            java.util.regex.Matcher m = Pattern.compile("\\[(-?\\d+), (?:~|-?\\d+), (-?\\d+)\\]").matcher(String.join(" ", got));
+            boolean ok = m.find();
+            check(st.has("name") ? st.get("name").getAsString() : what + " is found", ok, String.join(" | ", got));
+            if (ok) {
+                int up = st.has("up") ? st.get("up").getAsInt() : 15;
+                console(ctx, srv, "tp @p " + m.group(1) + " 250 " + m.group(2), 60);
+                console(ctx, srv, "execute as @p at @s positioned over motion_blocking run tp @s ~ ~" + up + " ~ 45 35", 100);
+            }
+        } else if (st.has("fwdjump")) {
+            // forward and jump held together (running at an obstacle)
+            ctx.getInput().holdKey(o -> o.keyUp);
+            ctx.getInput().holdKey(o -> o.keyJump);
+            ctx.waitTicks(st.get("fwdjump").getAsInt());
+            ctx.getInput().releaseKey(o -> o.keyJump);
+            ctx.getInput().releaseKey(o -> o.keyUp);
+            ctx.waitTicks(ticks);
         } else if (st.has("forward")) {
             ctx.getInput().holdKey(o -> o.keyUp);
             ctx.waitTicks(st.get("forward").getAsInt());
