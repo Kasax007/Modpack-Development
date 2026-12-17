@@ -2887,5 +2887,14 @@
   "file": "minionade_mining_dimension-fabric-26.3-1.1.2.jar",
   "modid": "minionade_mining_dimension",
   "env": "*"
+ },
+ {
+  "title": "FastRTP | Random Teleport",
+  "slug": "fastrtp",
+  "projectID": 890961,
+  "fileID": 9702641,
+  "file": "FastRTP-1.6-26.3.jar",
+  "modid": "fast-rtp",
+  "env": "server"
  }
 ]

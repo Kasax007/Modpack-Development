@@ -437,7 +437,7 @@
 		{
 			id: "9ABA30F641F4A33D"
 			title: "AdventureZ"
-			icon: "adventurez:mammoth_spawn_egg"
+			icon: "adventurez:spawn_mammoth"
 			x: 0.0d
 			y: 6.5d
 			dependencies: ["CEAEB6BD91389E2F"]
