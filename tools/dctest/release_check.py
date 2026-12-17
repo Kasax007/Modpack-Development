@@ -222,7 +222,7 @@ class Server:
     def __init__(self, root):
         self.root, self.proc, self.out = root, None, os.path.join(root, 'release_check_server.log')
 
-    def start(self, xmx='5G'):
+    def start(self, xmx='4G'):
         launcher = 'fabric-server-launch.jar' if os.path.exists(os.path.join(self.root, 'fabric-server-launch.jar')) \
             else next(f for f in os.listdir(self.root) if f.endswith('.jar'))
         self.proc = subprocess.Popen([java(), f'-Xmx{xmx}', '-jar', launcher, 'nogui'], cwd=self.root,
@@ -271,6 +271,9 @@ class Server:
 def scene(name, out, args, log):
     """One test game; returns its log text."""
     env = dict(os.environ, DC_OUT=out)
+    if any(x.startswith('-Pserver=') for x in args):
+        # the test server runs beside this client: both in one memory cgroup, 5G + 5G got the client OOM-killed (V1.7.0)
+        env['DC_XMX'] = '4G'
     t0 = time.time()
     subprocess.run(['sh', os.path.join(HERE, 'dcrun.sh'), name] + args, cwd=HERE, env=env)
     # The game log; the gradle output (NAME.log) repeats it and is only read when the game wrote no log at all.
