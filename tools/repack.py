@@ -11,9 +11,11 @@ needs ($SP/packdb.json, $SP/jars, $SP/ownjars). For weekly updates that only swa
                       under config/ and wover-packs/ also go into the server pack
   --modlist FILE      the client zip gets this modlist.html (else the old one stays)
   --client-name NAME / --server-name NAME   file names of the two zips (defaults below)
+  --readme-add FILE   a paragraph for the server pack's README.txt (put before its BisectHosting line)
 
 Writes OUT_DIR/Dreamcraft 26.3 NEW_VERSION.zip and OUT_DIR/Dreamcraft 26.3 NEW_VERSION Server Pack.zip. The old
-version string is replaced in the server pack's root folder and in its README.txt, start.sh and start.bat.
+version string is replaced in the server pack's root folder and in its README.txt, start.sh and start.bat; the
+README's "all N mods" gets the new number of jars.
 """
 import argparse, io, json, os, re, sys, zipfile
 
@@ -36,6 +38,7 @@ def main():
     ap.add_argument('--overlay')
     ap.add_argument('--modlist')
     ap.add_argument('--client-name'); ap.add_argument('--server-name')
+    ap.add_argument('--readme-add', help='text file: a paragraph for the server README (before the hosting line)')
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
 
@@ -92,6 +95,8 @@ def main():
     new_root = old_root.replace(old_version, a.version)
     server_out = os.path.join(a.out, a.server_name or f'{name} {a.version} Server Pack.zip')
     removed, n_mods = [], 0
+    final_jars = len(jars) + sum(1 for n in sz.namelist() if n.split('/', 1)[1].startswith('mods/') and n.endswith('.jar')
+                                 and mod_id(sz.read(n)) not in out_ids)
     with zipfile.ZipFile(server_out, 'w', zipfile.ZIP_DEFLATED) as z:
         for n in sz.namelist():
             if n.endswith('/'):
@@ -106,7 +111,14 @@ def main():
             if rel in overlay and rel.startswith(('config/', 'wover-packs/')):
                 continue
             if rel in ('README.txt', 'start.sh', 'start.bat'):
-                data = data.decode('utf-8').replace(old_version, a.version).encode('utf-8')
+                text = data.decode('utf-8').replace(old_version, a.version)
+                if rel == 'README.txt':
+                    text = re.sub(r'all \d+ mods', f'all {final_jars} mods', text)
+                    if a.readme_add:
+                        add = open(a.readme_add, encoding='utf-8').read().rstrip('\n') + '\n'
+                        i = text.find('Need a server?')
+                        text = text[:i] + add + text[i:] if i >= 0 else text.rstrip('\n') + '\n' + add
+                data = text.encode('utf-8')
             z.writestr(f'{new_root}/{rel}', data)
         for fname, (_, data) in sorted(jars.items()):
             z.writestr(f'{new_root}/mods/{fname}', data)
