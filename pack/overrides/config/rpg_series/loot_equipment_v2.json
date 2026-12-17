@@ -4878,50 +4878,6 @@
         ]
       },
       {
-        "reference": "#rpg_series:loot_reference/tier_0_armors",
-        "rolls": 1.0,
-        "bonus_rolls": 0.2,
-        "items": [
-          {
-            "id": "#rpg_series:loot_tier/tier_1_armors",
-            "weight": 1
-          }
-        ]
-      },
-      {
-        "reference": "#rpg_series:loot_reference/tier_1_armors",
-        "rolls": 1.0,
-        "bonus_rolls": 0.2,
-        "items": [
-          {
-            "id": "#rpg_series:loot_tier/tier_1_armors",
-            "weight": 1
-          }
-        ]
-      },
-      {
-        "reference": "#rpg_series:loot_reference/tier_2_armors",
-        "rolls": 1.0,
-        "bonus_rolls": 0.2,
-        "items": [
-          {
-            "id": "#rpg_series:loot_tier/tier_2_armors",
-            "weight": 1
-          }
-        ]
-      },
-      {
-        "reference": "#rpg_series:loot_reference/tier_3_armors",
-        "rolls": 1.0,
-        "bonus_rolls": 0.2,
-        "items": [
-          {
-            "id": "#rpg_series:loot_tier/tier_3_armors",
-            "weight": 1
-          }
-        ]
-      },
-      {
         "reference": "#rpg_series:loot_reference/tier_1_treasures",
         "rolls": 0.5,
         "bonus_rolls": 0.2,
