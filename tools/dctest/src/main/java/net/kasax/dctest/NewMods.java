@@ -126,6 +126,19 @@ public class NewMods {
         } else if (st.has("jump")) {
             ctx.getInput().pressKey(o -> o.keyJump);
             ctx.waitTicks(ticks);
+        } else if (st.has("call")) {
+            // "pkg.Class#method": a static method without arguments, run on the client (e.g. a mod's own "open" for its screen)
+            String[] cm = st.get("call").getAsString().split("#");
+            String[] res = {"ok"};
+            ctx.runOnClient(mc -> {
+                try {
+                    Class.forName(cm[0]).getMethod(cm[1]).invoke(null);
+                } catch (Throwable e) {
+                    res[0] = "error " + e;
+                }
+            });
+            ctx.waitTicks(ticks);
+            log("call {} -> {}", st.get("call").getAsString(), res[0]);
         } else if (st.has("locatetp")) {
             // "biome ID" or "structure ID": locate it and put the player there, "up" blocks over the ground
             String what = st.get("locatetp").getAsString();
