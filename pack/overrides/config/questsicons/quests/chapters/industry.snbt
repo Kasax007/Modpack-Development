@@ -886,6 +886,7 @@
 			description: [
 				"&7&eEnergized Power&7 is a second, simpler road into machines. Its energy works with Tech Reborn cables and batteries."
 				"&7Start with a &eHammer&7: it turns ingots into plates in the crafting grid."
+				"&7Later the &eTeleporter&7 sends you between linked places: stand on it and press &eRight Ctrl&7."
 			]
 			tasks: [
 				{ id: "C11050315B013BDD", type: "item", item: "energizedpower:iron_hammer" }

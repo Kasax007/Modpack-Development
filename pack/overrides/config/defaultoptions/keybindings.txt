@@ -1,8 +1,11 @@
+key_crafting_on_a_stick.key.open_curios:key.keyboard.unknown
 key_gui.xaero_enlarge_map:key.keyboard.left.bracket
 key_gui.xaero_pac_key_open_party_screen:key.keyboard.unknown
 key_key.adventurez.dragonfirebreath:key.keyboard.unknown
+key_key.adventurez.dragonflydown:key.keyboard.unknown
 key_key.dungeonconfig.open:key.keyboard.unknown
 key_key.effortlessbuilding.undo.desc:key.keyboard.minus
+key_key.energizedpower.teleporter.use:key.keyboard.right.control
 key_key.loadToolbarActivator:key.keyboard.period
 key_key.travelersbackpack.cycle_tool:key.keyboard.grave.accent
 key_keybindings.spell_engine.spell_hotbar_1:key.keyboard.x

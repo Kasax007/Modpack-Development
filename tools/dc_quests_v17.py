@@ -106,7 +106,8 @@ CH['deep'].quest('mining_world', 'A World Made for Mining', 6, 5.6, [
 EP = 'energizedpower:'
 CH['industry'].quest('ep_start', 'Energized Power', 0, 6.5, [
     TIP + '&eEnergized Power&7 is a second, simpler road into machines. Its energy works with Tech Reborn cables and batteries.',
-    TIP + 'Start with a &eHammer&7: it turns ingots into plates in the crafting grid.'],
+    TIP + 'Start with a &eHammer&7: it turns ingots into plates in the crafting grid.',
+    TIP + 'Later the &eTeleporter&7 sends you between linked places: stand on it and press &eRight Ctrl&7.'],
     [item(EP + 'iron_hammer')], [give('minecraft:copper_ingot', 16)], deps=['start'], icon=EP + 'iron_hammer')
 CH['industry'].quest('ep_frame', 'Machine Frame', 2, 6.5, [
     TIP + 'Plates, circuits and cables make the &eBasic Machine Frame&7, the heart of every Energized Power machine.'],
@@ -129,7 +130,8 @@ CH['industry'].quest('ep_growth', 'Plant Growth Chamber', 8, 6.5, [
 CH['creatures'].quest('az_start', 'AdventureZ', 0, 6.5, [
     TIP + '&eAdventureZ&7 brings new creatures to every corner of the Dream: mammoths in the snow, rhinos in the desert, crystal beetles in amethyst caves, orcs and shamans in the wild - and a few very angry bosses.',
     '',
-    TIP + 'Tick the box when you are ready for them.'],
+    TIP + 'Tick the box when you are ready for them.',
+    TIP + 'Riding a hatched dragon? Bind &eDragon Fly Down&7 and &eDragon Fire Breath&7 under Controls first: they start without a key.'],
     [check('Off to new adventures')], [rxp(40)], deps=['start'], icon='adventurez:spawn_mammoth')
 CH['creatures'].quest('az_mammoth', 'The Mammoth', 2, 5.5, [
     TIP + '&eMammoths&7 roam cold places. They are peaceful until you hit them - then the tusks come out.'],

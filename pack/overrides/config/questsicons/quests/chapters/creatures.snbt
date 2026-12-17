@@ -445,6 +445,7 @@
 				"&7&eAdventureZ&7 brings new creatures to every corner of the Dream: mammoths in the snow, rhinos in the desert, crystal beetles in amethyst caves, orcs and shamans in the wild - and a few very angry bosses."
 				""
 				"&7Tick the box when you are ready for them."
+				"&7Riding a hatched dragon? Bind &eDragon Fly Down&7 and &eDragon Fire Breath&7 under Controls first: they start without a key."
 			]
 			tasks: [
 				{ id: "158298691415757C", type: "checkmark", title: "Off to new adventures" }
