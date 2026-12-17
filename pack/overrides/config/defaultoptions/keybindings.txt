@@ -1,5 +1,7 @@
 key_gui.xaero_enlarge_map:key.keyboard.left.bracket
 key_gui.xaero_pac_key_open_party_screen:key.keyboard.unknown
+key_key.adventurez.dragonfirebreath:key.keyboard.unknown
+key_key.dungeonconfig.open:key.keyboard.unknown
 key_key.effortlessbuilding.undo.desc:key.keyboard.minus
 key_key.loadToolbarActivator:key.keyboard.period
 key_key.travelersbackpack.cycle_tool:key.keyboard.grave.accent
