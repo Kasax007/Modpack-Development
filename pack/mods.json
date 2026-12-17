@@ -363,8 +363,8 @@
   "title": "Collective",
   "slug": "collective",
   "projectID": 342584,
-  "fileID": 10354115,
-  "file": "collective-26.3.0-9.1.jar",
+  "fileID": 10385525,
+  "file": "collective-26.3.0-9.2.jar",
   "modid": "collective",
   "env": "*"
  },
@@ -777,8 +777,8 @@
   "title": "Farmer's Delight Refabricated",
   "slug": "farmers-delight-refabricated",
   "projectID": 993166,
-  "fileID": 10147516,
-  "file": "FarmersDelight-26.3-3.6.31-refabricated.jar",
+  "fileID": 10367252,
+  "file": "FarmersDelight-26.3-3.6.32-refabricated.jar",
   "modid": "farmersdelight",
   "env": "*"
  },
@@ -858,8 +858,8 @@
   "title": "Fusion (Connected Textures)",
   "slug": "fusion-connected-textures",
   "projectID": 854949,
-  "fileID": 10041074,
-  "file": "fusion-1.3.17-fabric-mc26.3.jar",
+  "fileID": 10363394,
+  "file": "fusion-1.3.17.1-fabric-mc26.3.jar",
   "modid": "fusion",
   "env": "*"
  },
@@ -1866,8 +1866,8 @@
   "title": "Stoneworks",
   "slug": "stoneworks",
   "projectID": 852663,
-  "fileID": 9627935,
-  "file": "stoneworks-v26.3.4-mc26.3.x-fabric.jar",
+  "fileID": 10383667,
+  "file": "stoneworks-v26.3.5-mc26.3.x-fabric.jar",
   "modid": "stoneworks",
   "env": "*"
  },
@@ -1974,8 +1974,8 @@
   "title": "SuperMartijn642's Core Lib",
   "slug": "supermartijn642s-core-lib",
   "projectID": 454372,
-  "fileID": 10289007,
-  "file": "supermartijn642corelib-1.1.28-fabric-mc26.3.jar",
+  "fileID": 10386270,
+  "file": "supermartijn642corelib-1.1.28.1-fabric-mc26.3.jar",
   "modid": "supermartijn642corelib",
   "env": "*"
  },
@@ -2091,8 +2091,8 @@
   "title": "Trash Cans",
   "slug": "trash-cans",
   "projectID": 394535,
-  "fileID": 9389458,
-  "file": "trashcans-1.1.2a-fabric-mc26.3.jar",
+  "fileID": 10386937,
+  "file": "trashcans-1.1.3-fabric-mc26.3.jar",
   "modid": "trashcans",
   "env": "*"
  },
@@ -2293,5 +2293,599 @@
   "file": "zoomify-2.17.2-mc26.3-universal.jar",
   "modid": "zoomify",
   "env": "client"
+ },
+ {
+  "title": "Totem Slot",
+  "slug": "totem-slot",
+  "projectID": 1673679,
+  "fileID": 9976449,
+  "file": "Totem-Slot-1.2.0.jar",
+  "modid": "totemslot",
+  "env": "*"
+ },
+ {
+  "title": "Better Compatibility Checker",
+  "slug": "better-compatibility-checker",
+  "projectID": 551894,
+  "fileID": 8919803,
+  "file": "better-compatability-checker-fabric-26.3.0.1.jar",
+  "modid": "bcc",
+  "env": "*"
+ },
+ {
+  "title": "OpenBlocks Elevator",
+  "slug": "openblocks-elevator",
+  "projectID": 250832,
+  "fileID": 9118239,
+  "file": "elevatorid-fabric-26.3-1.16.6.jar",
+  "modid": "elevatorid",
+  "env": "*"
+ },
+ {
+  "title": "Chunk Sending",
+  "slug": "chunk-sending-forge-fabric",
+  "projectID": 831663,
+  "fileID": 9155632,
+  "file": "chunksending-fabric-26.3-4.1.1.jar",
+  "modid": "chunksending",
+  "env": "*"
+ },
+ {
+  "title": "Let Me Despawn",
+  "slug": "let-me-despawn",
+  "projectID": 663477,
+  "fileID": 9416027,
+  "file": "letmedespawn-fabric-26.3-1.26.11.1.jar",
+  "modid": "letmedespawn",
+  "env": "*"
+ },
+ {
+  "title": "Almanac Lib",
+  "slug": "almanac-lib",
+  "projectID": 1115285,
+  "fileID": 9416013,
+  "file": "almanac-fabric-26.3-1.26.11.1.jar",
+  "modid": "almanac",
+  "env": "*"
+ },
+ {
+  "title": "Dungeon Config",
+  "slug": "dungeonconfig",
+  "projectID": 1745540,
+  "fileID": 9848967,
+  "file": "DungeonConfig-26.3-fabric-1.26.11.2.jar",
+  "modid": "dungeonconfig",
+  "env": "*"
+ },
+ {
+  "title": "ChoiceTheorem's Overhauled Village",
+  "slug": "choicetheorems-overhauled-village",
+  "projectID": 623908,
+  "fileID": 9504469,
+  "file": "fabric-ctov-26-3-4.2.2a.jar",
+  "modid": "ctov",
+  "env": "*"
+ },
+ {
+  "title": "Particular ✨ Reforged",
+  "slug": "particular-reforged",
+  "projectID": 1219053,
+  "fileID": 10023249,
+  "file": "particular-26.3-Fabric-1.6.2.jar",
+  "modid": "particular",
+  "env": "*"
+ },
+ {
+  "title": "BaguetteLib",
+  "slug": "baguettelib",
+  "projectID": 1264423,
+  "fileID": 9134476,
+  "file": "baguettelib-26.3-Fabric-2.0.8.jar",
+  "modid": "baguettelib",
+  "env": "*"
+ },
+ {
+  "title": "Connected Glass",
+  "slug": "connected-glass",
+  "projectID": 383129,
+  "fileID": 9082341,
+  "file": "connectedglass-1.1.14a-fabric-mc26.3.jar",
+  "modid": "connectedglass",
+  "env": "*"
+ },
+ {
+  "title": "XP Tome",
+  "slug": "xp-tome",
+  "projectID": 344787,
+  "fileID": 8925143,
+  "file": "xptome-fabric-26.3-2.5.1.jar",
+  "modid": "xpbook",
+  "env": "*"
+ },
+ {
+  "title": "Formations Nether",
+  "slug": "formations-nether",
+  "projectID": 918840,
+  "fileID": 8858626,
+  "file": "formationsnether-1.0.5b-mc1.21+.jar",
+  "modid": "formationsnether",
+  "env": "*"
+ },
+ {
+  "title": "Formations Overworld",
+  "slug": "formations-overworld",
+  "projectID": 915324,
+  "fileID": 8897484,
+  "file": "formationsoverworld-1.0.5c-mc1.21+.jar",
+  "modid": "formationsoverworld",
+  "env": "*"
+ },
+ {
+  "title": "Villages&Pillages",
+  "slug": "villages-and-pillages",
+  "projectID": 915531,
+  "fileID": 9028188,
+  "file": "villagesandpillages-fabric-2.0.0+mc26.3.jar",
+  "modid": "villagesandpillages",
+  "env": "*"
+ },
+ {
+  "title": "Crafting on a stick",
+  "slug": "crafting-on-a-stick",
+  "projectID": 577850,
+  "fileID": 9026957,
+  "file": "crafting_on_a_stick-fabric-26.3-1.0.jar",
+  "modid": "crafting_on_a_stick",
+  "env": "*"
+ },
+ {
+  "title": "Snow Under Trees",
+  "slug": "snow-under-trees",
+  "projectID": 353942,
+  "fileID": 10108056,
+  "file": "snowundertrees-fabric-26.3-1.7.1.jar",
+  "modid": "snowundertrees",
+  "env": "*"
+ },
+ {
+  "title": "Macaw's Holidays",
+  "slug": "macaws-holidays",
+  "projectID": 930232,
+  "fileID": 9068700,
+  "file": "mcw-holidays-1.1.3-mc26.3fabric.jar",
+  "modid": "mcwholidays",
+  "env": "*"
+ },
+ {
+  "title": "Biome Music",
+  "slug": "biome-music",
+  "projectID": 840873,
+  "fileID": 8906107,
+  "file": "biomemusic-fabric-26.3-4.3.jar",
+  "modid": "biomemusic",
+  "env": "*"
+ },
+ {
+  "title": "Immersive Melodies",
+  "slug": "immersive-melodies",
+  "projectID": 904471,
+  "fileID": 10061490,
+  "file": "immersive_melodies-fabric-0.8.6-26.3.jar",
+  "modid": "immersive_melodies",
+  "env": "*"
+ },
+ {
+  "title": "End Remastered [NeoForge/Fabric]",
+  "slug": "endremastered",
+  "projectID": 404183,
+  "fileID": 9064530,
+  "file": "endrem-fabric-26.3-6.2.2.jar",
+  "modid": "endrem",
+  "env": "*"
+ },
+ {
+  "title": "Chisel Reborn [Forge/Fabric/NeoForge]",
+  "slug": "chisel-reborn",
+  "projectID": 551763,
+  "fileID": 8925889,
+  "file": "chisel-fabric-2.2.1+mc26.3.jar",
+  "modid": "chisel",
+  "env": "*"
+ },
+ {
+  "title": "Cryonic Config",
+  "slug": "cryonicconfig",
+  "projectID": 1208896,
+  "fileID": 8925868,
+  "file": "cryonicconfig-fabric-1.0.0+mc26.3.jar",
+  "modid": "cryonicconfig",
+  "env": "*"
+ },
+ {
+  "title": "Time in a Bottle",
+  "slug": "time-in-a-bottle",
+  "projectID": 895919,
+  "fileID": 8982799,
+  "file": "tiab-fabric-8.0.0.jar",
+  "modid": "tiab",
+  "env": "*"
+ },
+ {
+  "title": "Bartering Station",
+  "slug": "bartering-station",
+  "projectID": 666940,
+  "fileID": 8962791,
+  "file": "barteringstation-v26.3.0-mc26.3.x+fabric.jar",
+  "modid": "barteringstation",
+  "env": "*"
+ },
+ {
+  "title": "Dark Paintings",
+  "slug": "dark-paintings",
+  "projectID": 377281,
+  "fileID": 8969130,
+  "file": "DarkPaintings-fabric-MC26.3-26.3.0.1.jar",
+  "modid": "darkpaintings",
+  "env": "*"
+ },
+ {
+  "title": "Croptopia",
+  "slug": "croptopia",
+  "projectID": 415438,
+  "fileID": 9413830,
+  "file": "croptopia-fabric-26.3-4.3.2.jar",
+  "modid": "croptopia",
+  "env": "*"
+ },
+ {
+  "title": "Incendium",
+  "slug": "incendium",
+  "projectID": 591388,
+  "fileID": 9147441,
+  "file": "Incendium_26.3_v5.5.4+26.3.jar",
+  "modid": "incendium",
+  "env": "*"
+ },
+ {
+  "title": "Krypton",
+  "slug": "krypton",
+  "projectID": 428912,
+  "fileID": 9015661,
+  "file": "krypton-0.3.2.jar",
+  "modid": "krypton",
+  "env": "*"
+ },
+ {
+  "title": "Chimes",
+  "slug": "chimes",
+  "projectID": 350464,
+  "fileID": 9744206,
+  "file": "Chimes-v2.2.0-26.3-Fabric.jar",
+  "modid": "chimes",
+  "env": "*"
+ },
+ {
+  "title": "Underwater Village - Oceanic Structures",
+  "slug": "underwater-village",
+  "projectID": 1228716,
+  "fileID": 8907181,
+  "file": "underwater_village-1.0.0 Fabric 26.3.jar",
+  "modid": "underwater_village",
+  "env": "*"
+ },
+ {
+  "title": "Factory Blocks [Forge/Fabric/NeoForge]",
+  "slug": "factory-blocks",
+  "projectID": 640001,
+  "fileID": 8925900,
+  "file": "factory_blocks-fabric-1.4.2+mc26.3.jar",
+  "modid": "factory_blocks",
+  "env": "*"
+ },
+ {
+  "title": "Squat Grow (Shift / Twerk to grow plants)",
+  "slug": "squat-grow",
+  "projectID": 515698,
+  "fileID": 10230497,
+  "file": "squatgrow-fabric-26.3.0.1.jar",
+  "modid": "squatgrow",
+  "env": "*"
+ },
+ {
+  "title": "Additional Lights",
+  "slug": "additional-lights",
+  "projectID": 384991,
+  "fileID": 8920215,
+  "file": "additional_lights-fabric-26.3-3.1.3.jar",
+  "modid": "additional_lights",
+  "env": "*"
+ },
+ {
+  "title": "Jump Over Fences",
+  "slug": "jump-over-fences-forge",
+  "projectID": 423421,
+  "fileID": 9534111,
+  "file": "Jump-Over-Fences-1.14.1-MC26.3-Fabric.jar",
+  "modid": "jumpoverfences",
+  "env": "*"
+ },
+ {
+  "title": "Chef's Delight [Fabric] - Farmer's Delight Villagers",
+  "slug": "chefs-delight-fabric",
+  "projectID": 736986,
+  "fileID": 9521682,
+  "file": "chefsdelight-1.0.61-fa-26.3.jar",
+  "modid": "chefsdelight",
+  "env": "*"
+ },
+ {
+  "title": "CobbleFurnies",
+  "slug": "cobblefurnies",
+  "projectID": 1188698,
+  "fileID": 9732776,
+  "file": "CobbleFurnies-Fabric-26.3-1.2.1.jar",
+  "modid": "cobblefurnies",
+  "env": "*"
+ },
+ {
+  "title": "More Axolotl Variants Mod",
+  "slug": "mavm",
+  "projectID": 498797,
+  "fileID": 9202367,
+  "file": "mavm-fabric-2.2.0+26.3.jar",
+  "modid": "mavm",
+  "env": "*"
+ },
+ {
+  "title": "More Axolotl Variants API",
+  "slug": "mavapi",
+  "projectID": 709964,
+  "fileID": 9202221,
+  "file": "mavapi-fabric-2.4.0+26.3.jar",
+  "modid": "mavapi",
+  "env": "*"
+ },
+ {
+  "title": "Energized Power",
+  "slug": "energized-power",
+  "projectID": 782147,
+  "fileID": 10118768,
+  "file": "energizedpower-3.0.13-26.3.x-fabric.jar",
+  "modid": "energizedpower",
+  "env": "*"
+ },
+ {
+  "title": "AdventureZ",
+  "slug": "adventurez",
+  "projectID": 390991,
+  "fileID": 10244095,
+  "file": "adventurez-fabric-1.6.2-26.3.jar",
+  "modid": "adventurez",
+  "env": "*"
+ },
+ {
+  "title": "Paintings ++",
+  "slug": "paintings",
+  "projectID": 252042,
+  "fileID": 10214053,
+  "file": "paintings-fabric-26.3-20.1.0.jar",
+  "modid": "paintings",
+  "env": "*"
+ },
+ {
+  "title": "Promenade",
+  "slug": "promenade",
+  "projectID": 399648,
+  "fileID": 9201272,
+  "file": "promenade-fabric-6.0.2.jar",
+  "modid": "promenade",
+  "env": "*"
+ },
+ {
+  "title": "Epic Structures: Dungeons",
+  "slug": "epic-structures-dungeons",
+  "projectID": 1501318,
+  "fileID": 10147367,
+  "file": "epic-structures-dungeons-1.2.9-26.3.jar",
+  "modid": "mr_epic_structuresdungeons",
+  "env": "*"
+ },
+ {
+  "title": "Epic Structures: Villages ",
+  "slug": "epic-villages",
+  "projectID": 1308486,
+  "fileID": 10017371,
+  "file": "Epic-Villages-2.0.1.jar",
+  "modid": "mr_epic_structuresvillages",
+  "env": "*"
+ },
+ {
+  "title": "Epic Structures: Witch Huts",
+  "slug": "epic-structures-witch-huts",
+  "projectID": 1335768,
+  "fileID": 8984107,
+  "file": "Epic Witch Huts v1.3.2 (26.3).jar",
+  "modid": "mr_epic_structureswitchhuts",
+  "env": "*"
+ },
+ {
+  "title": "Epic Structures: Jungle Temples",
+  "slug": "epic-structures-jungle-temples",
+  "projectID": 1600197,
+  "fileID": 8984105,
+  "file": "Epic Jungle Temples v1.0.3 (26.3).jar",
+  "modid": "mr_epic_structuresjungletemples",
+  "env": "*"
+ },
+ {
+  "title": "Epic Structures: Igloo",
+  "slug": "epic-structures-igloo",
+  "projectID": 1511498,
+  "fileID": 8528158,
+  "file": "epic-structures-igloo-1.0.5 1.21+ 26+.jar",
+  "modid": "mr_epic_structuresigloo",
+  "env": "*"
+ },
+ {
+  "title": "Easy Mob Farm",
+  "slug": "easy-mob-farm",
+  "projectID": 563464,
+  "fileID": 10264782,
+  "file": "easy_mob_farm-fabric-26.3-11.2.0.jar",
+  "modid": "easy_mob_farm",
+  "env": "*"
+ },
+ {
+  "title": "Crate Delight (Fabric)",
+  "slug": "crate-delight-fabric",
+  "projectID": 957811,
+  "fileID": 8888244,
+  "file": "cratedelight-26.09.15-26.3-fabric.jar",
+  "modid": "cratedelight",
+  "env": "*"
+ },
+ {
+  "title": "Decocraft",
+  "slug": "decocraft",
+  "projectID": 79616,
+  "fileID": 10341445,
+  "file": "decocraft-4.0.3-26.3-fabric.jar",
+  "modid": "decocraft",
+  "env": "*"
+ },
+ {
+  "title": "Explorify – Dungeons & Structures",
+  "slug": "explorify",
+  "projectID": 698309,
+  "fileID": 9509145,
+  "file": "Explorify-v1.6.6.mod.jar",
+  "modid": "explorify",
+  "env": "*"
+ },
+ {
+  "title": "MezzConfigGUI",
+  "slug": "mezzconfiggui",
+  "projectID": 1700987,
+  "fileID": 9575356,
+  "file": "mezz_config_gui-26.3-fabric-mc26.3-0.6.6.jar",
+  "modid": "mezz_config_gui",
+  "env": "*"
+ },
+ {
+  "title": "Hullspark Death Log",
+  "slug": "hullspark-death-log",
+  "projectID": 1720644,
+  "fileID": 9143593,
+  "file": "death-log-0.1.3+mc26.3.jar",
+  "modid": "death-log",
+  "env": "*"
+ },
+ {
+  "title": "Load My F***ing Tags",
+  "slug": "lmft",
+  "projectID": 656346,
+  "fileID": 10202767,
+  "file": "lmft-1.1.2-26.1.2.jar",
+  "modid": "lmft",
+  "env": "*"
+ },
+ {
+  "title": "Better Fps - Render Distance",
+  "slug": "better-fps-render-distance",
+  "projectID": 551520,
+  "fileID": 9843970,
+  "file": "betterfpsdist-fabric-26.2-6.3.jar",
+  "modid": "betterfpsdist",
+  "env": "client"
+ },
+ {
+  "title": "Ambient Environment",
+  "slug": "ambient-environment",
+  "projectID": 320163,
+  "fileID": 8900484,
+  "file": "AmbientEnvironment-fabric-26.3-26.3.2.jar",
+  "modid": "ambientenvironment",
+  "env": "client"
+ },
+ {
+  "title": "FastBoot",
+  "slug": "fastboot",
+  "projectID": 1030285,
+  "fileID": 10090718,
+  "file": "fastboot-fabric-2.0.0-mc26.2-26.3.jar",
+  "modid": "fastboot",
+  "env": "client"
+ },
+ {
+  "title": "Fancy World Animations [FWA]",
+  "slug": "fwa",
+  "projectID": 1452982,
+  "fileID": 10302868,
+  "file": "fwa-26.3-1.3.15.jar",
+  "modid": "fwa",
+  "env": "client"
+ },
+ {
+  "title": "Extreme sound muffler - Fabric",
+  "slug": "extreme-sound-muffler-fabric-official",
+  "projectID": 566140,
+  "fileID": 9740780,
+  "file": "ExtremeSoundMuffler-4.06_Fabric-26.3.jar",
+  "modid": "extremesoundmuffler",
+  "env": "client"
+ },
+ {
+  "title": "BetterF3",
+  "slug": "betterf3",
+  "projectID": 401648,
+  "fileID": 9062690,
+  "file": "BetterF3-20.0.0-Fabric-26.3.jar",
+  "modid": "betterf3",
+  "env": "client"
+ },
+ {
+  "title": "Default Options",
+  "slug": "default-options",
+  "projectID": 232131,
+  "fileID": 8893535,
+  "file": "defaultoptions-fabric-26.3-26.3.0.1.jar",
+  "modid": "defaultoptions",
+  "env": "client"
+ },
+ {
+  "title": "Euphoria Patches",
+  "slug": "euphoria-patches",
+  "projectID": 915902,
+  "fileID": 10204699,
+  "file": "EuphoriaPatcher-1.11.7-r5.10.1-fabric.jar",
+  "modid": "euphoria_patcher",
+  "env": "client"
+ },
+ {
+  "title": "Inv View",
+  "slug": "inv-view",
+  "projectID": 405159,
+  "fileID": 8984318,
+  "file": "InvView-1.4.22-26.3+.jar",
+  "modid": "invview",
+  "env": "server"
+ },
+ {
+  "title": "Melius Vanish",
+  "slug": "meliusvanish",
+  "projectID": 676275,
+  "fileID": 9975289,
+  "file": "vanish-1.6.17-26.3.jar",
+  "modid": "vanish",
+  "env": "server"
+ },
+ {
+  "title": "Minion's Mining Dimension",
+  "slug": "minionades-mining-dimension",
+  "projectID": 1769299,
+  "fileID": 9369397,
+  "file": "minionade_mining_dimension-fabric-26.3-1.1.2.jar",
+  "modid": "minionade_mining_dimension",
+  "env": "*"
  }
 ]
