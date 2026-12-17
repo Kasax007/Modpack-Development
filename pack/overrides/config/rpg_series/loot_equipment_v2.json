@@ -152,8 +152,8 @@
       ]
     },
     "minecraft:chests/desert_pyramid": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.692,
+      "bonus_rolls": 0.138,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -180,8 +180,8 @@
       ]
     },
     "minecraft:chests/underwater_ruin_small": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.692,
+      "bonus_rolls": 0.138,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -208,8 +208,8 @@
       ]
     },
     "minecraft:chests/jungle_temple": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.692,
+      "bonus_rolls": 0.138,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -236,8 +236,8 @@
       ]
     },
     "minecraft:chests/pillager_outpost": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.692,
+      "bonus_rolls": 0.138,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -264,8 +264,8 @@
       ]
     },
     "minecraft:chests/woodland_mansion": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.692,
+      "bonus_rolls": 0.138,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -339,8 +339,8 @@
       ]
     },
     "minecraft:chests/bastion_treasure": {
-      "rolls": 2.0,
-      "bonus_rolls": 0.2,
+      "rolls": 1.5,
+      "bonus_rolls": 0.15,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_3_weapons",
@@ -362,8 +362,8 @@
       ]
     },
     "minecraft:chests/ancient_city": {
-      "rolls": 0.8,
-      "bonus_rolls": 0.2,
+      "rolls": 0.4,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_accessories",
@@ -372,8 +372,8 @@
       ]
     },
     "minecraft:chests/stronghold_library": {
-      "rolls": 0.8,
-      "bonus_rolls": 0.2,
+      "rolls": 0.4,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_accessories",
@@ -382,7 +382,7 @@
       ]
     },
     "minecraft:chests/end_city_treasure": {
-      "rolls": 1.0,
+      "rolls": 0.667,
       "bonus_rolls": 0.0,
       "entries": [
         {
@@ -481,8 +481,8 @@
       ]
     },
     "minecraft:chests/trial_chambers/reward_ominous_common": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.3,
+      "bonus_rolls": 0.12,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -495,8 +495,8 @@
       ]
     },
     "minecraft:chests/trial_chambers/reward_common": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.3,
+      "bonus_rolls": 0.12,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -509,8 +509,8 @@
       ]
     },
     "minecraft:chests/trial_chambers/reward_ominous_rare": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.714,
+      "bonus_rolls": 0.143,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -532,8 +532,8 @@
       ]
     },
     "minecraft:chests/trial_chambers/reward_rare": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.714,
+      "bonus_rolls": 0.143,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -621,8 +621,8 @@
       ]
     },
     "minecraft:entities/ender_dragon": {
-      "rolls": 4.0,
-      "bonus_rolls": 0.2,
+      "rolls": 2.0,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_4_weapons",
@@ -647,8 +647,8 @@
       ]
     },
     "minecraft:entities/wither": {
-      "rolls": 2.0,
-      "bonus_rolls": 0.2,
+      "rolls": 1.167,
+      "bonus_rolls": 0.117,
       "skip_conditions": true,
       "entries": [
         {
@@ -675,8 +675,8 @@
       ]
     },
     "minecraft:entities/warden": {
-      "rolls": 2.0,
-      "bonus_rolls": 0.2,
+      "rolls": 1.556,
+      "bonus_rolls": 0.156,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -702,8 +702,8 @@
       ]
     },
     "minecells:entities/conjunctivius": {
-      "rolls": 2.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.5,
+      "bonus_rolls": 0.05,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_5_weapons",
@@ -712,8 +712,8 @@
       ]
     },
     "minecells:entities/concierge": {
-      "rolls": 2.0,
-      "bonus_rolls": 0.2,
+      "rolls": 1.75,
+      "bonus_rolls": 0.175,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_4_weapons",
@@ -786,8 +786,8 @@
       ]
     },
     "minecells:chests/common/general_treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.714,
+      "bonus_rolls": 0.143,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_3_weapons",
@@ -818,8 +818,8 @@
       ]
     },
     "bosses_of_mass_destruction:entities/lich": {
-      "rolls": 2.0,
-      "bonus_rolls": 0.2,
+      "rolls": 1.067,
+      "bonus_rolls": 0.107,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -845,8 +845,8 @@
       ]
     },
     "bosses_of_mass_destruction:entities/void_blossom": {
-      "rolls": 2.0,
-      "bonus_rolls": 0.2,
+      "rolls": 1.429,
+      "bonus_rolls": 0.143,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -872,8 +872,8 @@
       ]
     },
     "bosses_of_mass_destruction:chests/gauntlet": {
-      "rolls": 2.0,
-      "bonus_rolls": 0.2,
+      "rolls": 1.2,
+      "bonus_rolls": 0.12,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_3_weapons",
@@ -899,8 +899,8 @@
       ]
     },
     "bosses_of_mass_destruction:chests/obsidilith": {
-      "rolls": 2.0,
-      "bonus_rolls": 0.2,
+      "rolls": 1.412,
+      "bonus_rolls": 0.141,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_4_weapons",
@@ -982,8 +982,8 @@
       ]
     },
     "friendsandfoes:entities/wildfire": {
-      "rolls": 2.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.727,
+      "bonus_rolls": 0.073,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_3_accessories",
@@ -1000,8 +1000,8 @@
       ]
     },
     "formidulus:entities/deer_god": {
-      "rolls": 2.0,
-      "bonus_rolls": 0.2,
+      "rolls": 1.2,
+      "bonus_rolls": 0.12,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_3_weapons",
@@ -1023,8 +1023,8 @@
       ]
     },
     "rpg-minibosses:entities/archmage_fire": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.75,
+      "bonus_rolls": 0.15,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -1046,8 +1046,8 @@
       ]
     },
     "rpg-minibosses:entities/juggernaut": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.75,
+      "bonus_rolls": 0.15,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -1069,8 +1069,8 @@
       ]
     },
     "rpg-minibosses:entities/magus": {
-      "rolls": 3.0,
-      "bonus_rolls": 0.2,
+      "rolls": 2.25,
+      "bonus_rolls": 0.15,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -1092,8 +1092,8 @@
       ]
     },
     "rpg-minibosses:entities/mercenary": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.75,
+      "bonus_rolls": 0.15,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -1115,8 +1115,8 @@
       ]
     },
     "rpg-minibosses:entities/templar": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.75,
+      "bonus_rolls": 0.15,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -1138,8 +1138,8 @@
       ]
     },
     "rpg-minibosses:entities/trickster": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.75,
+      "bonus_rolls": 0.15,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -1204,8 +1204,8 @@
       ]
     },
     "eternal_starlight:bosses/boss_common": {
-      "rolls": 2.0,
-      "bonus_rolls": 0.2,
+      "rolls": 1.778,
+      "bonus_rolls": 0.178,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_4_accessories",
@@ -1278,8 +1278,8 @@
       ]
     },
     "nova_structures:chests/undead_crypts_grave": {
-      "rolls": 0.2,
-      "bonus_rolls": 0.2,
+      "rolls": 0.133,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -1292,8 +1292,8 @@
       ]
     },
     "nova_structures:chests/ancient_city": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.333,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -1311,8 +1311,8 @@
       ]
     },
     "nova_structures:chests/desert_ruins/desert_ruin_lesser_treasure": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.333,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -1330,8 +1330,8 @@
       ]
     },
     "nova_structures:chests/desert_ruins/desert_ruin_main_temple": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.5,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -1340,8 +1340,8 @@
       ]
     },
     "nova_structures:chests/end_castle/greater_loot": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.667,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_4_weapons",
@@ -1364,8 +1364,8 @@
       ]
     },
     "nova_structures:chests/end_castle/lesser_loot": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.25,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_4_accessories",
@@ -1374,8 +1374,8 @@
       ]
     },
     "nova_structures:chests/end_castle/treasure_lighthouse": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.333,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_4_weapons",
@@ -1393,8 +1393,8 @@
       ]
     },
     "nova_structures:chests/end_castle/vault_brigattine": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.3,
+      "bonus_rolls": 0.12,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_4_weapons",
@@ -1416,8 +1416,8 @@
       ]
     },
     "nova_structures:chests/end_castle/vault_galleon": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.3,
+      "bonus_rolls": 0.12,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_4_weapons",
@@ -1439,8 +1439,8 @@
       ]
     },
     "nova_structures:chests/end_castle/vault_slope": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.25,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_4_weapons",
@@ -1458,8 +1458,8 @@
       ]
     },
     "nova_structures:chests/nether_keep/skeleton_tower_chest": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.25,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -1473,8 +1473,8 @@
       ]
     },
     "nova_structures:chests/nether_keep/vault_keep": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.278,
+      "bonus_rolls": 0.111,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_3_weapons",
@@ -1492,8 +1492,8 @@
       ]
     },
     "nova_structures:chests/nether_port/nether_port_chest": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.6,
+      "bonus_rolls": 0.12,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -1515,8 +1515,8 @@
       ]
     },
     "nova_structures:chests/trident_trial_monument/ttm_boss_vault_trident": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.318,
+      "bonus_rolls": 0.127,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -1543,8 +1543,8 @@
       ]
     },
     "nova_structures:chests/badland_miner_outpost_towers": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.333,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -1562,8 +1562,8 @@
       ]
     },
     "nova_structures:chests/badland_miner_outpost": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.333,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -1581,8 +1581,8 @@
       ]
     },
     "nova_structures:chests/illager_hideout_lesser_tresure": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.333,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -1595,8 +1595,8 @@
       ]
     },
     "nova_structures:chests/illager_hideout_tresure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.6,
+      "bonus_rolls": 0.12,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -1627,8 +1627,8 @@
       ]
     },
     "nova_structures:chests/pillager_outpost_treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.667,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -1641,8 +1641,8 @@
       ]
     },
     "minecraft:chests/stronghold/library": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.5,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_accessories",
@@ -1651,8 +1651,8 @@
       ]
     },
     "minecraft:chests/stronghold/generic": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.375,
+      "bonus_rolls": 0.15,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -1715,8 +1715,8 @@
       ]
     },
     "nova_structures:chests/lone_citadel/c_vault": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.333,
+      "bonus_rolls": 0.067,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_accessories",
@@ -1725,8 +1725,8 @@
       ]
     },
     "nova_structures:chests/bunker_altar": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.5,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -1735,8 +1735,8 @@
       ]
     },
     "nova_structures:chests/conduit_ruin/conduit_ruin_big": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.25,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -1745,8 +1745,8 @@
       ]
     },
     "nova_structures:chests/creeping_crypt/crypt_grave": {
-      "rolls": 0.25,
-      "bonus_rolls": 0.2,
+      "rolls": 0.125,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -1765,8 +1765,8 @@
       ]
     },
     "nova_structures:chests/creeping_crypt/vault_creeping": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.667,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -1788,8 +1788,8 @@
       ]
     },
     "nova_structures:chests/toxic_lair/toxic_vault": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.333,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -1807,8 +1807,8 @@
       ]
     },
     "nova_structures:chests/toxic_lair/toxic_ominous_vault": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.75,
+      "bonus_rolls": 0.15,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -1830,8 +1830,8 @@
       ]
     },
     "nova_structures:chests/toxic_lair/toxic_boss_vault": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.571,
+      "bonus_rolls": 0.114,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -1849,8 +1849,8 @@
       ]
     },
     "nova_structures:chests/piglin_donjon/vault_piglin_donjon": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.625,
+      "bonus_rolls": 0.125,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_3_weapons",
@@ -1872,8 +1872,8 @@
       ]
     },
     "nova_structures:chests/hamlet/hamlet_tresure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.625,
+      "bonus_rolls": 0.125,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_3_weapons",
@@ -1895,8 +1895,8 @@
       ]
     },
     "nova_structures:chests/piglin_outstation/outstation_treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.625,
+      "bonus_rolls": 0.125,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_3_weapons",
@@ -1918,8 +1918,8 @@
       ]
     },
     "nova_structures:chests/piglin_outstation/vault_piglin_outstation": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.625,
+      "bonus_rolls": 0.125,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_3_weapons",
@@ -1941,8 +1941,8 @@
       ]
     },
     "nova_structures:combat_treasure_1": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.5,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -1951,8 +1951,8 @@
       ]
     },
     "nova_structures:combat_treasure_2": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.5,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -1961,8 +1961,8 @@
       ]
     },
     "nova_structures:combat_treasure_3": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.571,
+      "bonus_rolls": 0.114,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -1980,8 +1980,8 @@
       ]
     },
     "nova_structures:combat_treasure_4": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.5,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -1990,8 +1990,8 @@
       ]
     },
     "nova_structures:combat_treasure_5": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.625,
+      "bonus_rolls": 0.125,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -2013,8 +2013,8 @@
       ]
     },
     "nova_structures:shrine_lesser_treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.625,
+      "bonus_rolls": 0.125,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -2036,8 +2036,8 @@
       ]
     },
     "nova_structures:shrine_lesser_ominous": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.625,
+      "bonus_rolls": 0.125,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -2059,8 +2059,8 @@
       ]
     },
     "nova_structures:vault_shrine_ominous": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.545,
+      "bonus_rolls": 0.109,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_3_weapons",
@@ -2087,8 +2087,8 @@
       ]
     },
     "adventuredungeons:chests/coldlair/coldlair_chest_default1": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.25,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -2102,8 +2102,8 @@
       ]
     },
     "adventuredungeons:chests/coldlair/coldlair_chest_rare1": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.333,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -2125,8 +2125,8 @@
       ]
     },
     "adventuredungeons:chests/murkydungeon/murky_gravel_rare": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.278,
+      "bonus_rolls": 0.111,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -2139,8 +2139,8 @@
       ]
     },
     "adventuredungeons:chests/murkydungeon/murky_chest_tomb": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.3,
+      "bonus_rolls": 0.12,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -2158,8 +2158,8 @@
       ]
     },
     "adventuredungeons:chests/murkydungeon/murky_chest_reward": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.6,
+      "bonus_rolls": 0.12,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -2177,8 +2177,8 @@
       ]
     },
     "adventuredungeons:chests/bygone_chest_default1": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.25,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -2192,8 +2192,8 @@
       ]
     },
     "adventuredungeons:chests/bygone_chest_default2": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.25,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -2207,8 +2207,8 @@
       ]
     },
     "graveyard:chests/great_crypt_loot": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.667,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -2241,8 +2241,8 @@
       ]
     },
     "graveyard:chests/small_loot": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.5,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -2251,8 +2251,8 @@
       ]
     },
     "graveyard:chests/medium_loot": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.5,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -2266,8 +2266,8 @@
       ]
     },
     "graveyard:chests/large_loot": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.667,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -2285,8 +2285,8 @@
       ]
     },
     "mebahelcreaturesdraugr:chests/draugr_crypt_common": {
-      "rolls": 0.25,
-      "bonus_rolls": 0.2,
+      "rolls": 0.167,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -2299,8 +2299,8 @@
       ]
     },
     "mebahelcreaturesdraugr:chests/draugr_crypt_rare": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.333,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -2313,8 +2313,8 @@
       ]
     },
     "mebahelcreaturesdraugr:chests/draugr_crypt_epic": {
-      "rolls": 2.0,
-      "bonus_rolls": 0.2,
+      "rolls": 1.333,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -2379,8 +2379,8 @@
       ]
     },
     "illagerinvasion:chests/labirynth": {
-      "rolls": 0.3,
-      "bonus_rolls": 0.2,
+      "rolls": 0.2,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -2398,8 +2398,8 @@
       ]
     },
     "takesapillage:chests/bastille/church": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.5,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_accessories",
@@ -2423,8 +2423,8 @@
       ]
     },
     "betterdungeons:zombie_dungeon/chests/common": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.4,
+      "bonus_rolls": 0.16,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_0_weapons",
@@ -2445,8 +2445,8 @@
       ]
     },
     "betterdungeons:zombie_dungeon/chests/special": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.4,
+      "bonus_rolls": 0.16,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_0_weapons",
@@ -2486,8 +2486,8 @@
       ]
     },
     "betterdungeons:small_nether_dungeon/chests/common": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.375,
+      "bonus_rolls": 0.15,
       "entries": [
         {
           "id": "#rpg_series:loot_theme/golden_weapon",
@@ -2569,8 +2569,8 @@
       ]
     },
     "betterstrongholds:chests/armoury": {
-      "rolls": 3.0,
-      "bonus_rolls": 0.2,
+      "rolls": 1.667,
+      "bonus_rolls": 0.111,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_0_weapons",
@@ -2634,8 +2634,8 @@
       ]
     },
     "philipsruins:chest/lost_soul_city_loot": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.167,
+      "bonus_rolls": 0.067,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_accessories",
@@ -2644,8 +2644,8 @@
       ]
     },
     "philipsruins:chest/desert_pyramid_loot": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.333,
+      "bonus_rolls": 0.067,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_accessories",
@@ -2654,8 +2654,8 @@
       ]
     },
     "philipsruins:chest/badlands_dungeon_loot_high": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.667,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -2668,8 +2668,8 @@
       ]
     },
     "philipsruins:chest/level_three_ruins_loot": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.75,
+      "bonus_rolls": 0.15,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -2714,8 +2714,8 @@
       ]
     },
     "philipsruins:chest/ocean_ruin_fortress": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.667,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -2733,8 +2733,8 @@
       ]
     },
     "philipsruins:chest/nether_lava_ruins_loot": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.25,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_3_accessories",
@@ -2743,8 +2743,8 @@
       ]
     },
     "philipsruins:chest/badlands_dungeon_loot_low": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.25,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_accessories",
@@ -2753,8 +2753,8 @@
       ]
     },
     "philipsruins:chest/end_ruins_loot": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.75,
+      "bonus_rolls": 0.15,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -2776,8 +2776,8 @@
       ]
     },
     "philipsruins:chest/level_one_ruins_loot": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.667,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_0_weapons",
@@ -2790,8 +2790,8 @@
       ]
     },
     "philipsruins:chest/bone_dungeon_loot": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.333,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_0_weapons",
@@ -2812,8 +2812,8 @@
       ]
     },
     "philipsruins:chest/ruin_loot": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.333,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -2826,8 +2826,8 @@
       ]
     },
     "philipsruins:chest/ancient_ruins_loot": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.25,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_accessories",
@@ -2864,8 +2864,8 @@
       ]
     },
     "awesomedungeonend:chests/awesome_dungeon": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.667,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_3_weapons",
@@ -3056,8 +3056,8 @@
       ]
     },
     "kaisyn:outpost/common/armory": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.667,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -3085,8 +3085,8 @@
       ]
     },
     "terralith:mage/treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.667,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -3161,7 +3161,7 @@
       ]
     },
     "terralith:spire/treasure": {
-      "rolls": 0.5,
+      "rolls": 0.333,
       "bonus_rolls": 0.0,
       "entries": [
         {
@@ -3204,8 +3204,8 @@
       ]
     },
     "betternether:chests/wither_tower_bonus": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.5,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_4_weapons",
@@ -3218,8 +3218,8 @@
       ]
     },
     "betternether:chests/city_surprise": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.333,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_4_weapons",
@@ -3276,8 +3276,8 @@
       ]
     },
     "medievalend:end_castle": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.25,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_4_weapons",
@@ -3295,8 +3295,8 @@
       ]
     },
     "medievalend:medievalend:ship_chests_under_the_stairs": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.25,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_4_weapons",
@@ -3310,8 +3310,8 @@
       ]
     },
     "medievalend:end_pyramid_chests": {
-      "rolls": 0.3,
-      "bonus_rolls": 0.2,
+      "rolls": 0.15,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_4_weapons",
@@ -3325,8 +3325,8 @@
       ]
     },
     "hellish_trials:chests/nether_trial/nether_trial_treasure": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.333,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -3344,8 +3344,8 @@
       ]
     },
     "hellish_trials:chests/nether_trial/nether_trial_vault_normal": {
-      "rolls": 2.0,
-      "bonus_rolls": 0.2,
+      "rolls": 1.333,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_3_weapons",
@@ -3386,8 +3386,8 @@
       ]
     },
     "dungeons_arise:chests/bathhouse/bathhouse_normal": {
-      "rolls": 0.4,
-      "bonus_rolls": 0.2,
+      "rolls": 0.267,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -3405,8 +3405,8 @@
       ]
     },
     "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.667,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -3419,8 +3419,8 @@
       ]
     },
     "dungeons_arise_seven_seas:chests/victory_frigate/victory_frigate_treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.5,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_accessories",
@@ -3429,8 +3429,8 @@
       ]
     },
     "dungeons_arise:chests/infested_temple/infested_temple_vault_normal": {
-      "rolls": 0.25,
-      "bonus_rolls": 0.2,
+      "rolls": 0.167,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -3447,8 +3447,8 @@
       ]
     },
     "dungeons_arise:chests/infested_temple/infested_temple_vault_ominous": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.25,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -3462,8 +3462,8 @@
       ]
     },
     "dungeons_arise:chests/infested_temple/infested_temple_vault_treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.5,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -3477,8 +3477,8 @@
       ]
     },
     "dungeons_arise:chests/infested_temple/infested_temple_top_treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.667,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -3496,8 +3496,8 @@
       ]
     },
     "dungeons_arise:chests/kisegi_sanctuary/kisegi_sanctuary_treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.8,
+      "bonus_rolls": 0.16,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -3514,8 +3514,8 @@
       ]
     },
     "dungeons_arise:chests/kisegi_sanctuary/kisegi_sanctuary_vault_normal_treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.5,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -3529,8 +3529,8 @@
       ]
     },
     "dungeons_arise:chests/kisegi_sanctuary/kisegi_sanctuary_vault_ominous": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.6,
+      "bonus_rolls": 0.12,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -3548,8 +3548,8 @@
       ]
     },
     "dungeons_arise:chests/kisegi_sanctuary/kisegi_sanctuary_vault_ominous_treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.571,
+      "bonus_rolls": 0.114,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -3571,8 +3571,8 @@
       ]
     },
     "dungeons_arise:chests/illager_windmill/illager_windmill_treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.667,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -3590,8 +3590,8 @@
       ]
     },
     "dungeons_arise:chests/bandit_towers/bandit_towers_treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.5,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -3609,8 +3609,8 @@
       ]
     },
     "dungeons_arise:chests/ceryneian_hind/ceryneian_hind_treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.667,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -3628,8 +3628,8 @@
       ]
     },
     "dungeons_arise:chests/small_blimp/small_blimp_treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.667,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -3647,8 +3647,8 @@
       ]
     },
     "dungeons_arise:chests/heavenly_conqueror/heavenly_conqueror_treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.667,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -3666,8 +3666,8 @@
       ]
     },
     "dungeons_arise:chests/aviary/aviary_treasure": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.333,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_4_weapons",
@@ -3688,8 +3688,8 @@
       ]
     },
     "dungeons_arise:chests/illager_corsair/illager_corsair_treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.667,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -3707,8 +3707,8 @@
       ]
     },
     "dungeons_arise:chests/typhon/typhon_treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.667,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -3726,8 +3726,8 @@
       ]
     },
     "dungeons_arise_seven_seas:chests/corsair_corvette/corsair_corvette_treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.667,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -3745,8 +3745,8 @@
       ]
     },
     "dungeons_arise_seven_seas:chests/small_yacht/small_yacht_treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.667,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -3764,8 +3764,8 @@
       ]
     },
     "dungeons_arise:chests/mushroom_house/mushroom_house_treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.6,
+      "bonus_rolls": 0.12,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_0_weapons",
@@ -3787,8 +3787,8 @@
       ]
     },
     "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.667,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -3806,8 +3806,8 @@
       ]
     },
     "dungeons_arise:chests/illager_galley/illager_galley_treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.667,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -3825,8 +3825,8 @@
       ]
     },
     "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.667,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -3844,8 +3844,8 @@
       ]
     },
     "dungeons_arise:chests/heavenly_challenger/heavenly_challenger_treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.714,
+      "bonus_rolls": 0.143,
       "entries": [
         {
           "id": "#rpg_series:loot_theme/golden_weapon",
@@ -3875,8 +3875,8 @@
       ]
     },
     "dungeons_arise:chests/heavenly_rider/heavenly_rider_treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.667,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_theme/golden_weapon",
@@ -3889,8 +3889,8 @@
       ]
     },
     "dungeons_arise:chests/illager_fort/illager_fort_treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.667,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -3903,8 +3903,8 @@
       ]
     },
     "dungeons_arise:chests/keep_kayra/keep_kayra_treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.667,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -3930,8 +3930,8 @@
       ]
     },
     "dungeons_arise_seven_seas:chests/pirate_junk/pirate_junk_treasure": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.167,
+      "bonus_rolls": 0.067,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_accessories",
@@ -3940,8 +3940,8 @@
       ]
     },
     "dungeons_arise:chests/mushroom_mines/mushroom_mines_treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.333,
+      "bonus_rolls": 0.067,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_accessories",
@@ -3950,8 +3950,8 @@
       ]
     },
     "dungeons_arise:chests/mines_treasure_medium": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.5,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -3969,8 +3969,8 @@
       ]
     },
     "dungeons_arise:chests/keep_kayra/keep_kayra_library_treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.6,
+      "bonus_rolls": 0.12,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -3992,8 +3992,8 @@
       ]
     },
     "dungeons_arise:chests/mining_system/mining_system_treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.333,
+      "bonus_rolls": 0.067,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_accessories",
@@ -4002,8 +4002,8 @@
       ]
     },
     "dungeons_arise:chests/foundry/foundry_treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.5,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_accessories",
@@ -4012,8 +4012,8 @@
       ]
     },
     "dungeons_arise:chests/keep_kayra/keep_kayra_garden_treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.6,
+      "bonus_rolls": 0.12,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -4035,8 +4035,8 @@
       ]
     },
     "dungeons_arise:chests/plague_asylum/plague_asylum_treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.5,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_accessories",
@@ -4045,8 +4045,8 @@
       ]
     },
     "dungeons_arise_seven_seas:chests/unicorn_galleon/unicorn_galleon_treasure": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.333,
+      "bonus_rolls": 0.067,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_accessories",
@@ -4055,8 +4055,8 @@
       ]
     },
     "dungeons_arise:chests/shiraz_palace/shiraz_palace_library": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.167,
+      "bonus_rolls": 0.067,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_accessories",
@@ -4065,8 +4065,8 @@
       ]
     },
     "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite": {
-      "rolls": 2.0,
-      "bonus_rolls": 0.2,
+      "rolls": 1.2,
+      "bonus_rolls": 0.12,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -4088,8 +4088,8 @@
       ]
     },
     "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure": {
-      "rolls": 2.0,
-      "bonus_rolls": 0.2,
+      "rolls": 1.385,
+      "bonus_rolls": 0.138,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_3_weapons",
@@ -4129,8 +4129,8 @@
       ]
     },
     "block_factorys_bosses:chests/undead_arena_rare": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.5,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -4144,8 +4144,8 @@
       ]
     },
     "fdbosses:entities/chesed": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.75,
+      "bonus_rolls": 0.15,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_3_weapons",
@@ -4177,8 +4177,8 @@
       ]
     },
     "fdbosses:entities/malkuth": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.25,
+      "bonus_rolls": 0.05,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_5_weapons",
@@ -4192,8 +4192,8 @@
       ]
     },
     "cataclysm:entities/ender_golem": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.667,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_4_weapons",
@@ -4211,8 +4211,8 @@
       ]
     },
     "cataclysm:entities/ender_guardian": {
-      "rolls": 2.0,
-      "bonus_rolls": 0.2,
+      "rolls": 1.412,
+      "bonus_rolls": 0.141,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_4_weapons",
@@ -4294,8 +4294,8 @@
       ]
     },
     "cataclysm:entities/netherite_monstrosity": {
-      "rolls": 2.0,
-      "bonus_rolls": 0.2,
+      "rolls": 1.2,
+      "bonus_rolls": 0.12,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_3_weapons",
@@ -4321,8 +4321,8 @@
       ]
     },
     "cataclysm:entities/ignited_revenant": {
-      "rolls": 2.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.667,
+      "bonus_rolls": 0.067,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_3_accessories",
@@ -4339,8 +4339,8 @@
       ]
     },
     "cataclysm:entities/ignis": {
-      "rolls": 2.0,
-      "bonus_rolls": 0.2,
+      "rolls": 1.833,
+      "bonus_rolls": 0.183,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_3_weapons",
@@ -4422,8 +4422,8 @@
       ]
     },
     "cataclysm:entities/the_harbinger": {
-      "rolls": 2.0,
-      "bonus_rolls": 0.2,
+      "rolls": 1.5,
+      "bonus_rolls": 0.15,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_4_weapons",
@@ -4449,8 +4449,8 @@
       ]
     },
     "mowziesmobs:entities/foliaath": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.25,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -4464,8 +4464,8 @@
       ]
     },
     "mowziesmobs:entities/ferrous_wroughtnaut": {
-      "rolls": 2.0,
-      "bonus_rolls": 0.2,
+      "rolls": 1.429,
+      "bonus_rolls": 0.143,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -4491,8 +4491,8 @@
       ]
     },
     "mowziesmobs:entities/frostmaw": {
-      "rolls": 2.0,
-      "bonus_rolls": 0.2,
+      "rolls": 1.2,
+      "bonus_rolls": 0.12,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -4514,8 +4514,8 @@
       ]
     },
     "mowziesmobs:entities/grottol": {
-      "rolls": 2.0,
-      "bonus_rolls": 0.2,
+      "rolls": 1.818,
+      "bonus_rolls": 0.182,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -4542,8 +4542,8 @@
       ]
     },
     "mowziesmobs:entities/sculptor": {
-      "rolls": 2.0,
-      "bonus_rolls": 0.2,
+      "rolls": 1.0,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -4557,8 +4557,8 @@
       ]
     },
     "twilightforest:entities/naga": {
-      "rolls": 2.0,
-      "bonus_rolls": 0.2,
+      "rolls": 1.333,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -4584,8 +4584,8 @@
       ]
     },
     "twilightforest:entities/lich": {
-      "rolls": 2.0,
-      "bonus_rolls": 0.2,
+      "rolls": 1.333,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -4611,8 +4611,8 @@
       ]
     },
     "twilightforest:entities/minotaur": {
-      "rolls": 0.5,
-      "bonus_rolls": 0.2,
+      "rolls": 0.25,
+      "bonus_rolls": 0.1,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -4626,8 +4626,8 @@
       ]
     },
     "twilightforest:entities/minoshroom": {
-      "rolls": 1.0,
-      "bonus_rolls": 0.2,
+      "rolls": 0.6,
+      "bonus_rolls": 0.12,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -4654,8 +4654,8 @@
       ]
     },
     "twilightforest:entities/hydra": {
-      "rolls": 2.0,
-      "bonus_rolls": 0.2,
+      "rolls": 1.333,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_3_weapons",
@@ -4690,8 +4690,8 @@
       ]
     },
     "twilightforest:entities/ur_ghast": {
-      "rolls": 2.0,
-      "bonus_rolls": 0.2,
+      "rolls": 1.333,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_3_weapons",
@@ -4717,8 +4717,8 @@
       ]
     },
     "twilightforest:entities/alpha_yeti": {
-      "rolls": 2.0,
-      "bonus_rolls": 0.2,
+      "rolls": 1.429,
+      "bonus_rolls": 0.143,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_4_weapons",
@@ -4744,8 +4744,8 @@
       ]
     },
     "twilightforest:entities/snow_queen": {
-      "rolls": 2.0,
-      "bonus_rolls": 0.2,
+      "rolls": 1.556,
+      "bonus_rolls": 0.156,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_4_weapons",
@@ -4777,8 +4777,8 @@
   },
   "regex_injectors": {
     "^dungeons_arise:chests.*barrels$": {
-      "rolls": 0.1,
-      "bonus_rolls": 0.2,
+      "rolls": 0.067,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
@@ -4796,8 +4796,8 @@
       ]
     },
     "^dungeons_arise:chests.*normal$": {
-      "rolls": 0.35,
-      "bonus_rolls": 0.2,
+      "rolls": 0.233,
+      "bonus_rolls": 0.133,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_1_weapons",
