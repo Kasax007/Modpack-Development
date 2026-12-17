@@ -1,0 +1,130 @@
+type = fancymenu_layout
+
+layout-meta {
+  identifier = generic_waiting_screen
+  render_custom_elements_behind_vanilla = true
+  last_edited_time = 1797000000000
+  is_enabled = true
+  randommode = false
+  randomgroup = 1
+  randomonlyfirsttime = false
+  layout_index = 0
+  [loading_requirement_container_meta:4d0d37fc-f7fb-1832-58fe-f26108eadea7-1793600000000] = [groups:][instances:]
+}
+
+menu_background {
+  instance_identifier = 3b6daa08-9db7-21eb-1165-1d49ddf00f57-1793600000000
+  background_type = color_fancymenu
+  show_background = false
+  color = #FFC800FF
+}
+
+menu_background {
+  instance_identifier = e21eeb8a-0bc5-0b66-ed7b-909bc5e55580-1793600000000
+  background_type = panorama
+  show_background = false
+}
+
+menu_background {
+  instance_identifier = 5ef49f3d-062c-1fa7-07ec-c10384425d52-1793600000000
+  background_type = image
+  show_background = true
+  image_path = [source:local]/config/fancymenu/assets/dreamcraft/loading_dark.jpg
+  slide = false
+  repeat_texture = false
+  parallax = false
+  parallax_intensity_x = 0.02
+  parallax_intensity_y = 0.02
+  invert_parallax = false
+  restart_animated_on_menu_load = false
+}
+
+menu_background {
+  instance_identifier = 7d87a4bc-02c4-1a15-6ebd-63997ba89441-1793600000000
+  background_type = slideshow
+  show_background = false
+}
+
+menu_background {
+  instance_identifier = dc4b2ad7-bafb-5395-4bb2-dd954fac359a-1793600000000
+  background_type = video
+  show_background = false
+  loop = false
+  volume = 1.0
+  sound_source = master
+  parallax = false
+  parallax_intensity_x = 0.02
+  parallax_intensity_y = 0.02
+  invert_parallax = false
+  play_in_editor = true
+}
+
+menu_background {
+  instance_identifier = 51aba4ce-2b5b-1b45-3d18-f5b19b29f157-1793600000000
+  background_type = video_rinku
+  show_background = false
+  loop = false
+  volume = 1.0
+  sound_source = master
+  parallax = false
+  parallax_intensity_x = 0.02
+  parallax_intensity_y = 0.02
+  invert_parallax = false
+}
+
+menu_background {
+  instance_identifier = 728d9f24-a920-ca25-308e-641cbc7cc8bf-1793600000000
+  background_type = browser
+  show_background = false
+  url = https://www.curseforge.com/minecraft
+  consume_mouse_clicks = true
+  consume_mouse_scrolls = true
+  consume_keyboard_presses = true
+  process_mouse_clicks = true
+  process_mouse_scrolls = true
+  process_keyboard_presses = true
+  hide_video_controls = false
+  loop_videos = false
+  mute_media = false
+  media_volume = 1.0
+}
+
+menu_background {
+  instance_identifier = dee148e0-6c7f-75db-dfeb-c4f78ff357f5-1793600000000
+  background_type = glsl
+  show_background = false
+  inline_shader_source = 
+  buffer_a_inline_source = 
+  buffer_b_inline_source = 
+  buffer_c_inline_source = 
+  buffer_d_inline_source = 
+  image_ichannel0_input = none
+  image_ichannel1_input = none
+  image_ichannel2_input = none
+  image_ichannel3_input = none
+  buffer_a_ichannel0_input = none
+  buffer_a_ichannel1_input = none
+  buffer_a_ichannel2_input = none
+  buffer_a_ichannel3_input = none
+  buffer_b_ichannel0_input = none
+  buffer_b_ichannel1_input = none
+  buffer_b_ichannel2_input = none
+  buffer_b_ichannel3_input = none
+  buffer_c_ichannel0_input = none
+  buffer_c_ichannel1_input = none
+  buffer_c_ichannel2_input = none
+  buffer_c_ichannel3_input = none
+  buffer_d_ichannel0_input = none
+  buffer_d_ichannel1_input = none
+  buffer_d_ichannel2_input = none
+  buffer_d_ichannel3_input = none
+  compile_mode = auto
+  force_shadertoy_compatibility = true
+  freeze_time = false
+  time_scale = 1.0
+  enable_blending = true
+  use_input = true
+  mouse_position_requires_hold = false
+  opacity_multiplier = 1.0
+  show_compile_errors = true
+}

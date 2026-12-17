@@ -1,0 +1,10 @@
+key_gui.xaero_enlarge_map:key.keyboard.left.bracket
+key_gui.xaero_pac_key_open_party_screen:key.keyboard.unknown
+key_key.effortlessbuilding.undo.desc:key.keyboard.minus
+key_key.loadToolbarActivator:key.keyboard.period
+key_key.travelersbackpack.cycle_tool:key.keyboard.grave.accent
+key_keybindings.spell_engine.spell_hotbar_1:key.keyboard.x
+key_keybindings.spell_engine.spell_hotbar_2:key.keyboard.z
+key_keybindings.spell_engine.spell_hotbar_3:key.keyboard.caps.lock
+key_keybindings.spell_engine.spell_hotbar_4:key.mouse.4
+key_rechiseled.keys.open_chisel:key.keyboard.comma

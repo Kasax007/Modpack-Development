@@ -1,0 +1,370 @@
+{
+	id: "7AB2610C847709E2"
+	filename: "croptopia"
+	title: "&aCroptopia"
+	subtitle: [
+		"&7Fifty crops, twenty-seven fruit trees and four hundred recipes."
+	]
+	icon: "croptopia:tomato"
+	group: "1C49159F2FE9E643"
+	order_index: 10
+	default_quest_shape: "circle"
+	quests: [
+		{
+			id: "A4C15F5CDB410B36"
+			title: "&aCroptopia"
+			icon: "croptopia:tomato"
+			x: 0.0d
+			y: 0.0d
+			shape: "star"
+			size: 1.3d
+			dependencies: ["A0537B93B8CB2329"]
+			description: [
+				"&7&eCroptopia&7 grows a whole market in your fields: tomatoes, rice, coffee, vanilla, olives, pineapples and many more."
+				"&7Break tall grass to find its &eseeds&7. Every biome has its own crops - plains, forests, jungles, deserts, savannas and swamps."
+				""
+				"&7Find any Croptopia seed."
+			]
+			tasks: [
+				{ id: "71A29DB9346D6DFA", type: "item", item: "#croptopia:advancements_seeds" }
+			]
+			rewards: [
+				{ id: "71A989B934736AAC", type: "xp", xp: 30 }
+				{
+					id: "71A98AB934736C5F"
+					type: "item"
+					count: 16
+					item: "minecraft:bone_meal"
+				}
+			]
+		}
+		{
+			id: "F35B2AD9DECA3B74"
+			title: "Seed Collector"
+			x: 2.0d
+			y: -2.0d
+			dependencies: ["A4C15F5CDB410B36"]
+			description: [
+				"&7Collect seeds from different places. The more biomes you visit, the more crops you can plant."
+				"&7Look up any seed in JEI (&eU&7) to see where it grows and what it makes."
+			]
+			tasks: [
+				{
+					id: "89C44A210CB51C97"
+					type: "item"
+					count: 16
+					item: "#croptopia:advancements_seeds"
+				}
+			]
+			rewards: [
+				{
+					id: "89B046210CA46CC1"
+					type: "item"
+					count: 32
+					item: "minecraft:bone_meal"
+				}
+			]
+		}
+		{
+			id: "103236CB413EC29F"
+			title: "First Harvest"
+			x: 4.0d
+			y: -2.0d
+			dependencies: ["F35B2AD9DECA3B74"]
+			description: [
+				"&7Plant your seeds on farmland and harvest the crops. &eRightClickHarvest&7 is installed: right-click a ripe crop to harvest it and replant it in one go."
+			]
+			tasks: [
+				{
+					id: "90F3288D32B91EBD"
+					type: "item"
+					count: 32
+					item: "#c:crops"
+				}
+			]
+			rewards: [
+				{
+					id: "90EC9C8D32B3C52B"
+					type: "item"
+					count: 4
+					item: "farmingforblockheads:green_fertilizer"
+				}
+			]
+		}
+		{
+			id: "01A3C1FB40D613EB"
+			title: "Fruit Trees"
+			x: 2.0d
+			y: 2.0d
+			dependencies: ["A4C15F5CDB410B36"]
+			description: [
+				"&7Fruit trees grow wild in many biomes: apples, bananas, oranges, cherries, lemons, mangoes and more."
+				"&7Their leaves drop &esaplings&7. Plant one and pick the fruit with a right-click when it is ripe - the tree keeps growing new fruit."
+			]
+			tasks: [
+				{ id: "73C3E6F6B8FC852C", type: "item", item: "#croptopia:advancements_saplings" }
+			]
+			rewards: [
+				{
+					id: "73BCFAF6B8F6887A"
+					type: "item"
+					count: 16
+					item: "minecraft:bone_meal"
+				}
+			]
+		}
+		{
+			id: "6B4AE6376C13875C"
+			title: "A Basket of Fruit"
+			x: 4.0d
+			y: 2.0d
+			dependencies: ["01A3C1FB40D613EB"]
+			description: [
+				"&7Pick fruit from your trees."
+			]
+			tasks: [
+				{
+					id: "5E28F31B4C9AD3CA"
+					type: "item"
+					count: 16
+					item: "#c:fruits"
+				}
+			]
+			rewards: [
+				{ id: "5E2FDF1B4CA0D07C", type: "item", item: "questsicons:common_crate" }
+			]
+		}
+		{
+			id: "51CBFECF3268097F"
+			title: "Kitchen Knife"
+			x: 6.0d
+			y: -3.0d
+			dependencies: ["103236CB413EC29F"]
+			description: [
+				"&7Most Croptopia recipes need a &eKnife&7. It stays in the crafting grid and loses a little durability each time."
+			]
+			tasks: [
+				{ id: "7E5C8660603BB41C", type: "item", item: "croptopia:knife" }
+			]
+			rewards: [
+				{
+					id: "7E559A606035B76A"
+					type: "item"
+					count: 4
+					item: "croptopia:salt"
+				}
+			]
+		}
+		{
+			id: "0BC6E173CD049D09"
+			title: "Pots and Pans"
+			x: 6.0d
+			y: -1.0d
+			dependencies: ["103236CB413EC29F"]
+			description: [
+				"&7The &eCooking Pot&7 and the &eFrying Pan&7 are crafting tools like the knife: put them into the grid together with the ingredients."
+			]
+			tasks: [
+				{ id: "10B59ACF1618FB24", type: "item", item: "croptopia:cooking_pot" }
+				{ id: "10B59BCF1618FCD7", type: "item", item: "croptopia:frying_pan" }
+			]
+			rewards: [
+				{ id: "10AF0ECF1613A192", type: "xp", xp: 50 }
+			]
+		}
+		{
+			id: "FB0B816BCB53EA95"
+			title: "The Food Press"
+			x: 6.0d
+			y: 1.0d
+			dependencies: ["6B4AE6376C13875C"]
+			description: [
+				"&7A &eFood Press&7 squeezes fruit into &ejuice&7 and makes jam, oil and more."
+				""
+				"&7Press any juice."
+			]
+			tasks: [
+				{ id: "78E70C466844D056", type: "item", item: "croptopia:food_press" }
+				{ id: "78E70D466844D209", type: "item", item: "#c:juices" }
+			]
+			rewards: [
+				{
+					id: "78D2884668334700"
+					type: "item"
+					count: 16
+					item: "minecraft:glass_bottle"
+				}
+			]
+		}
+		{
+			id: "FD305A08D9C75E87"
+			title: "Mortar and Pestle"
+			x: 6.0d
+			y: 3.0d
+			dependencies: ["6B4AE6376C13875C"]
+			description: [
+				"&7Grind grain into &eFlour&7 with the &eMortar and Pestle&7. Flour and water make dough."
+			]
+			tasks: [
+				{ id: "2F890FA0A8B2423D", type: "item", item: "croptopia:mortar_and_pestle" }
+				{
+					id: "2F890EA0A8B2408A"
+					type: "item"
+					count: 4
+					item: "croptopia:flour"
+				}
+			]
+			rewards: [
+				{
+					id: "2F8283A0A8ACE8AB"
+					type: "item"
+					count: 32
+					item: "minecraft:wheat"
+				}
+			]
+		}
+		{
+			id: "CB0E5E74398F6666"
+			title: "Spread It Thick"
+			x: 8.0d
+			y: 2.0d
+			dependencies: ["FB0B816BCB53EA95"]
+			optional: true
+			description: [
+				"&7Boil berries or fruit with sugar into &ejam&7. Toast with jam is one of the quickest breakfasts there is."
+			]
+			tasks: [
+				{ id: "670400414AF5023D", type: "item", item: "#c:jams" }
+			]
+			rewards: [
+				{
+					id: "66FD74414AEFA8AB"
+					type: "item"
+					count: 16
+					item: "minecraft:sugar"
+				}
+			]
+		}
+		{
+			id: "BC34174E85415FE0"
+			title: "Pizza Night"
+			x: 8.0d
+			y: 4.0d
+			dependencies: ["FD305A08D9C75E87"]
+			description: [
+				"&7Dough, tomatoes and cheese: bake a &ePizza&7. JEI shows every topping."
+			]
+			tasks: [
+				{ id: "0D4E8D06D7EE5A29", type: "item", item: "croptopia:pizza" }
+			]
+			rewards: [
+				{ id: "0D629106D7FF09FF", type: "item", item: "questsicons:common_crate" }
+			]
+		}
+		{
+			id: "92C37E5319255403"
+			title: "The Cheeseburger"
+			x: 8.0d
+			y: -2.0d
+			dependencies: ["51CBFECF3268097F", "0BC6E173CD049D09"]
+			description: [
+				"&7Bread, beef, lettuce, tomato and cheese. The &eCheeseburger&7 is one of the most filling meals of the Dream."
+			]
+			tasks: [
+				{ id: "A94D3716DE2A0268", type: "item", item: "croptopia:cheeseburger" }
+			]
+			rewards: [
+				{ id: "A9613B16DE3AB23E", type: "item", item: "questsicons:common_crate" }
+			]
+		}
+		{
+			id: "CE5CF256AA100ACC"
+			title: "Sushi Bar"
+			x: 10.0d
+			y: -3.0d
+			dependencies: ["92C37E5319255403"]
+			optional: true
+			description: [
+				"&7Rice, seaweed and raw fish make &eSushi&7. Rice grows in water."
+			]
+			tasks: [
+				{ id: "09DD964017C27795", type: "item", item: "croptopia:sushi" }
+			]
+			rewards: [
+				{
+					id: "09D70A4017BD1E03"
+					type: "item"
+					count: 8
+					item: "minecraft:cod"
+				}
+			]
+		}
+		{
+			id: "A75BA9B11B1FB83A"
+			title: "Coffee or Tea?"
+			x: 10.0d
+			y: -1.0d
+			dependencies: ["92C37E5319255403"]
+			optional: true
+			description: [
+				"&7Coffee beans grow in jungles, tea leaves in forests. Brew a &eCoffee&7 or a &eTea&7."
+			]
+			tasks: [
+				{ id: "FCA293D6BAEF9794", type: "item", item: "croptopia:coffee" }
+			]
+			rewards: [
+				{
+					id: "FC9C07D6BAEA3E02"
+					type: "item"
+					count: 8
+					item: "minecraft:sugar"
+				}
+			]
+		}
+		{
+			id: "CBB83378ECC61058"
+			title: "Ice Cream"
+			x: 10.0d
+			y: 3.0d
+			dependencies: ["BC34174E85415FE0", "CB0E5E74398F6666"]
+			dependency_requirement: "one_completed"
+			optional: true
+			description: [
+				"&7Vanilla grows in jungles. &eVanilla Ice Cream&7 is the sweetest reward for a long day in the fields."
+			]
+			tasks: [
+				{ id: "160D016258C78183", type: "item", item: "croptopia:vanilla_ice_cream" }
+			]
+			rewards: [
+				{ id: "16138D6258CCDB15", type: "xp", xp: 80 }
+			]
+		}
+		{
+			id: "80B1447945B62555"
+			title: "&aMaster Farmer"
+			icon: "questsicons:quest_crown"
+			x: 12.0d
+			y: 0.0d
+			shape: "star"
+			size: 1.4d
+			dependencies: ["92C37E5319255403", "BC34174E85415FE0"]
+			optional: true
+			description: [
+				"&7The big one: gather &eevery&7 Croptopia crop. Croptopia's own advancements show which ones are still missing."
+			]
+			tasks: [
+				{
+					id: "7F8C0713E3E55C35"
+					type: "advancement"
+					title: "Gather every Croptopia crop"
+					icon: "croptopia:tomato"
+					advancement: "croptopia:gather_all"
+				}
+			]
+			rewards: [
+				{ id: "7F84FB13E3DF2923", type: "item", item: "questsicons:epic_crate" }
+				{ id: "7F84FA13E3DF2770", type: "xp", xp: 500 }
+			]
+		}
+	]
+}

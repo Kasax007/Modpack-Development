@@ -48,6 +48,14 @@ def main():
 
     # client
     cz = zipfile.ZipFile(a.client)
+    # Better Compatibility Checker (since 1.7) compares this version between a client and the server it pings, so it
+    # is always the version of the release being built, in the client and in the server pack.
+    bcc = 'config/bcc-common.json'
+    src = overlay.get(bcc) or (cz.read('overrides/' + bcc) if 'overrides/' + bcc in cz.namelist() else None)
+    if src is not None:
+        d = json.loads(src)
+        d['modpackVersion']['value'] = a.version
+        overlay[bcc] = (json.dumps(d, indent=2) + '\n').encode()
     man = json.loads(cz.read('manifest.json'))
     old_version = man['version']
     files = {f['projectID']: f for f in man['files']}

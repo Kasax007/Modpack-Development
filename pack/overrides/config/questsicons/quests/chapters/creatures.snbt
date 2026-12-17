@@ -7,7 +7,7 @@
 	]
 	icon: "questsicons:icon_heart"
 	group: "1C49159F2FE9E643"
-	order_index: 12
+	order_index: 13
 	default_quest_shape: "heart"
 	quests: [
 		{
@@ -432,6 +432,166 @@
 			]
 			rewards: [
 				{ id: "572DA71DE173C797", type: "item", item: "questsicons:legendary_crate" }
+			]
+		}
+		{
+			id: "9ABA30F641F4A33D"
+			title: "AdventureZ"
+			icon: "adventurez:mammoth_spawn_egg"
+			x: 0.0d
+			y: 6.5d
+			dependencies: ["CEAEB6BD91389E2F"]
+			description: [
+				"&7&eAdventureZ&7 brings new creatures to every corner of the Dream: mammoths in the snow, rhinos in the desert, crystal beetles in amethyst caves, orcs and shamans in the wild - and a few very angry bosses."
+				""
+				"&7Defeat any AdventureZ creature to begin."
+			]
+			tasks: [
+				{ id: "158298691415757C", type: "checkmark", title: "Off to new adventures" }
+			]
+			rewards: [
+				{ id: "157BAC69140F78CA", type: "xp", xp: 40 }
+			]
+		}
+		{
+			id: "103EEAFC3846CE04"
+			title: "The Mammoth"
+			x: 2.0d
+			y: 5.5d
+			dependencies: ["9ABA30F641F4A33D"]
+			optional: true
+			description: [
+				"&7&eMammoths&7 roam cold places. They are peaceful until you hit them - then the tusks come out."
+			]
+			tasks: [
+				{
+					id: "E9095A6131ACF3F1"
+					type: "kill"
+					entity: "adventurez:mammoth"
+					value: 1
+				}
+			]
+			rewards: [
+				{
+					id: "E91DDE6131BE7D47"
+					type: "item"
+					count: 8
+					item: "minecraft:leather"
+				}
+			]
+		}
+		{
+			id: "5647164E403E499F"
+			title: "The Summoner"
+			x: 2.0d
+			y: 7.5d
+			dependencies: ["9ABA30F641F4A33D"]
+			optional: true
+			description: [
+				"&7During thunderstorms a &eSummoner&7 may appear with its skeleton vanguard. Kill the vanguard first."
+			]
+			tasks: [
+				{
+					id: "53F48397651368C4"
+					type: "kill"
+					entity: "adventurez:summoner"
+					value: 1
+				}
+			]
+			rewards: [
+				{ id: "53ED7797650D35B2", type: "item", item: "questsicons:rare_crate" }
+			]
+		}
+		{
+			id: "87E3F91BB4B132AA"
+			title: "Necromancer"
+			x: 4.0d
+			y: 7.5d
+			dependencies: ["5647164E403E499F"]
+			optional: true
+			description: [
+				"&7In &eNether fortresses&7 the &eNecromancer&7 raises the dead around you. The &eBlaze Guardian&7 lives there too."
+			]
+			tasks: [
+				{
+					id: "F73C2A3164BB79EB"
+					type: "kill"
+					entity: "adventurez:necromancer"
+					value: 1
+				}
+			]
+			rewards: [
+				{ id: "F742B63164C0D37D", type: "item", item: "questsicons:rare_crate" }
+			]
+		}
+		{
+			id: "D240CE5068DA32EA"
+			title: "The Piglin Beast"
+			x: 4.0d
+			y: 5.5d
+			dependencies: ["103EEAFC3846CE04"]
+			optional: true
+			description: [
+				"&7Hunt piglins or mine nether gold ore too much, and they call their &ePiglin Beast&7."
+			]
+			tasks: [
+				{
+					id: "0AA07FC543EE14B5"
+					type: "kill"
+					entity: "adventurez:piglin_beast"
+					value: 1
+				}
+			]
+			rewards: [
+				{ id: "0A9973C543E7E1A3", type: "item", item: "questsicons:rare_crate" }
+			]
+		}
+		{
+			id: "37520BAEDB6083EC"
+			title: "The Soul Reaper"
+			x: 6.0d
+			y: 5.5d
+			dependencies: ["D240CE5068DA32EA"]
+			optional: true
+			description: [
+				"&7In the &esoul sand valleys&7 the &eSoul Reaper&7 rides its Nightmare. Defeat it - and the Nightmare can be tamed."
+			]
+			tasks: [
+				{
+					id: "D8C17D05EBA587AA"
+					type: "kill"
+					entity: "adventurez:soul_reaper"
+					value: 1
+				}
+			]
+			rewards: [
+				{ id: "D8C86905EBAB845C", type: "item", item: "questsicons:epic_crate" }
+			]
+		}
+		{
+			id: "F4AB1524E51C915D"
+			title: "&cThe Blackstone Golem"
+			x: 6.0d
+			y: 7.5d
+			shape: "heart"
+			size: 1.4d
+			dependencies: ["87E3F91BB4B132AA", "37520BAEDB6083EC"]
+			dependency_requirement: "one_completed"
+			optional: true
+			description: [
+				"&7The &eBlackstone Golem&7 is summoned by a ritual (look it up in JEI and the mod's description). It is the hardest fight AdventureZ has - bring your best gear."
+			]
+			tasks: [
+				{
+					id: "C2B40282693FD20A"
+					type: "kill"
+					entity: "adventurez:blackstone_golem"
+					value: 1
+				}
+			]
+			rewards: [
+				{ id: "C2BAEE826945CEBC", type: "item", item: "questsicons:legendary_crate" }
+				{ id: "C2BAEF826945D06F", type: "xp", xp: 500 }
 			]
 		}
 	]

@@ -1,0 +1,206 @@
+package net.kasax.dctest;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
+import net.minecraft.world.Difficulty;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.regex.Pattern;
+
+/**
+ * Feature test of mods new in a release (-Pscene=newmods -Pplan=FILE). FILE is a JSON plan made by
+ * Archive/dreamcraft/major tools: "setup" (console commands) and "tests" ({mod, steps}). A step is one of
+ * c (console command, level 4), p (command typed by the player), w (ticks), shot (screenshot name), tp ([x,y,z,yaw,pitch]),
+ * use / attack (presses), sneak (ticks held), jump, inv (opens the inventory), esc (closes the screen), key (key code),
+ * screen (regex the class of the open screen must match). c and p take "expect" (regex over the answer lines) and
+ * "name"; every expectation becomes a [newmods] CHECK line. Ends with [newmods] RESULT.
+ */
+public class NewMods {
+    static final List<String> CHAT = new CopyOnWriteArrayList<>();
+    static final List<String> CONSOLE = new CopyOnWriteArrayList<>();
+    static final List<String> CHECKS = new ArrayList<>();
+    static String mod = "";
+
+    static void log(String f, Object... a) { PackTest.LOG.info("[newmods] " + f, a); }
+
+    static void check(String name, boolean ok, String details) {
+        CHECKS.add((ok ? "PASS " : "FAIL ") + mod + ": " + name);
+        log("CHECK {}: {} {}: {}", mod, name, ok ? "PASS" : "FAIL", details);
+    }
+
+    static List<String> console(ClientGameTestContext ctx, TestServerContext srv, String command, int ticks) {
+        int n = CONSOLE.size();
+        srv.runOnServer(s -> {
+            net.minecraft.commands.CommandSource sink = new net.minecraft.commands.CommandSource() {
+                @Override public void sendSystemMessage(net.minecraft.network.chat.Component c) { CONSOLE.add(c.getString()); }
+                @Override public boolean acceptsSuccess() { return true; }
+                @Override public boolean acceptsFailure() { return true; }
+                @Override public boolean shouldInformAdmins() { return false; }
+            };
+            try {
+                s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withSource(sink), command);
+            } catch (Throwable t) {
+                CONSOLE.add("EXCEPTION " + t);
+            }
+        });
+        ctx.waitTicks(ticks);
+        List<String> got = new ArrayList<>(CONSOLE.subList(n, CONSOLE.size()));
+        log("console> {} -> {}", command, got);
+        return got;
+    }
+
+    static List<String> player(ClientGameTestContext ctx, String c, int ticks) {
+        int n = CHAT.size();
+        ctx.runOnClient(mc -> mc.player.connection.sendCommand(c));
+        ctx.waitTicks(ticks);
+        List<String> got = new ArrayList<>(CHAT.subList(n, CHAT.size()));
+        log("player> /{} -> {}", c, got);
+        return got;
+    }
+
+    static String slug(String s) { return s.toLowerCase().replaceAll("[^a-z0-9]+", "_").replaceAll("^_|_$", ""); }
+
+    static void expect(JsonObject st, String what, List<String> got) {
+        if (!st.has("expect")) return;
+        Pattern p = Pattern.compile(st.get("expect").getAsString(), Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+        String all = String.join(" | ", got);
+        boolean ok = p.matcher(all).find();
+        if (st.has("not") && st.get("not").getAsBoolean()) ok = !ok;
+        check(st.has("name") ? st.get("name").getAsString() : what, ok, all.length() > 300 ? all.substring(0, 300) + "…" : all);
+    }
+
+    static void step(ClientGameTestContext ctx, TestServerContext srv, JsonObject st) {
+        int ticks = st.has("t") ? st.get("t").getAsInt() : 10;
+        if (st.has("c")) {
+            String c = st.get("c").getAsString();
+            expect(st, c, console(ctx, srv, c, ticks));
+        } else if (st.has("p")) {
+            String c = st.get("p").getAsString();
+            expect(st, "/" + c, player(ctx, c, ticks));
+        } else if (st.has("w")) {
+            ctx.waitTicks(st.get("w").getAsInt());
+        } else if (st.has("shot")) {
+            ctx.waitTicks(2);
+            ctx.takeScreenshot("nm_" + slug(mod) + "_" + st.get("shot").getAsString());
+        } else if (st.has("tp")) {
+            JsonArray a = st.getAsJsonArray("tp");
+            String c = "tp @p " + a.get(0).getAsDouble() + " " + a.get(1).getAsDouble() + " " + a.get(2).getAsDouble()
+                    + (a.size() > 3 ? " " + a.get(3).getAsDouble() + " " + a.get(4).getAsDouble() : "");
+            console(ctx, srv, c, ticks);
+        } else if (st.has("use")) {
+            for (int i = 0; i < st.get("use").getAsInt(); i++) { ctx.getInput().pressKey(o -> o.keyUse); ctx.waitTicks(ticks); }
+        } else if (st.has("attack")) {
+            ctx.getInput().holdKey(o -> o.keyAttack);
+            ctx.waitTicks(st.get("attack").getAsInt());
+            ctx.getInput().releaseKey(o -> o.keyAttack);
+        } else if (st.has("sneak")) {
+            ctx.getInput().holdKey(o -> o.keyShift);
+            ctx.waitTicks(st.get("sneak").getAsInt());
+            ctx.getInput().releaseKey(o -> o.keyShift);
+            ctx.waitTicks(5);
+        } else if (st.has("sneakuse")) {
+            ctx.getInput().holdKey(o -> o.keyShift);
+            ctx.waitTicks(3);
+            ctx.getInput().pressKey(o -> o.keyUse);
+            ctx.waitTicks(3);
+            ctx.getInput().releaseKey(o -> o.keyShift);
+            ctx.waitTicks(ticks);
+        } else if (st.has("holdjump")) {
+            ctx.getInput().holdKey(o -> o.keyJump);
+            ctx.waitTicks(st.get("holdjump").getAsInt());
+            ctx.getInput().releaseKey(o -> o.keyJump);
+            ctx.waitTicks(ticks);
+        } else if (st.has("jump")) {
+            ctx.getInput().pressKey(o -> o.keyJump);
+            ctx.waitTicks(ticks);
+        } else if (st.has("forward")) {
+            ctx.getInput().holdKey(o -> o.keyUp);
+            ctx.waitTicks(st.get("forward").getAsInt());
+            ctx.getInput().releaseKey(o -> o.keyUp);
+        } else if (st.has("inv")) {
+            ctx.getInput().pressKey(o -> o.keyInventory);
+            ctx.waitTicks(ticks);
+        } else if (st.has("esc")) {
+            ctx.setScreen(() -> null);
+            ctx.waitTicks(ticks);
+        } else if (st.has("key")) {
+            ctx.getInput().pressKey(st.get("key").getAsInt());
+            ctx.waitTicks(ticks);
+        } else if (st.has("f3")) {
+            // 26.3 runs on SDL: key codes are not GLFW's any more, so the debug screen key goes by its constant
+            ctx.getInput().pressKey(InputConstants.KEY_F3);
+            ctx.waitTicks(ticks);
+        } else if (st.has("screen")) {
+            String cls = ctx.computeOnClient(mc -> mc.gui.screen() == null ? "null" : mc.gui.screen().getClass().getName());
+            boolean ok = Pattern.compile(st.get("screen").getAsString()).matcher(cls).find();
+            check(st.has("name") ? st.get("name").getAsString() : "screen " + st.get("screen").getAsString(), ok, cls);
+        } else if (st.has("window")) {
+            JsonArray a = st.getAsJsonArray("window");
+            ctx.getInput().resizeWindow(a.get(0).getAsInt(), a.get(1).getAsInt());
+            ctx.waitTicks(ticks);
+        } else if (st.has("gui")) {
+            int g = st.get("gui").getAsInt();
+            ctx.runOnClient(mc -> { mc.options.guiScale().set(g); mc.resizeGui(); });
+            ctx.waitTicks(ticks);
+        } else if (st.has("respawn")) {
+            ctx.runOnClient(mc -> { if (mc.player != null && mc.player.isDeadOrDying()) mc.player.respawn(); });
+            ctx.waitTicks(ticks);
+            ctx.setScreen(() -> null);
+            ctx.waitTicks(5);
+        } else if (st.has("log")) {
+            log("{}", st.get("log").getAsString());
+        }
+    }
+
+    static void run(ClientGameTestContext ctx) {
+        ClientReceiveMessageEvents.GAME.register((msg, overlay) -> { if (!overlay) CHAT.add(msg.getString()); });
+        JsonObject plan;
+        try {
+            plan = JsonParser.parseString(Files.readString(Path.of(System.getProperty("dc.plan")))).getAsJsonObject();
+        } catch (Exception e) {
+            log("RESULT FAIL no plan: {}", e.toString());
+            return;
+        }
+        try (TestSingleplayerContext sp = ctx.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> {
+            s.setSeed(System.getProperty("dc.seed", "dreamcraft"));
+            s.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE);
+            s.setAllowCommands(true);
+            s.setDifficulty(Difficulty.NORMAL);
+        }).create()) {
+            for (int i = 0; i < 60; i++) {
+                ctx.waitTicks(20);
+                if (i > 5 && ctx.computeOnClient(mc -> mc.levelRenderer.hasRenderedAllSections())) break;
+            }
+            TestServerContext srv = sp.getServer();
+            mod = "setup";
+            for (JsonElement e : plan.getAsJsonArray("setup")) console(ctx, srv, e.getAsString(), 5);
+            for (JsonElement t : plan.getAsJsonArray("tests")) {
+                JsonObject test = t.getAsJsonObject();
+                mod = test.get("mod").getAsString();
+                log("MOD {}", mod);
+                try {
+                    for (JsonElement s : test.getAsJsonArray("steps")) step(ctx, srv, s.getAsJsonObject());
+                } catch (Throwable ex) {
+                    check("steps ran", false, ex.toString());
+                }
+                ctx.setScreen(() -> null);
+                ctx.waitTicks(2);
+            }
+        }
+        long failed = CHECKS.stream().filter(c -> c.startsWith("FAIL")).count();
+        log("RESULT {} {}/{} failed: {}", failed == 0 ? "PASS" : "FAIL", CHECKS.size() - failed, CHECKS.size(),
+                CHECKS.stream().filter(c -> c.startsWith("FAIL")).map(c -> c.substring(5)).toList());
+    }
+}

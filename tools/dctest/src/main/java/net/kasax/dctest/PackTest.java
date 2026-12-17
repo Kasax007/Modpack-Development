@@ -97,6 +97,14 @@ public class PackTest implements FabricClientGameTest {
             WorldCheck.run(ctx);
             return;
         }
+        if (scene.equals("newmods")) {
+            NewMods.run(ctx);
+            return;
+        }
+        if (scene.equals("loadscreens")) {
+            LoadScreens.run(ctx);
+            return;
+        }
         if (scene.equals("recipebutton")) {
             Cooking.button(ctx);
             return;

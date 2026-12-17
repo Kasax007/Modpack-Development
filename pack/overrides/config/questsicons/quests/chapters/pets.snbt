@@ -7,7 +7,7 @@
 	]
 	icon: "tamacraft:tamacraft_heart"
 	group: "1C49159F2FE9E643"
-	order_index: 13
+	order_index: 14
 	default_quest_shape: "heart"
 	quests: [
 		{

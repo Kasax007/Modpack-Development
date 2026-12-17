@@ -1,5 +1,5 @@
 {
- "_doc": "Commands the server pack must have (present) or must not have (absent), by mod id. release_check.py asks the server console 'help <command>' on start 2; a mod that is not in the server pack is skipped. Essential Commands: players get homes, teleport requests, /back, /spawn and warps; shortcuts that change survival play stay off (config/EssentialCommands.properties). release_check.py reads the console's whole 'help' list once (help <command> prints nothing for a command without arguments). /extinguish is not in the absent list: WorldEdit has an op-only command of that name (usage '/extinguish [<args>]'); Essential Commands' own one is off (enable_extinguish=false).",
+ "_doc": "Commands the server pack must have (present) or must not have (absent), by mod id. release_check.py asks the server console 'help <command>' on start 2; a mod that is not in the server pack is skipped. Essential Commands: players get homes, teleport requests, /back, /spawn, warps and /rtp (since 1.7); shortcuts that change survival play stay off (config/EssentialCommands.properties). release_check.py reads the console's whole 'help' list once (help <command> prints nothing for a command without arguments). /extinguish is not in the absent list: WorldEdit has an op-only command of that name (usage '/extinguish [<args>]'); Essential Commands' own one is off (enable_extinguish=false).",
  "essential_commands": {
   "present": [
    "home",
@@ -10,7 +10,8 @@
    "spawn",
    "warp",
    "afk",
-   "gametime"
+   "gametime",
+   "rtp"
   ],
   "absent": [
    "workbench",
@@ -24,7 +25,6 @@
    "invuln",
    "nick",
    "nickname",
-   "rtp",
    "top",
    "heal",
    "feed",
@@ -43,6 +43,36 @@
    "opac",
    "oparties",
    "oclaims"
+  ]
+ },
+ "invview": {
+  "present": [
+   "view"
+  ]
+ },
+ "vanish": {
+  "present": [
+   "vanish"
+  ]
+ },
+ "deathbackup": {
+  "present": [
+   "deathbackup"
+  ]
+ },
+ "death-log": {
+  "present": [
+   "deathlog"
+  ]
+ },
+ "tiab": {
+  "present": [
+   "tiab"
+  ]
+ },
+ "letmedespawn": {
+  "present": [
+   "letmedespawn"
   ]
  }
 }

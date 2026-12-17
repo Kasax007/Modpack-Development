@@ -373,5 +373,27 @@
 				{ id: "96F1F68A3D743583", type: "xp", xp: 400 }
 			]
 		}
+		{
+			id: "C6DA428872402A87"
+			title: "A Nether Reborn"
+			x: 2.0d
+			y: 5.5d
+			dependencies: ["1367205BCBCB52B7"]
+			optional: true
+			description: [
+				"&7&eIncendium&7 rebuilds the Nether: new biomes, a taller world, and fortresses of its own like the &eNether Reactor&7 and the &eForbidden Castle&7."
+			]
+			tasks: [
+				{
+					id: "BAA350DAAE0D6159"
+					type: "structure"
+					title: "Find a Nether Reactor"
+					structure: "incendium:nether_reactor"
+				}
+			]
+			rewards: [
+				{ id: "BAB7D4DAAE1EEAAF", type: "item", item: "questsicons:epic_crate" }
+			]
+		}
 	]
 }

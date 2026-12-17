@@ -7,7 +7,7 @@
 	]
 	icon: "questsicons:icon_house"
 	group: "1C49159F2FE9E643"
-	order_index: 10
+	order_index: 11
 	default_quest_shape: "square"
 	quests: [
 		{
@@ -326,6 +326,123 @@
 			rewards: [
 				{ id: "CFC740F44C13F115", type: "item", item: "questsicons:rare_crate" }
 				{ id: "CFC73FF44C13EF62", type: "xp", xp: 200 }
+			]
+		}
+		{
+			id: "1100696A7223C404"
+			title: "Even More Decoration"
+			x: 0.0d
+			y: 4.4d
+			dependencies: ["59283AB35DE5A5BA"]
+			description: [
+				"&7Dreamcraft 1.7 adds furniture and decoration: &eDecocraft&7, &eCobbleFurnies&7, &eAdditional Lights&7, &eFactory Blocks&7, &eChimes&7, &eMacaw's Holidays&7, &eConnected Glass&7 and new paintings."
+				"&7Search JEI by mod with &e@&7 and the mod name, for example &e@decocraft&7."
+			]
+			tasks: [
+				{ id: "E950319D3BFE547B", type: "checkmark", title: "Show me the new blocks" }
+			]
+			rewards: [
+				{ id: "E9573D9D3C04878D", type: "xp", xp: 30 }
+			]
+		}
+		{
+			id: "528016CE70454F73"
+			title: "Cozy Furniture"
+			x: 2.0d
+			y: 4.4d
+			dependencies: ["1100696A7223C404"]
+			optional: true
+			description: [
+				"&7&eCobbleFurnies&7: tables, chairs, cabinets and night stands in every wood. Right-click a chair to sit down."
+			]
+			tasks: [
+				{ id: "BF06241BEA4FF37A", type: "item", item: "cobblefurnies:oak_table" }
+				{ id: "BF06251BEA4FF52D", type: "item", item: "cobblefurnies:oak_chair" }
+			]
+			rewards: [
+				{
+					id: "BF0D101BEA55F02C"
+					type: "item"
+					count: 32
+					item: "minecraft:oak_planks"
+				}
+			]
+		}
+		{
+			id: "C0064C9CC8D2758F"
+			title: "Let There Be Light"
+			x: 4.0d
+			y: 4.4d
+			dependencies: ["1100696A7223C404"]
+			optional: true
+			description: [
+				"&7&eAdditional Lights&7 turns every stone and wood into lamps, &eChimes&7 sing in the wind."
+			]
+			tasks: [
+				{ id: "53E19002D841E7EB", type: "item", item: "additional_lights:al_lamp_stone" }
+				{ id: "53E18F02D841E638", type: "item", item: "chimes:bamboo_chimes" }
+			]
+			rewards: [
+				{
+					id: "53E81C02D847417D"
+					type: "item"
+					count: 32
+					item: "minecraft:torch"
+				}
+			]
+		}
+		{
+			id: "1739D6AD2C2F04E6"
+			title: "Seamless Glass"
+			x: 6.0d
+			y: 4.4d
+			dependencies: ["1100696A7223C404"]
+			optional: true
+			description: [
+				"&7&eConnected Glass&7 makes windows without frames between the blocks, in every colour and as panes."
+			]
+			tasks: [
+				{
+					id: "9DA0D1C28100362F"
+					type: "item"
+					count: 16
+					item: "connectedglass:borderless_glass"
+				}
+			]
+			rewards: [
+				{
+					id: "9D8C4DC280EEACD9"
+					type: "item"
+					count: 32
+					item: "minecraft:sand"
+				}
+			]
+		}
+		{
+			id: "0AC4ABE1E2107214"
+			title: "Industrial Style"
+			x: 8.0d
+			y: 4.4d
+			dependencies: ["1100696A7223C404"]
+			optional: true
+			description: [
+				"&7&eFactory Blocks&7: warning stripes, pipes, circuits and metal walls for a workshop that looks like one."
+			]
+			tasks: [
+				{
+					id: "267FED199D3332B3"
+					type: "item"
+					count: 8
+					item: "factory_blocks:caution"
+				}
+			]
+			rewards: [
+				{
+					id: "2686F9199D3965C5"
+					type: "item"
+					count: 8
+					item: "minecraft:iron_ingot"
+				}
 			]
 		}
 	]

@@ -505,14 +505,20 @@ n.quest('done', '&cForged in Fire', 12, 0, [KEEPER + '"The fever cools. Now find
 # =====================================================================================================
 # Chapter 7 - The End of the Dream
 e = B.chapter('end', '&57. The End of the Dream', 'questsicons:end_lock', ['&7Find the stronghold. Face the dragon.'], STORY, 'circle')
-e.quest('eyes', '&5Eyes of Ender', 0, 0, [
+# Since 1.7 End Remastered: the portal takes 12 different special eyes, ordinary eyes of ender no longer open it or
+# find strongholds. The quest keeps its key (players who did it keep it); its task (t0) is now the first special eye.
+e.quest('eyes', '&5Eyes of the End', 0, 0, [
     KEEPER + '"The dragon is the last nightmare. It holds the Dream captive at the edge of the world."',
     '',
-    TIP + 'Craft eyes of ender from pearls and blaze powder. Throw one - it flies towards the nearest stronghold.'],
-    [item('minecraft:ender_eye', 12)], [give('minecraft:ender_pearl', 4)], deps=['nether:done'], shape='star', size=1.4, icon='minecraft:ender_eye')
-e.quest('stronghold', 'The Stronghold', 2, 0, [TIP + 'Follow the eyes and find the stronghold below ground.'],
+    TIP + 'The way to the End is sealed by &e16 special eyes&7 (&eEnd Remastered&7), hidden all over the world: in temples, fortresses, mineshafts and sunken treasure, or carried by the strongest monsters.',
+    TIP + 'The portal needs &e12 different&7 eyes. Throw a special eye and it flies towards the nearest stronghold. Ordinary eyes of ender no longer do.',
+    TIP + 'The quests below this one tell where each eye is found.'],
+    [adv('endrem:main/root', 'Find your first special eye', icon='endrem:old_eye')], [give('minecraft:ender_pearl', 4)],
+    deps=['nether:done'], shape='star', size=1.4, icon='endrem:old_eye')
+e.quest('stronghold', 'The Stronghold', 2, 0, [TIP + 'Throw a special eye and follow it to the stronghold below ground.'],
         [struct('minecraft:stronghold', 'Find the stronghold')], [crate('rare')], deps=['eyes'])
-e.quest('portal', 'The End Portal', 4, 0, [TIP + 'Fill the frame with eyes of ender and jump in. Bring blocks, food, a bow and slow-falling if you can.'],
+e.quest('portal', 'The End Portal', 4, 0, [
+    TIP + 'Fill the twelve frames with twelve different special eyes and jump in. Bring blocks, food, a bow and slow falling if you can.'],
         [dim('minecraft:the_end', 'Enter the End')], [rxp(200)], deps=['stronghold'], icon='questsicons:quest_portal_five')
 e.quest('dragon', '&5The Last Nightmare', 6, 0, [
     KEEPER + '"Now, Dreamer!"',
@@ -906,6 +912,11 @@ q.quest('done', '&eLife Made Easy', 10, 0, [TIP + 'Big chests, sorted inventorie
         [check('My base is tidy')], [crate('rare'), rxp(150)], deps=['diamond_chest', 'harvest'], shape='star', size=1.3, icon='questsicons:quest_crown')
 
 
+# Dreamcraft 1.7: the Croptopia side path and the new quests in the other chapters
+if os.path.exists(os.path.join(HERE, 'dc_quests_v17.py')):
+    exec(open(os.path.join(HERE, 'dc_quests_v17.py')).read())
+
+
 def task_icons():
     """By default the book shows wheat for advancement tasks and a spyglass for looking at a mob: use fitting icons."""
     for ch in B.chapters:
@@ -920,7 +931,7 @@ def task_icons():
 task_icons()
 
 # Story chapters first, then side paths (sidebar order).
-order = ['prologue', 'settler', 'deep', 'industry', 'power', 'nether', 'sea', 'end', 'epilogue', 'kitchen', 'builder', 'atlas', 'creatures', 'pets', 'qol']
+order = ['prologue', 'settler', 'deep', 'industry', 'power', 'nether', 'sea', 'end', 'epilogue', 'kitchen', 'croptopia', 'builder', 'atlas', 'creatures', 'pets', 'qol']
 B.chapters.sort(key=lambda ch: order.index(ch.key) if ch.key in order else 99)
 
 DATA = {'title': '&dDreamcraft &7- Quest Book', 'icon': 'questsicons:quest_book', 'default_quest_shape': 'circle',

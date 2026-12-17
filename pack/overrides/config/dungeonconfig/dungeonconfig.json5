@@ -1,0 +1,24 @@
+// Dungeon Config configuration (Dreamcraft: library of Let Me Despawn)
+// This file uses JSON5 syntax (https://json5.org/)
+{
+  // Dreamcraft: off. The button sat in the middle of the pack's own title screen (FancyMenu layout).
+  "titleScreenButton": false,
+
+  // Dreamcraft: none. No pictures or links are loaded for this settings menu.
+  "menuBackground": "none",
+
+  // How strongly the menu background is blurred, 0 for sharp
+  "menuBackgroundBlurPercent": 0,
+
+  // How much the menu background picture is darkened
+  "menuBackgroundDimPercent": 55,
+
+  // Frame rate for video and animated GIF menu backgrounds
+  "menuBackgroundFps": 30,
+
+  // Dreamcraft: none. No music tracks or links are played in this settings menu.
+  "menuMusic": "none",
+
+  // Volume of the settings menu music
+  "menuMusicVolumePercent": 30
+}

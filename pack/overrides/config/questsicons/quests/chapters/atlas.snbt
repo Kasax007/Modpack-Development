@@ -7,7 +7,7 @@
 	]
 	icon: "questsicons:icon_map"
 	group: "1C49159F2FE9E643"
-	order_index: 11
+	order_index: 12
 	default_quest_shape: "diamond"
 	quests: [
 		{
@@ -354,6 +354,123 @@
 			rewards: [
 				{ id: "0107A0222B4A6898", type: "item", item: "questsicons:epic_crate" }
 				{ id: "0107A1222B4A6A4B", type: "xp", xp: 300 }
+			]
+		}
+		{
+			id: "541117EB413845FF"
+			title: "Epic Structures"
+			x: 0.0d
+			y: 5.0d
+			dependencies: ["118061931ED412E6"]
+			optional: true
+			description: [
+				"&7Villages, jungle temples, igloos, witch huts and dungeons have grown: &eEpic Structures&7 builds them bigger and older, and &eCTOV&7 gives villages a style for every biome."
+				""
+				"&7Find an epic jungle temple."
+			]
+			tasks: [
+				{
+					id: "9CCF49AB97269FE7"
+					type: "structure"
+					title: "Find an epic jungle temple"
+					structure: "epic:epic_temple"
+				}
+			]
+			rewards: [
+				{ id: "9CBAC5AB97151691", type: "item", item: "questsicons:rare_crate" }
+			]
+		}
+		{
+			id: "800C64A3AA1E1798"
+			title: "Explorify"
+			x: 2.0d
+			y: 5.0d
+			dependencies: ["118061931ED412E6"]
+			optional: true
+			description: [
+				"&7&eExplorify&7 scatters small places over the world: campsites, watchtowers, mausoleums, guide posts and taverns."
+			]
+			tasks: [
+				{
+					id: "7770EDF17F6FB338"
+					type: "structure"
+					title: "Find an Explorify campsite"
+					structure: "explorify:campsite"
+				}
+			]
+			rewards: [
+				{ id: "778571F17F813C8E", type: "item", item: "questsicons:common_crate" }
+			]
+		}
+		{
+			id: "1162454C8CA81ABF"
+			title: "Villages Under the Sea"
+			x: 4.0d
+			y: 5.0d
+			dependencies: ["118061931ED412E6"]
+			optional: true
+			description: [
+				"&7Deep in the oceans lie &eunderwater villages&7, temples and gates. Bring water breathing."
+			]
+			tasks: [
+				{
+					id: "B4F42310548D91A8"
+					type: "structure"
+					title: "Find an underwater temple"
+					structure: "underwater_village:temple"
+				}
+			]
+			rewards: [
+				{ id: "B5082710549E417E", type: "item", item: "minecraft:potion" }
+			]
+		}
+		{
+			id: "B2BF68B0B39969CA"
+			title: "The Witch Village"
+			x: 6.0d
+			y: 5.0d
+			dependencies: ["118061931ED412E6"]
+			optional: true
+			description: [
+				"&7In swamps and mangroves hides a hostile &eWitch Village&7 (Villages&Pillages). Cauldrons bubble, and the locals do not like visitors."
+			]
+			tasks: [
+				{
+					id: "3AAAD93440017C62"
+					type: "structure"
+					title: "Find a witch village"
+					structure: "villagesandpillages:village_witch"
+				}
+			]
+			rewards: [
+				{ id: "3AB1E5344007AF74", type: "item", item: "questsicons:rare_crate" }
+			]
+		}
+		{
+			id: "E13A53A74B2D7BF3"
+			title: "Sakura Groves"
+			x: 8.0d
+			y: 5.0d
+			dependencies: ["118061931ED412E6"]
+			optional: true
+			description: [
+				"&7&ePromenade&7 adds pink sakura groves, maple forests, capybaras and ducks to the world."
+			]
+			tasks: [
+				{
+					id: "A4FE231F18D5E21A"
+					type: "biome"
+					title: "Visit a sakura grove"
+					biome: "promenade:cotton_sakura_grove"
+				}
+			]
+			rewards: [
+				{
+					id: "A5048F1F18DB054C"
+					type: "item"
+					count: 2
+					item: "minecraft:cherry_sapling"
+				}
 			]
 		}
 	]

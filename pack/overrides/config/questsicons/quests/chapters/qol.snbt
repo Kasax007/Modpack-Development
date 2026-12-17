@@ -7,7 +7,7 @@
 	]
 	icon: "upgraded-iron-chests:diamond_chest"
 	group: "1C49159F2FE9E643"
-	order_index: 14
+	order_index: 15
 	default_quest_shape: "hexagon"
 	quests: [
 		{
@@ -310,6 +310,134 @@
 			rewards: [
 				{ id: "90BBF5C7F1B5BF0C", type: "item", item: "questsicons:rare_crate" }
 				{ id: "90BBF6C7F1B5C0BF", type: "xp", xp: 150 }
+			]
+		}
+		{
+			id: "902BA9ACF0539177"
+			title: "Time in a Bottle"
+			x: 0.0d
+			y: 6.0d
+			dependencies: ["93C17F5186699551"]
+			description: [
+				"&7A &eTime in a Bottle&7 collects time while it sits in your inventory. Shift-right-click a furnace, a crop or a machine with it to make it run faster - every click doubles the speed for 30 seconds."
+			]
+			tasks: [
+				{ id: "4D5E601671CB97AD", type: "item", item: "tiab:time_in_a_bottle" }
+			]
+			rewards: [
+				{ id: "4D57D41671C63E1B", type: "xp", xp: 80 }
+			]
+		}
+		{
+			id: "272EC6CF616CB374"
+			title: "XP Tome"
+			x: 2.0d
+			y: 6.0d
+			dependencies: ["93C17F5186699551"]
+			description: [
+				"&7Sneak and right-click with an &eXP Tome&7 to store your levels in it, right-click to get them back. Handy before a risky fight."
+			]
+			tasks: [
+				{ id: "46A0E344FDB5B6EA", type: "item", item: "xpbook:xp_tome" }
+			]
+			rewards: [
+				{ id: "46A7CF44FDBBB39C", type: "xp", xp: 60 }
+			]
+		}
+		{
+			id: "4C1C40515D2AC54D"
+			title: "Crafting on a Stick"
+			x: 4.0d
+			y: 6.0d
+			dependencies: ["93C17F5186699551"]
+			description: [
+				"&7A crafting table, anvil, smithing table, loom or grindstone you can carry: right-click the stick and the screen opens anywhere."
+			]
+			tasks: [
+				{ id: "53AF57CFE22EE953", type: "item", item: "crafting_on_a_stick:crafting_table" }
+			]
+			rewards: [
+				{
+					id: "53B5E3CFE23442E5"
+					type: "item"
+					count: 16
+					item: "minecraft:stick"
+				}
+			]
+		}
+		{
+			id: "6682778ACDAAB0C1"
+			title: "Up and Down"
+			x: 6.0d
+			y: 6.0d
+			dependencies: ["93C17F5186699551"]
+			description: [
+				"&7Place two &eElevators&7 of the same colour on top of each other with air in between. Jump on the lower one to go up, sneak on the upper one to go down."
+			]
+			tasks: [
+				{
+					id: "0626272AECA9043E"
+					type: "item"
+					count: 2
+					item: "elevatorid:elevator_white"
+				}
+			]
+			rewards: [
+				{ id: "0612232AEC985468", type: "xp", xp: 40 }
+			]
+		}
+		{
+			id: "41DA3DCAACD19654"
+			title: "Totem Slot"
+			x: 8.0d
+			y: 6.0d
+			dependencies: ["93C17F5186699551"]
+			optional: true
+			description: [
+				"&7Your inventory has a slot just for a &eTotem of Undying&7. A totem there saves you without taking up your hands."
+			]
+			tasks: [
+				{ id: "7507E7EE40E5FB30", type: "item", item: "minecraft:totem_of_undying" }
+			]
+			rewards: [
+				{ id: "751C6BEE40F78486", type: "xp", xp: 100 }
+			]
+		}
+		{
+			id: "654DC0C6D4AFDD93"
+			title: "Easy Mob Farm"
+			x: 2.0d
+			y: 7.6d
+			dependencies: ["272EC6CF616CB374"]
+			optional: true
+			description: [
+				"&7Catch a mob with a &eMob Catcher&7, put the &eCapture Card&7 into a &eMob Farm&7, and it produces the mob's drops - no killing, no lag."
+			]
+			tasks: [
+				{ id: "59ED3D3592E8AF5E", type: "item", item: "easy_mob_farm:animal_plains_farm" }
+			]
+			rewards: [
+				{ id: "59D8B93592D72608", type: "item", item: "questsicons:rare_crate" }
+			]
+		}
+		{
+			id: "FFFCD9ED6E18BC57"
+			title: "Where Did I Die?"
+			x: 4.0d
+			y: 7.6d
+			dependencies: ["4C1C40515D2AC54D"]
+			optional: true
+			description: [
+				"&7Type &e/deathlog&7 to see your last 20 deaths: when, where and how. Your items lie there for five minutes."
+				"&7On the community server an admin can bring back the inventory of a death with &eDeath Backup&7."
+				""
+				"&7Tick the box when you tried it."
+			]
+			tasks: [
+				{ id: "8AE9868C413814F8", type: "checkmark", title: "I looked at my death log" }
+			]
+			rewards: [
+				{ id: "8AFE0A8C41499E4E", type: "xp", xp: 30 }
 			]
 		}
 	]

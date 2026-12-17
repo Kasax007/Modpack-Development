@@ -327,5 +327,51 @@
 				{ id: "F31809F097472857", type: "xp", xp: 150 }
 			]
 		}
+		{
+			id: "A63EE8D8A934B388"
+			title: "Chefs and Cooks"
+			x: 0.0d
+			y: 5.0d
+			dependencies: ["C95A406A7C9F21B9"]
+			optional: true
+			description: [
+				"&7&eChef's Delight&7 adds the &eChef&7 and the &eCook&7 to villages. They trade Farmer's Delight meals and ingredients. A villager becomes one when it finds a &eCooking Pot&7 or a &eSkillet&7 workstation."
+				""
+				"&7Trade with a chef or a cook."
+			]
+			tasks: [
+				{ id: "4460FE02FE47B07A", type: "checkmark", title: "I traded with a chef" }
+			]
+			rewards: [
+				{
+					id: "4467EA02FE4DAD2C"
+					type: "item"
+					count: 8
+					item: "minecraft:emerald"
+				}
+			]
+		}
+		{
+			id: "B06BE6CE3F8E163B"
+			title: "Crate Delight"
+			x: 2.0d
+			y: 5.0d
+			dependencies: ["D99F21DEEDE7056B"]
+			optional: true
+			description: [
+				"&7&eCrate Delight&7 stores nine of almost every crop and food in one block - also Croptopia's."
+			]
+			tasks: [
+				{ id: "C818377505E47DB5", type: "item", item: "cratedelight:apple_crate" }
+			]
+			rewards: [
+				{
+					id: "C8112B7505DE4AA3"
+					type: "item"
+					count: 16
+					item: "minecraft:apple"
+				}
+			]
+		}
 	]
 }
