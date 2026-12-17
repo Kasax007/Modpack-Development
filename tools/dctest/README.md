@@ -105,6 +105,12 @@ Add a check here whenever a bug reaches players: the release check is the list o
 - `-Prd=12`: render distance (simulation distance at most 12). Before every shot, `settle()` waits until all chunks
   around the player are loaded and drawn, so nothing loads in on screen.
 - `-Pnostills=1`: no landscape stills. With shaders, every window resize costs native memory.
+- Film player (TikTok v3): `-Puser=NAME` logs in as NAME (offline profile, also for `-Pscene` other than film;
+  `-Puser=DcTester` of the release check stays the game user name), `-Pskin=PNG` (64×64, wide arms) and `-Pcape=PNG`
+  dress the player in a local skin and cape.
+- Film runs: `-Pposes=FILE` (places DcShots found, see below), `-Pjpg=false` keeps PNG frames, `-Pjpgq=95` JPEG
+  quality, `-Pstep=N` draws only every N-th frame (scouts without shaders), `-Psuffix=_b` films a second take next to
+  the first, `-Psettlemax=S` caps the settle wait, `-Pcalframes=N` frames of a calibration take.
 - `-Pxmx=5G`: heap of the test client. More than 6 GB once got the process killed in the container.
 - Quest scene (`-Pscene=quests`):
   - `-Pchapters=all` (or chapter file names): one screenshot per chapter of the quest book, as a click in the chapter
@@ -122,6 +128,15 @@ Add a check here whenever a bug reaches players: the release check is the list o
 
 - `Film.java`: the Dreamcraft TikTok (castle, village, magic, mutant, kitchen, tech, raft, shark, nether, end, menu,
   questbook).
+- `DcShots.java`: the Dreamcraft TikTok v3 ("The Dream", 41 shots from the first tree to the Dream Star, with the
+  player in every picture). `name@rd` in the shot list sets a shot's render distance. Places are searched once on the
+  fixed seed `dreamcraft-film` and remembered in the poses file, so the runs with shaders go straight there (failed
+  searches are not remembered). `FilmCam` + `mixin/FreeCamMixin`: a free camera on a smoothed path, in world
+  coordinates or relative to the player.
+- Filming with shaders on the software renderer (`FilmState`, mostly ported from the Beach Craft harness): the world
+  and the player stand still while a frame is read back (`HoldWorldMixin`, `HoldPlayerMixin`), per-tick frames are
+  not drawn (`NoRenderMixin`), the shader time runs on the film clock (`IrisClockMixin`, no jitter), and Sodium
+  builds every pending section of the main and the shadow pass first (`SodiumBuildAllMixin`).
 - `BcShots.java`: the Beach Craft review, every feature of the mod. These shots are named `bc_*`, and most of them
   play on a 13×13 raft stage in the raft dimension. `sea()` moves a stage to open sea, because the raft dimension has
   big stone islands.
@@ -148,6 +163,12 @@ Add a check here whenever a bug reaches players: the release check is the list o
   them, so `KeyFix` takes the keys into the snapshot after every `CLIENT_STARTED` listener.
 - Key codes in a mod's bytecode are SDL scancodes, not GLFW codes (`new KeyMapping(name, 8, …)` is E, the vanilla
   inventory key). Read default keys from the game (`KeyMapping.getDefaultKey()`, the key dump).
+- Film shots (TikTok v3): actions in a take run at game ticks (20 per s), frames at 30 per s, so an action meant for
+  frame 90 belongs at tick 60. In portrait with FOV 80 the half width of the picture is only about 25°: a camera more
+  than about 0.35 × its distance to the side loses the player. Right after a teleport the server has not loaded the
+  chunks around yet and `level.getHeight` reads the bottom of the world there: search after `ready()` or load the
+  chunks first. `vantage()` ignores leaves, not logs, and can put the player on a trunk inside a crown (`clearing()`
+  finds open ground). Mobs for a shot are summoned after `ready()` with `NoAI`, else they wander off while it settles.
 
 ## Quest check and checklist tests (added 4.11.2026, first full run still to do)
 

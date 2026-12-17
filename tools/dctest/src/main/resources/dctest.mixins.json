@@ -2,7 +2,7 @@
   "required": true,
   "package": "net.kasax.dctest.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["NoDebugItemsMixin"],
-  "client": ["SoundLogMixin", "ScreenshotLeakMixin"],
+  "mixins": ["NoDebugItemsMixin", "HoldWorldMixin"],
+  "client": ["SoundLogMixin", "ScreenshotLeakMixin", "NoRenderMixin", "HoldPlayerMixin", "FreeCamMixin", "UserMixin", "IrisClockMixin", "SodiumBuildAllMixin", "SkinMixin"],
   "injectors": { "defaultRequire": 1 }
 }

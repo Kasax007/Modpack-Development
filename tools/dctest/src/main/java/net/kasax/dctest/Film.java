@@ -8,13 +8,30 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.world.Difficulty;
 
+import javax.imageio.IIOImage;
+import javax.imageio.ImageIO;
+import javax.imageio.ImageWriteParam;
+import javax.imageio.ImageWriter;
+import javax.imageio.stream.ImageOutputStream;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * Footage for the Dreamcraft short: every shot is filmed frame by frame in portrait (1080x1920,
  * 30 fps of game time, rendered between ticks) plus one landscape still for the descriptions.
- * Shots: -Pscene=film -Pshots=a,b,c -Pout=DIR
+ * Shots: -Pscene=film -Pshots=a,b,c -Pout=DIR; "name@24" films a shot at render distance 24.
+ *
+ * <p>Filming (since TikTok v3, ported from the Beach Craft harness): between two filmed frames the game runs its ticks
+ * without drawing (NoRenderMixin), the world stands still while a frame is read back from the GPU (HoldWorldMixin),
+ * the shader clock runs at 1/30 s per frame (IrisClockMixin), frames are saved as JPEG in the background (-Ddc.jpg,
+ * default on) and a free camera (FilmCam, FreeCamMixin) can fly around the player. Settling at a new place waits for
+ * the server's chunks first (no frames) and then lets the client mesh them (a frame at most every second).
  */
 final class Film {
     private final ClientGameTestContext ctx;
@@ -38,31 +55,191 @@ final class Film {
     }
 
     static final int RD = Integer.getInteger("dc.rd", 12);
+    /** Render distance of the current shot ("name@rd" in the shot list, else -Ddc.rd). */
+    int rd = RD;
+    /** Name of the current take: the shot spec with "@" replaced by "_r" (cal_vista@24 films into cal_vista_r24). */
+    String take = "";
+
+    void renderDistance(int r) {
+        rd = r;
+        ctx.runOnClient(mc -> {
+            mc.options.renderDistance().set(r);
+            mc.options.simulationDistance().set(Math.min(r, 12));
+            // the server sends chunks only within the view distance the client last reported (at join: dc.rd)
+            mc.options.broadcastOptions();
+        });
+        ctx.waitTicks(2);
+    }
 
     /**
-     * Waits until every chunk within the render distance is loaded on the client and all sections are built
-     * (at most {@code max} ticks, at least 40), so no half-loaded terrain shows up in a shot.
+     * Waits (at most maxSeconds) until every chunk within the render distance (minus one) is on the client and all
+     * sections are built, so no half-loaded terrain shows up in a shot. First the server generates the chunks around
+     * the player without client frames in the way (with shaders a frame takes seconds), then the client meshes and
+     * draws them with a frame at most every second.
      */
-    void settle(int max) {
-        int need = Math.max(2, RD - 1);
-        for (int i = 1; i <= max; i++) {
-            ctx.waitTick();
-            if (i >= 40 && i % 10 == 0 && ctx.computeOnClient(mc -> {
-                if (mc.level == null || mc.player == null) return true;
-                int cx = mc.player.chunkPosition().x(), cz = mc.player.chunkPosition().z();
-                for (int dx = -need; dx <= need; dx++) {
-                    for (int dz = -need; dz <= need; dz++) {
-                        if (dx * dx + dz * dz > need * need) continue;
-                        if (!mc.level.getChunkSource().hasChunk(cx + dx, cz + dz)) return false;
-                    }
+    void settle(int maxSeconds) {
+        long t0 = System.currentTimeMillis(), end = t0 + Math.max(60, maxSeconds) * 1000L;
+        FilmState.skipFrames = true;
+        int missing = -1, ticks = 0;
+        try {
+            long log = t0;
+            while (System.currentTimeMillis() < end && (missing = serverChunksMissing()) > 0) {
+                if (System.currentTimeMillis() - log > 30_000) {
+                    log = System.currentTimeMillis();
+                    PackTest.LOG.info("[dctest] settle rd {}: server still misses {} chunks after {} s ({} ticks)", rd, missing, (log - t0) / 1000, ticks);
                 }
-                return mc.levelRenderer.hasRenderedAllSections();
-            })) {
-                PackTest.LOG.info("[dctest] settled after {} ticks", i);
-                return;
+                ctx.waitTicks(20);
+                ticks += 20;
             }
+        } finally {
+            FilmState.skipFrames = false;
         }
-        PackTest.LOG.warn("[dctest] not settled after {} ticks", max);
+        long t1 = System.currentTimeMillis();
+        int drawn0 = FilmState.drawn;
+        boolean ok = false;
+        FilmState.throttleMs = 1000;
+        try {
+            ctx.waitTicks(10);
+            long log = t1;
+            while (System.currentTimeMillis() < end) {
+                if (clientReady()) {
+                    ok = true;
+                    break;
+                }
+                if (System.currentTimeMillis() - log > 30_000) {
+                    log = System.currentTimeMillis();
+                    PackTest.LOG.info("[dctest] settle rd {}: client not ready after {} s ({} frames drawn): {}", rd, (log - t1) / 1000,
+                            FilmState.drawn - drawn0, clientState());
+                }
+                ctx.waitTicks(10);
+            }
+        } finally {
+            FilmState.throttleMs = 0;
+        }
+        long t2 = System.currentTimeMillis();
+        PackTest.LOG.info("[dctest] SETTLE {} rd {}: {} s (server {} s / {} ticks{}, client {} s, {} frames drawn){} | {}", take, rd, (t2 - t0) / 1000,
+                (t1 - t0) / 1000, ticks, missing > 0 ? ", " + missing + " chunks missing" : "", (t2 - t1) / 1000, FilmState.drawn - drawn0,
+                ok ? "" : " NOT SETTLED (" + clientState() + ")", mem());
+    }
+
+    /** Number of chunks within the render distance (minus one) of the player that the server has not fully loaded. */
+    private int serverChunksMissing() {
+        int r = rd;
+        return sp.getServer().computeOnServer(server -> {
+            var pl = server.getPlayerList().getPlayers().getFirst();
+            var level = (net.minecraft.server.level.ServerLevel) pl.level();
+            int need = Math.max(2, r - 1), miss = 0;
+            int cx = pl.chunkPosition().x(), cz = pl.chunkPosition().z();
+            for (int dx = -need; dx <= need; dx++) {
+                for (int dz = -need; dz <= need; dz++) {
+                    if (dx * dx + dz * dz > need * need) continue;
+                    if (!level.getChunkSource().hasChunk(cx + dx, cz + dz)) miss++;
+                }
+            }
+            return miss;
+        });
+    }
+
+    /** Why the client is not ready yet (for the settle log): level loaded, chunks missing, Sodium's build queue. */
+    private String clientState() {
+        return ctx.computeOnClient(mc -> {
+            if (mc.level == null || mc.player == null) return "no level";
+            boolean loaded = mc.getConnection() == null || mc.getConnection().hasClientLoaded();
+            int need = Math.max(2, mc.options.getEffectiveRenderDistance() - 1), miss = 0;
+            int cx = mc.player.chunkPosition().x(), cz = mc.player.chunkPosition().z();
+            for (int dx = -need; dx <= need; dx++) {
+                for (int dz = -need; dz <= need; dz++) {
+                    if (dx * dx + dz * dz <= need * need && !mc.level.getChunkSource().hasChunk(cx + dx, cz + dz)) miss++;
+                }
+            }
+            String sodium;
+            try {
+                Class<?> c = Class.forName("net.caffeinemc.mods.sodium.client.render.SodiumWorldRenderer");
+                Object r = c.getMethod("instanceNullable").invoke(null);
+                var f = c.getDeclaredField("renderSectionManager");
+                f.setAccessible(true);
+                Object rsm = r == null ? null : f.get(r);
+                Object builder = rsm == null ? null : rsm.getClass().getMethod("getBuilder").invoke(rsm);
+                sodium = builder == null ? "no sodium renderer" : "sodium queue " + builder.getClass().getMethod("getScheduledJobCount").invoke(builder)
+                        + ", " + c.getMethod("getChunksDebugString").invoke(r);
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                sodium = "sodium ? " + e;
+            }
+            return "loaded " + loaded + ", effective rd " + mc.options.getEffectiveRenderDistance() + ", client misses " + miss
+                    + " chunks, all sections " + mc.levelRenderer.hasRenderedAllSections() + ", " + sodium;
+        });
+    }
+
+    private boolean clientReady() {
+        return ctx.computeOnClient(mc -> {
+            if (mc.level == null || mc.player == null) return true;
+            // after a dimension change the player only moves once the client has loaded the level (needs drawn frames)
+            if (mc.getConnection() != null && !mc.getConnection().hasClientLoaded()) return false;
+            int need = Math.max(2, mc.options.getEffectiveRenderDistance() - 1);
+            int cx = mc.player.chunkPosition().x(), cz = mc.player.chunkPosition().z();
+            for (int dx = -need; dx <= need; dx++) {
+                for (int dz = -need; dz <= need; dz++) {
+                    if (dx * dx + dz * dz > need * need) continue;
+                    if (!mc.level.getChunkSource().hasChunk(cx + dx, cz + dz)) return false;
+                }
+            }
+            return mc.levelRenderer.hasRenderedAllSections();
+        });
+    }
+
+    /**
+     * Dynamic FPS (in the pack) limits an unfocused window to one frame per second (and an idle one to ten). Under Xvfb
+     * the window counts as unfocused, so every tick without a drawn frame (settling, the ticks between filmed frames)
+     * waited for that limit. The film scene switches the mod off, like its toggle key does.
+     */
+    private void noDynamicFps() {
+        ctx.runOnClient(mc -> {
+            try {
+                Class<?> c = Class.forName("dynamic_fps.impl.DynamicFPSMod");
+                Object state = c.getMethod("powerState").invoke(null);
+                Object target = c.getMethod("targetFrameRate").invoke(null);
+                boolean off = (Boolean) c.getMethod("isDisabled").invoke(null);
+                if (!off) c.getMethod("toggleDisabled").invoke(null);
+                PackTest.LOG.info("[dctest] Dynamic FPS: state {}, target {} fps, was {}, now disabled = {}", state, target,
+                        off ? "off" : "on", c.getMethod("isDisabled").invoke(null));
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                PackTest.LOG.info("[dctest] Dynamic FPS not switched off: {}", e.toString());
+            }
+        });
+    }
+
+    /**
+     * Sodium's "flawless frames" (the API video recorders use): before a frame is drawn, every visible section is
+     * built, blocking. Without it Sodium only schedules as much building per drawn frame as fits in ~100 ms per worker,
+     * so with shader frames seconds apart a fresh view took many minutes to settle, and a moving camera showed holes.
+     */
+    @SuppressWarnings("unchecked")
+    private void flawlessFrames() {
+        ctx.runOnClient(mc -> {
+            try {
+                Class<?> c = Class.forName("net.caffeinemc.mods.sodium.client.util.FlawlessFrames");
+                var provider = (java.util.function.Function<String, java.util.function.Consumer<Boolean>>) c.getMethod("getProvider").invoke(null);
+                provider.apply("dctest").accept(true);
+                FilmState.buildAll = true;
+                PackTest.LOG.info("[dctest] Sodium flawless frames: {}", c.getMethod("isActive").invoke(null));
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                PackTest.LOG.info("[dctest] Sodium flawless frames not available: {}", e.toString());
+            }
+        });
+    }
+
+    /** Resident and peak memory of this JVM (from /proc) and the heap in use. */
+    static String mem() {
+        StringBuilder b = new StringBuilder();
+        try {
+            for (String l : Files.readAllLines(Path.of("/proc/self/status"))) {
+                if (l.startsWith("VmRSS") || l.startsWith("VmHWM")) b.append(l.replaceAll("\\s+", " ").replace(" kB", "")).append(" kB ");
+            }
+        } catch (IOException | RuntimeException e) {
+            b.append("no /proc ");
+        }
+        Runtime r = Runtime.getRuntime();
+        return b.append("heap ").append((r.totalMemory() - r.freeMemory()) >> 20).append('/').append(r.maxMemory() >> 20).append(" MB").toString();
     }
 
     void portrait() {
@@ -93,25 +270,132 @@ final class Film {
         ctx.runOnClient(mc -> mc.options.setCameraType(type));
     }
 
-    /** Films {@code frames} frames at 30 fps of game time into out/shot/f00000.png. */
+    /** -Ddc.jpg=false keeps the PNG frames (default: JPEG, quality -Ddc.jpgq, default 95). */
+    static final boolean JPG = !"false".equals(System.getProperty("dc.jpg"));
+    static final float JPG_Q = Integer.getInteger("dc.jpgq", 95) / 100f;
+    private final ExecutorService saver = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "dctest-jpeg");
+        t.setDaemon(true);
+        return t;
+    });
+
+    /** -Ddc.step: draw only every N-th frame of a take (scout runs without shaders, for checking the action). */
+    static final int STEP = Math.max(1, Integer.getInteger("dc.step", 1));
+
+    /** Films {@code frames} frames at 30 fps of game time into out/shot/f00000.jpg. */
     void frames(String shot, int frames, Runnable perTick) {
+        frames(shot, frames, perTick, null);
+    }
+
+    /**
+     * Films {@code frames} frames at 30 fps of game time into out/shot/f00000.jpg: frame i shows game time i/30 s
+     * after the start (ticks run between the frames without drawing, the partial tick of each frame keeps motion
+     * smooth). The world stands still while a frame is read back, the shader clock advances 1/30 s per frame, toasts
+     * are cleared before every frame and the free camera (if any) is placed right before it.
+     */
+    void frames(String shot, int frames, Runnable perTick, FilmCam cam) {
         Path dir = out.resolve(shot);
-        int tick = 0;
-        long t0 = System.nanoTime();
-        FilmSound.start(dir, 30, ctx.computeOnClient(mc -> mc.level == null ? 0L : mc.level.getGameTime()));
-        for (int i = 0; i < frames; i++) {
-            double t = i * 20.0 / 30.0;
-            int whole = (int) Math.floor(t);
-            while (tick < whole) {
-                if (perTick != null) perTick.run();
-                ctx.waitTick();
-                tick++;
-            }
-            ctx.takeScreenshot(TestScreenshotOptions.of(String.format("f%05d", i)).withDeltaTicks((float) (t - whole))
-                    .disableCounterPrefix().withDestinationDir(dir));
+        try {
+            Files.createDirectories(dir);
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
         }
-        FilmSound.stop();
-        PackTest.LOG.info("[dctest] filmed {} ({} frames, {} ms per frame)", shot, frames, (System.nanoTime() - t0) / 1_000_000 / Math.max(1, frames));
+        int tick = 0, safety0 = FilmState.readbackDraws, skipped0 = FilmState.readbackSkipped;
+        long t0 = System.nanoTime(), clock0 = FilmState.filmClock ? FilmState.irisNow + FilmState.FRAME_NANOS : System.nanoTime();
+        long min = Long.MAX_VALUE, max = 0, inTicks = 0, inShots = 0;
+        FilmSound.start(dir, 30, ctx.computeOnClient(mc -> mc.level == null ? 0L : mc.level.getGameTime()));
+        try {
+            // -Ddc.step=N (scout runs): only every N-th frame is drawn, the game time still runs at 30 fps
+            for (int i = 0; i < frames; i += STEP) {
+                long f0 = System.nanoTime();
+                double t = i * 20.0 / 30.0;
+                int whole = (int) Math.floor(t);
+                FilmState.skipFrames = true;
+                while (tick < whole) {
+                    if (perTick != null) perTick.run();
+                    ctx.waitTick();
+                    tick++;
+                }
+                long s0 = System.nanoTime();
+                inTicks += s0 - f0;
+                float delta = (float) (t - whole);
+                int fi = i;
+                ctx.runOnClient(mc -> {
+                    mc.gui.toastManager().clear();
+                    if (cam != null) cam.apply(mc, fi, frames, delta);
+                });
+                FilmState.clockNanos = clock0 + Math.round(i * 1e9 / 30);
+                // the framework draws the frame at once, then runs ticks until the GPU has copied it out: hold the
+                // world meanwhile (else every frame cost extra game ticks) and draw nothing in those ticks
+                FilmState.readbackSince = System.currentTimeMillis();
+                FilmState.readback = true;
+                FilmState.holdWorld = true;
+                Path png;
+                try {
+                    png = ctx.takeScreenshot(TestScreenshotOptions.of(String.format(Locale.ROOT, "f%05d", i)).withDeltaTicks(delta)
+                            .disableCounterPrefix().withDestinationDir(dir));
+                } finally {
+                    FilmState.holdWorld = false;
+                    FilmState.readback = false;
+                }
+                inShots += System.nanoTime() - s0;
+                save(png);
+                long df = System.nanoTime() - f0;
+                min = Math.min(min, df);
+                max = Math.max(max, df);
+                if (i % 15 == 14 || (STEP > 1 && i % 15 < STEP && i > 0)) {
+                    PackTest.LOG.info("[dctest] {}: {}/{} frames, {} ms per frame", shot, i + 1, frames, (System.nanoTime() - t0) / 1_000_000 / (i + 1));
+                }
+            }
+        } finally {
+            FilmState.skipFrames = false;
+            FilmState.clockNanos = -1;
+            if (cam != null) FilmState.freeCam = null;
+            FilmSound.stop();
+        }
+        try {
+            saver.submit(() -> {}).get();
+        } catch (Exception e) {
+            PackTest.LOG.warn("[dctest] jpeg saver: {}", e.toString());
+        }
+        int n = Math.max(1, frames);
+        PackTest.LOG.info("[dctest] FILMED {} rd {}: {} frames, {} ms per frame (min {}, max {}; ticks {} ms, screenshot {} ms, "
+                        + "{} skipped readback ticks per frame){} | {}", shot, rd, frames, (System.nanoTime() - t0) / 1_000_000 / n,
+                min / 1_000_000, max / 1_000_000, inTicks / 1_000_000 / n, inShots / 1_000_000 / n,
+                String.format(Locale.ROOT, "%.1f", (FilmState.readbackSkipped - skipped0) / (double) n),
+                FilmState.readbackDraws > safety0 ? ", readback safety drew " + (FilmState.readbackDraws - safety0) + " frames" : "", mem());
+    }
+
+    /** Converts a screenshot to JPEG in the background (and deletes the PNG) while the next frame renders. */
+    private void save(Path png) {
+        if (!JPG || png == null) return;
+        saver.submit(() -> {
+            try {
+                BufferedImage src = ImageIO.read(png.toFile());
+                int w = src.getWidth(), h = src.getHeight();
+                BufferedImage rgb = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+                int[] row = new int[w];
+                for (int y = 0; y < h; y++) {
+                    src.getRGB(0, y, w, 1, row, 0, w);
+                    rgb.setRGB(0, y, w, 1, row, 0, w);
+                }
+                String name = png.getFileName().toString();
+                Path dst = png.resolveSibling(name.substring(0, name.length() - 4) + ".jpg");
+                ImageWriter wr = ImageIO.getImageWritersByFormatName("jpeg").next();
+                ImageWriteParam prm = wr.getDefaultWriteParam();
+                prm.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
+                prm.setCompressionQuality(JPG_Q);
+                try (ImageOutputStream os = ImageIO.createImageOutputStream(dst.toFile())) {
+                    wr.setOutput(os);
+                    wr.write(null, new IIOImage(rgb, null, null), prm);
+                } finally {
+                    wr.dispose();
+                }
+                Files.delete(png);
+            } catch (Exception e) {
+                PackTest.LOG.warn("[dctest] jpeg {} failed: {}", png.getFileName(), e.toString());
+            }
+        });
     }
 
     void still(String name) {
@@ -172,6 +456,9 @@ final class Film {
             o.bobView().set(false);
             o.showAutosaveIndicator().set(false);
             o.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN);
+            // no frame cap: the vanilla AFK limit (10 fps without input) slowed every tick between filmed frames
+            o.framerateLimit().set(260);
+            o.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.MINIMIZED);
         });
         if (shots.contains("menu")) {
             portrait();
@@ -181,24 +468,41 @@ final class Film {
             ctx.waitTicks(20);
             still("menu");
         }
+        noDynamicFps();
+        flawlessFrames();
+        FilmState.irisNow = System.nanoTime();
+        FilmState.filmClock = true;
+        long w0 = System.currentTimeMillis();
+        PackTest.LOG.info("[dctest] creating the world | {}", mem());
         sp = ctx.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> {
             s.setSeed("dreamcraft-film");
             s.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE);
             s.setAllowCommands(true);
             s.setDifficulty(Difficulty.NORMAL);
         }).create();
+        PackTest.LOG.info("[dctest] WORLD created in {} s | {}", (System.currentTimeMillis() - w0) / 1000, mem());
         cmds("gamerule advance_time false", "gamerule advance_weather false", "time set 6000", "weather clear",
                 "gamerule send_command_feedback false", "gamerule show_advancement_messages false", "gamerule spawn_monsters false");
         ctx.waitTicks(40);
         hud(false);
-        for (String shot : shots) {
-            PackTest.LOG.info("[dctest] shot {}", shot);
-            cmd("time set " + TIMES.getOrDefault(shot, "6000"));
+        for (String spec : shots) {
+            int at = spec.indexOf('@');
+            String shot = at > 0 ? spec.substring(0, at) : spec;
+            take = at > 0 ? shot + "_r" + spec.substring(at + 1) : shot;
+            int r = at > 0 ? Integer.parseInt(spec.substring(at + 1)) : RD;
+            long s0 = System.currentTimeMillis();
+            PackTest.LOG.info("[dctest] shot {} (rd {}) | {}", take, r, mem());
+            if (r != rd) renderDistance(r);
+            cmd("time set " + TIMES.getOrDefault(take, TIMES.getOrDefault(shot, "6000")));
             try {
                 shot(shot);
             } catch (Exception e) {
-                PackTest.LOG.warn("[dctest] shot {} failed: {}", shot, e.toString());
+                PackTest.LOG.warn("[dctest] shot {} failed: {}", take, e.toString());
             }
+            FilmState.skipFrames = false;
+            FilmState.holdWorld = false;
+            FilmState.freeCam = null;
+            PackTest.LOG.info("[dctest] SHOT {} done in {} s | {}", take, (System.currentTimeMillis() - s0) / 1000, mem());
         }
         sp.close();
     }
@@ -207,6 +511,11 @@ final class Film {
         if (!shot.equals("magic")) {
             cmds("item replace entity @p weapon.offhand with air", "item replace entity @p armor.head with air",
                     "item replace entity @p armor.chest with air", "item replace entity @p armor.legs with air", "item replace entity @p armor.feet with air");
+        }
+        // TikTok v3 shots first: some names (questbook, kitchen, mutant) are also v2 shots below
+        if (DcShots.SHOTS.contains(shot)) {
+            new DcShots(this, ctx, sp).shot(shot);
+            return;
         }
         switch (shot) {
             case "menu" -> {
@@ -495,15 +804,81 @@ final class Film {
                 camera(CameraType.THIRD_PERSON_BACK);
                 cmd("execute at @p run kill @e[type=!player,distance=..30]");
             }
+            case "cal_vista" -> {
+                // calibration (TikTok v3): a mountain view with a free camera that rises from the player's shoulder
+                // and pulls back over the view; a second take at another render distance films the same spot
+                if (calVista == null) {
+                    cmds("execute in minecraft:overworld run tp @p 600 200 600");
+                    hands("air");
+                    for (String biome : List.of("terralith:alpine_highlands", "terralith:painted_mountains", "terralith:white_cliffs",
+                            "terralith:yellowstone", "terralith:bryce_canyon", "minecraft:jagged_peaks", "minecraft:meadow")) {
+                        if (findLand(List.of(biome), 30)) break;
+                    }
+                    peak(48);
+                    vantage(8);
+                    calVista = pose();
+                } else {
+                    pose(calVista);
+                }
+                camera(CameraType.THIRD_PERSON_BACK);
+                portrait();
+                settle(1800);
+                FilmCam cam = FilmCam.around(calVista[3]).pos(0.7, 1.9, -1.8).pos(1.6, 4.0, -5.0).pos(2.4, 7.5, -10.0)
+                        .look(0.3, 1.2, 10).look(0, -2, 30).look(0, -6, 48);
+                frames(take, CAL_FRAMES, null, cam);
+            }
+            case "cal_walk" -> {
+                // calibration: the player walks towards a camera that moves backwards in front of them (follow cam)
+                cmds("execute in minecraft:overworld run tp @p 240 200 240");
+                if (!findLand(List.of("minecraft:cherry_grove", "terralith:blooming_valley", "terralith:lavender_valley", "minecraft:flower_forest"), 3)) {
+                    findLand(FLAT, 2);
+                }
+                openYaw(0);
+                hands("air");
+                ctx.runOnClient(mc -> mc.options.autoJump().set(true));
+                double[] p = pose();
+                camera(CameraType.THIRD_PERSON_BACK);
+                portrait();
+                settle(1800);
+                FilmCam cam = FilmCam.around(p[3]).pos(-1.9, 1.1, 4.4).pos(-1.5, 1.3, 3.4).lookPlayer(1.15);
+                ctx.getInput().holdKey(o -> o.keyUp);
+                try {
+                    frames(take, CAL_FRAMES, null, cam);
+                } finally {
+                    ctx.getInput().releaseKey(o -> o.keyUp);
+                }
+            }
             default -> {
-                if (shot.startsWith("bc_")) new BcShots(this, ctx, sp).shot(shot);
+                if (DcShots.SHOTS.contains(shot)) new DcShots(this, ctx, sp).shot(shot);
+                else if (shot.startsWith("bc_")) new BcShots(this, ctx, sp).shot(shot);
                 else PackTest.LOG.warn("[dctest] unknown shot {}", shot);
             }
         }
     }
 
+    /** Frames of a calibration take (-Ddc.calframes, default 60 = 2 s). */
+    static final int CAL_FRAMES = Integer.getInteger("dc.calframes", 60);
+    private double[] calVista;
+
+    /** The player's position and look {x, y, z, yaw, pitch} on the server. */
+    double[] pose() {
+        return sp.getServer().computeOnServer(server -> {
+            var p = server.getPlayerList().getPlayers().getFirst();
+            return new double[]{p.getX(), p.getY(), p.getZ(), p.getYRot(), p.getXRot()};
+        });
+    }
+
+    /** Puts the player back at a pose from {@link #pose()} (same dimension). */
+    void pose(double[] a) {
+        sp.getServer().runOnServer(server -> {
+            var p = server.getPlayerList().getPlayers().getFirst();
+            p.teleportTo((net.minecraft.server.level.ServerLevel) p.level(), a[0], a[1], a[2], java.util.Set.of(), (float) a[3], (float) a[4], true);
+        });
+        ctx.waitTicks(10);
+    }
+
     /** Creative flight on or off, so the camera can hang in the air for aerial shots. */
-    private void fly(boolean on) {
+    void fly(boolean on) {
         sp.getServer().runOnServer(server -> {
             var p = server.getPlayerList().getPlayers().getFirst();
             p.getAbilities().flying = on;
@@ -518,7 +893,7 @@ final class Film {
     }
 
     /** Turns the player towards the direction with the most free space at eye level (caves, the Nether). */
-    private void openYaw(float pitch) {
+    void openYaw(float pitch) {
         sp.getServer().runOnServer(server -> {
             var p = server.getPlayerList().getPlayers().getFirst();
             var level = (net.minecraft.server.level.ServerLevel) p.level();
@@ -553,7 +928,7 @@ final class Film {
     }
 
     /** Moves the player to the highest dry point within {@code radius} blocks (generator heights, overworld). */
-    private void peak(int radius) {
+    void peak(int radius) {
         Object pos = sp.getServer().computeOnServer(server -> {
             var p = server.getPlayerList().getPlayers().getFirst();
             var level = server.overworld();
@@ -584,7 +959,7 @@ final class Film {
     }
 
     /** Puts the player on the highest spot within 4 blocks, facing the most open direction (overworld / end). */
-    private void vantage(float pitch) {
+    void vantage(float pitch) {
         sp.getServer().runOnServer(server -> {
             var p = server.getPlayerList().getPlayers().getFirst();
             var level = (net.minecraft.server.level.ServerLevel) p.level();
@@ -677,11 +1052,11 @@ final class Film {
     }
 
     /** Moves the player to the nearest biome and onto its surface (overworld). */
-    private void spread(String biome) {
+    void spread(String biome) {
         spreadIn("minecraft:overworld", biome);
     }
 
-    private boolean spreadIn(String dim, String biome) {
+    boolean spreadIn(String dim, String biome) {
         // locate the biome from where the player is, then teleport onto the ground there
         Object pos = sp.getServer().computeOnServer(server -> {
             var p = server.getPlayerList().getPlayers().getFirst();

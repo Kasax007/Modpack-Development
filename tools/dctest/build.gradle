@@ -52,6 +52,16 @@ loom {
 			if (project.hasProperty('qkept')) vmArg "-Ddc.qkept=${project.property('qkept')}"
 			if (project.hasProperty('datapack')) vmArg "-Ddc.datapack=${project.property('datapack')}"
 			if (project.hasProperty('console')) vmArg "-Ddc.console=true"
+			if (project.hasProperty('user')) vmArg "-Ddc.user=${project.property('user')}"
+			if (project.hasProperty('calframes')) vmArg "-Ddc.calframes=${project.property('calframes')}"
+			if (project.hasProperty('jpg')) vmArg "-Ddc.jpg=${project.property('jpg')}"
+			if (project.hasProperty('jpgq')) vmArg "-Ddc.jpgq=${project.property('jpgq')}"
+			if (project.hasProperty('skin')) vmArg "-Ddc.skin=${project.property('skin')}"
+			if (project.hasProperty('cape')) vmArg "-Ddc.cape=${project.property('cape')}"
+			if (project.hasProperty('poses')) vmArg "-Ddc.poses=${project.property('poses')}"
+			if (project.hasProperty('step')) vmArg "-Ddc.step=${project.property('step')}"
+			if (project.hasProperty('suffix')) vmArg "-Ddc.suffix=${project.property('suffix')}"
+			if (project.hasProperty('settlemax')) vmArg "-Ddc.settlemax=${project.property('settlemax')}"
 		}
 	}
 }
