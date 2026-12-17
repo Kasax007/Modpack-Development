@@ -1,0 +1,342 @@
+#!/usr/bin/env python3
+"""server_update.py SERVER-ID VERSION SERVER-PACK.zip STEP [--snap DIR] [--dry]
+
+Moves the Dreamcraft Community Server on Bisect Hosting to a new pack version through Bisect's modpack catalog
+(jar 3770, "Dreamcraft 26.3 Fabric"). Bisect builds its catalog entry from the server pack that is marked on
+CurseForge, usually 25 to 30 minutes after the marking (V1.6.12: 2 hours). Uses tools/bisecthosting.py.
+
+  check     catalog version, server state, players online, is_installing, start jar, the newest daily backups
+  snapshot  saves server.properties, the mods list and the folder lists to DIR (default ./server-snapshot-VERSION)
+  install   only when the catalog shows VERSION, the snapshot exists and nobody is online: stops the server, zips
+            the world into /sicherung-vor-VERSION, installs the catalog jar with {"type": "update"} and waits until
+            Bisect is done: is_installing is false, the start jar (SERVER_JARFILE) exists, the mods folder has not
+            changed for a minute
+  align     mods exactly as in the server pack, compared by URL-decoded name; Bisect's .disabled ones on again; files
+            that are not in the pack go to /alte-mods-vor-VERSION; old CF_*.jar start jars too, never the current
+            one; server.properties from the snapshot; the community settings (SETTINGS below) again. --dry only
+            prints what it would do.
+  start     starts the server and waits for a NEW logs/latest.log with "Done"; prints errors and the mod count
+  all       install, align, start. When align or start fails, it still tries to start the server, so it is not
+            left offline.
+
+Lessons of the V1.6.12 update (17.12.2026), all handled here:
+  - Bisect reports a running modpack install in attributes.is_installing, not in attributes.status. The first try
+    started aligning 23 s after the install call, while Bisect was still installing, and the server did not start.
+    A clean install takes about 30 s.
+  - Bisect has written jar names URL-encoded before ('+' as %2b, ' ' as %20). Names are compared decoded.
+  - The install sets SERVER_JARFILE to the new start jar (CF_Dreamcraft263_<version>.jar, 617 bytes); it must stay.
+  - The install writes the pack's configs over the server's: everything in SETTINGS is written again.
+  - A start counts only with a new latest.log: the old log still holds the last "Done".
+Never wipe, reset or delete on the server without the user's explicit consent; this script only moves files.
+"""
+import json, os, re, sys, time, zipfile
+from urllib.parse import unquote
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '..'))
+import bisecthosting as bh  # noqa: E402
+
+JAR = 3770
+CATALOG_NAME = 'Dreamcraft'
+
+
+def log(*a):
+    print(time.strftime('%H:%M:%S', time.gmtime()), *a, flush=True)
+
+
+# --- community settings that live outside the server pack (see README.md) --------------------------------------------
+
+def _set_lines(text, pairs):
+    """pairs: (regex for 'key = value' or 'key=value' lines, replacement value); returns (new text, changes, missing)."""
+    changes, missing = [], []
+    for key, sep, value in pairs:
+        pat = re.compile(r'(?m)^(\s*' + re.escape(key) + r'\s*' + re.escape(sep.strip()) + r'\s*)(.*?)\s*$')
+        m = pat.search(text)
+        if not m:
+            missing.append(key)
+            continue
+        if m.group(2) != value:
+            changes.append(f'{key}: {m.group(2)} -> {value}')
+            text = text[:m.start()] + m.group(1) + value + text[m.end():]
+    return text, changes, missing
+
+
+SETTINGS = [
+    # (server path, list of (key, separator, value)) - values as the files write them
+    ('/config/chunkloaders-common.toml', [('maxLoadedChunksPerPlayer', ' = ', '100'), ('inactivityTimeout', ' = ', '4320')]),
+    ('/config/voicechat/voicechat-server.properties', [('port', '=', '25566')]),
+    ('/world/serverconfig/openpartiesandclaims-server-claim-config.toml',
+     [('playersByPlayers', ' = ', 'false'), ('naturalSpawnHostile', ' = ', 'false')]),
+]
+
+
+def apply_settings(sid, dry):
+    for path, pairs in SETTINGS:
+        try:
+            text = bh.read(sid, path)
+        except Exception as e:
+            log('settings: cannot read', path, str(e)[:100])
+            continue
+        new, changes, missing = _set_lines(text, pairs)
+        if missing:
+            log('settings:', path, 'has no line for', missing)
+        if changes:
+            log('settings:', path, changes, '(dry run)' if dry else '')
+            if not dry:
+                bh.write(sid, path, new)
+    want = open(os.path.join(HERE, 'servercore-config.yml')).read()
+    try:
+        have = bh.read(sid, '/config/servercore/config.yml')
+    except Exception:
+        have = ''
+    # ServerCore rewrites the file with its comments on start: compare the dynamic settings only
+    if _servercore_values(have) != _servercore_values(want):
+        log('settings: ServerCore community config', '(dry run)' if dry else 'written')
+        if not dry:
+            bh.mkdir(sid, '/config/servercore')
+            bh.write(sid, '/config/servercore/config.yml', want)
+
+
+def _servercore_values(text):
+    """The dynamic settings in their order and the default values, without comments."""
+    text = '\n'.join(line for line in text.splitlines() if not line.lstrip().startswith('#'))
+    return (re.findall(r"setting: '?(\w+)'?\s+max: (\d+)\s+min: (\d+)", text),
+            sorted(re.findall(r'(?m)^\s+(MOBCAP_PERCENTAGE|CHUNK_TICK_DISTANCE): (\d+)', text)))
+
+
+# --- panel helpers ------------------------------------------------------------------------------------------------------
+
+class Server:
+    def __init__(self, sid, version, zip_path, snap):
+        self.sid, self.version, self.zip, self.snap = sid, version, zip_path, snap
+        self.old = f'/alte-mods-vor-{version}'
+
+    def state(self):
+        return bh.get(f'/servers/{self.sid}/resources')['attributes']['current_state']
+
+    def attrs(self):
+        return bh.get(f'/servers/{self.sid}')['attributes']
+
+    def catalog(self):
+        st, txt = bh.call('GET', f'/servers/{self.sid}/minecraft/jars?name={CATALOG_NAME}&fuzzy=1&per_page=10')
+        for x in json.loads(txt).get('data', []):
+            if str(x['attributes']['id']) == str(JAR):
+                return x['attributes']
+        return None
+
+    def jarfile(self):
+        st, txt = bh.call('GET', f'/servers/{self.sid}/startup')
+        for v in json.loads(txt).get('data', []):
+            a = v.get('attributes', v)
+            if a.get('env_variable') == 'SERVER_JARFILE':
+                return a.get('server_value')
+        return None
+
+    def files(self, path):
+        return [(n, sz, t) for n, f, sz, t in bh.ls(self.sid, path) if f]
+
+    def rename(self, frm, to):
+        st, txt = bh.call('PUT', f'/servers/{self.sid}/files/rename', {'root': '/', 'files': [{'from': frm, 'to': to}]})
+        if st not in (200, 204):
+            raise RuntimeError(f'rename {frm} -> {to}: {st} {txt[:200]}')
+
+    def players_online(self):
+        """Asks the server with /list; None when the server is off or does not answer."""
+        if self.state() != 'running':
+            return None
+        mark = len(bh.read(self.sid, '/logs/latest.log'))
+        bh.call('POST', f'/servers/{self.sid}/command', {'command': 'list'})
+        time.sleep(4)
+        m = re.search(r'There are (\d+) of a max', bh.read(self.sid, '/logs/latest.log')[mark:])
+        return int(m.group(1)) if m else None
+
+    def pack_mods(self):
+        z = zipfile.ZipFile(self.zip)
+        return {os.path.basename(n) for n in z.namelist() if '/mods/' in n and n.endswith('.jar')}
+
+    # --- steps ----------------------------------------------------------------------------------------------------------
+
+    def check(self):
+        a = self.catalog()
+        log('catalog:', a and a['name'], a and a['modpack_version'], 'updated', a and a['updated_at'])
+        at = self.attrs()
+        jf = self.jarfile()
+        root = {n for n, *_ in self.files('/')}
+        log('server:', self.state(), '| players online:', self.players_online(), '| is_installing:',
+            at.get('is_installing'), '| start jar:', jf, 'present' if jf in root else 'MISSING')
+        st, txt = bh.call('GET', f'/servers/{self.sid}/dailybackups')
+        for b in json.loads(txt).get('data', [])[:3]:
+            log('backup:', json.dumps(b.get('attributes', b))[:200])
+
+    def snapshot(self):
+        os.makedirs(self.snap, exist_ok=True)
+        open(f'{self.snap}/server.properties', 'w').write(bh.read(self.sid, '/server.properties'))
+        json.dump(bh.ls(self.sid, '/mods'), open(f'{self.snap}/mods.json', 'w'), indent=0)
+        json.dump({'world/datapacks': bh.ls(self.sid, '/world/datapacks'), 'wover-packs': bh.ls(self.sid, '/wover-packs'),
+                   'root': bh.ls(self.sid, '/')}, open(f'{self.snap}/folders.json', 'w'), indent=0)
+        log('snapshot ->', self.snap)
+
+    def backup(self):
+        """The world as a zip on the server, in /sicherung-vor-VERSION."""
+        import urllib.request
+        if self.state() != 'offline':
+            sys.exit('STOP: the server runs')
+        before = {n for n, *_ in bh.ls(self.sid, '/')}
+        req = urllib.request.Request(bh.BASE + f'/servers/{self.sid}/files/compress', method='POST', headers=bh.HEAD,
+                                     data=json.dumps({'root': '/', 'files': ['world']}).encode())
+        try:
+            with urllib.request.urlopen(req, timeout=1200) as r:
+                log('compress world:', r.status)
+        except Exception as e:
+            log('compress world: no answer yet', str(e)[:120])
+        name, last = None, -1
+        for _ in range(120):
+            new = [(n, sz) for n, f, sz, _ in bh.ls(self.sid, '/') if f and n.startswith('archive-') and n not in before]
+            if new:
+                name, size = new[0]
+                if size == last and size > 0:
+                    break
+                last = size
+            time.sleep(15)
+        if not name or last < 500e6:
+            sys.exit(f'STOP: no world archive ({name}, {last} bytes)')
+        bh.mkdir(self.sid, f'/sicherung-vor-{self.version}')
+        self.rename(name, f'sicherung-vor-{self.version}/world-{name}')
+        log(f'world archive: /sicherung-vor-{self.version}/world-{name}, {last / 2**30:.2f} GB')
+
+    def install(self):
+        a = self.catalog()
+        if not a or a['modpack_version'] != self.version:
+            sys.exit(f'STOP: catalog at {a and a["modpack_version"]}, not {self.version}')
+        if not os.path.exists(f'{self.snap}/server.properties'):
+            sys.exit(f'STOP: no snapshot in {self.snap} (run "snapshot" first)')
+        n = self.players_online()
+        if n:
+            sys.exit(f'STOP: {n} players online')
+        if self.state() != 'offline':
+            log('stop:', bh.call('POST', f'/servers/{self.sid}/power', {'signal': 'stop'})[0])
+            for _ in range(60):
+                time.sleep(5)
+                if self.state() == 'offline':
+                    break
+        if self.state() != 'offline':
+            sys.exit('STOP: the server did not stop')
+        self.backup()
+        st, txt = bh.call('POST', f'/servers/{self.sid}/minecraft/jars/{JAR}/install', {'type': 'update'})
+        log('install (update, on top):', st, txt[:200])
+        if st not in (200, 202, 204):
+            sys.exit('STOP: install refused')
+        t0, last, since, seen = time.time(), None, time.time(), False
+        while time.time() - t0 < 25 * 60:
+            time.sleep(10)
+            try:
+                inst = self.attrs().get('is_installing')
+                jf = self.jarfile()
+                root = {n for n, *_ in self.files('/')}
+                ms = self.files('/mods')
+            except Exception as e:   # the file list answers 409 while Bisect installs
+                log('waiting:', str(e)[:100])
+                continue
+            seen |= bool(inst)
+            now = (inst, jf, jf in root, len(ms), max((t for *_, t in ms), default=None))
+            if now != last:
+                log('is_installing', inst, '| start jar', jf, 'present' if jf in root else 'missing', '| mods', now[3],
+                    '| newest', now[4])
+                last, since = now, time.time()
+            if not inst and jf in root and time.time() - since >= 60:
+                log(f'install finished after {time.time() - t0:.0f} s (is_installing seen: {seen})')
+                return
+        sys.exit('STOP: the install did not finish in 25 minutes')
+
+    def align(self, dry=False):
+        if not dry and self.state() != 'offline':
+            sys.exit('STOP: the server runs')
+        if self.attrs().get('is_installing'):
+            sys.exit('STOP: Bisect is still installing')
+        jf = self.jarfile()
+        root = self.files('/')
+        if jf not in {n for n, *_ in root}:
+            sys.exit(f'STOP: start jar {jf} missing')
+        want = self.pack_mods()
+        if not dry:
+            bh.mkdir(self.sid, self.old)
+        have, moves = {}, []
+        for n, sz, t in self.files('/mods'):
+            base = re.sub(r'(\.disabled)+$', '', unquote(n))
+            if base in want and base not in have:
+                have[base] = n
+                if n != base:
+                    moves.append((f'mods/{n}', f'mods/{base}'))
+            else:
+                moves.append((f'mods/{n}', f'{self.old[1:]}/{n}'))
+        for n, sz, t in root:
+            if n.startswith('CF_') and n.endswith('.jar') and n != jf:
+                moves.append((n, f'{self.old[1:]}/{n}'))
+        for frm, to in moves:
+            log('move' + (' (dry run)' if dry else ''), frm, '->', to)
+            if not dry:
+                self.rename(frm, to)
+        missing = sorted(want - set(have))
+        log(f'mods: {len(have)} of {len(want)} from the server pack, missing {missing}')
+        now = bh.read(self.sid, '/server.properties')
+        before = open(f'{self.snap}/server.properties').read()
+        if now.strip() != before.strip():
+            log('server.properties: back to the snapshot', '(dry run)' if dry else '')
+            if not dry:
+                bh.write(self.sid, '/server.properties', before)
+        apply_settings(self.sid, dry)
+        if missing:
+            sys.exit(f'STOP: {len(missing)} mods of the server pack are missing')
+
+    def start(self):
+        try:
+            first = bh.read(self.sid, '/logs/latest.log').splitlines()[:1]
+        except Exception:
+            first = None
+        if self.state() == 'offline':
+            log('start:', bh.call('POST', f'/servers/{self.sid}/power', {'signal': 'start'})[0])
+        t0, text = time.time(), ''
+        while time.time() - t0 < 900:
+            time.sleep(10)
+            try:
+                text = bh.read(self.sid, '/logs/latest.log')
+            except Exception:
+                continue
+            if text.splitlines()[:1] != first and 'Done (' in text:
+                break
+            if time.time() - t0 > 90 and self.state() == 'offline':
+                break
+        new = text.splitlines()[:1] != first
+        m = re.search(r'Done \(([\d.]+)s\)', text) if new else None
+        log('state', self.state(), '| new log', new, '| Done', m and m.group(1), 's | mods',
+            re.findall(r'Loading (\d+) mods', text) if new else None)
+        if new:
+            for line in text.splitlines():
+                if '/ERROR]' in line or 'Missing data pack' in line:
+                    log('  ', line[:240])
+        if not m:
+            sys.exit('STOP: the server did not come up')
+
+    def all(self):
+        self.install()
+        try:
+            self.align()
+        except SystemExit as e:
+            log('align:', e, '- starting the server anyway')
+        self.start()
+
+
+def main(argv):
+    if len(argv) < 5:
+        sys.exit(__doc__)
+    sid, version, zip_path, step = argv[1:5]
+    snap = argv[argv.index('--snap') + 1] if '--snap' in argv else f'./server-snapshot-{version}'
+    s = Server(sid, version, zip_path, snap)
+    if step == 'align':
+        s.align(dry='--dry' in argv)
+    else:
+        getattr(s, step)()
+
+
+if __name__ == '__main__':
+    main(sys.argv)

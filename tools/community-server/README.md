@@ -3,6 +3,30 @@
 Files for the Dreamcraft Community Server on Bisect Hosting. They are not part of the server pack.
 `tools/bisecthosting.py` talks to the panel: `log` reads the console and `push` uploads a folder.
 
+## `server_update.py` (the server to a new pack version)
+
+Bisect builds its catalog entry "Dreamcraft 26.3 Fabric" (jar 3770) from the server pack that is marked on CurseForge,
+usually 25 to 30 minutes after the marking (V1.6.12: almost 2 hours). Then:
+
+```
+Z="Dreamcraft 26.3 V1.6.13 Server Pack.zip"
+python3 tools/community-server/server_update.py cea4ac7f 1.6.13 "$Z" check      # catalog, players, start jar, backups
+python3 tools/community-server/server_update.py cea4ac7f 1.6.13 "$Z" snapshot   # before the update
+python3 tools/community-server/server_update.py cea4ac7f 1.6.13 "$Z" all        # backup, install, align, start
+```
+
+`all` stops the server only when nobody is online and the catalog shows the version. It zips the world into
+`/sicherung-vor-<version>`, installs with `{"type": "update"}` and waits until Bisect is done (`is_installing` false,
+start jar present, mods unchanged for a minute; about 30 s). Then it aligns the mods to the server pack by URL-decoded
+name (extra files go to `/alte-mods-vor-<version>`), writes `server.properties` from the snapshot and the community
+settings again (the install overwrites configs: Chunk Loaders 100 / 4320, voice chat port 25566, the OPAC server-claim
+config, ServerCore), and starts the server. `align --dry` shows what it would do.
+
+What went wrong on 17.12.2026 (V1.6.12) and is handled now: the first script waited on `status` instead of
+`is_installing`, aligned while Bisect was still installing, compared undecoded names (`%2b`) and moved the new start jar
+`CF_Dreamcraft263_<version>.jar` away. The server did not start until a second install and a correct align (about
+10 minutes offline).
+
 ## `dreamcraft-server-ads/` (data pack)
 
 Every 45 minutes the server writes one chat line:
