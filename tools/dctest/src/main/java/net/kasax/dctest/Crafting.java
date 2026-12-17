@@ -173,7 +173,12 @@ final class Crafting {
     /** Logs without a recipe of their own, on purpose. */
     private static final java.util.Map<String, String> BY_DESIGN = java.util.Map.of(
             "betternether:gloomwood_transition_log", "crafted together with a gloomwood log",
-            "betternether:gloomwood_transition_stripped_log", "crafted together with a stripped gloomwood log");
+            "betternether:gloomwood_transition_stripped_log", "crafted together with a stripped gloomwood log",
+            // Croptopia (Dreamcraft 1.7): the cinnamon tree is a spice tree, an axe strips the log and gives cinnamon
+            "croptopia:cinnamon_log", "Croptopia: strip it with an axe for cinnamon (no planks recipe in the mod)",
+            "croptopia:stripped_cinnamon_log", "Croptopia: stripped cinnamon log, no planks recipe in the mod",
+            "croptopia:cinnamon_wood", "Croptopia: cinnamon wood, no planks recipe in the mod",
+            "croptopia:stripped_cinnamon_wood", "Croptopia: stripped cinnamon wood, no planks recipe in the mod");
 
     private static List<ItemStack> candidates(net.minecraft.world.item.crafting.Ingredient i) {
         List<ItemStack> out = i.items().limit(6).map(h -> new ItemStack(h.value())).collect(java.util.stream.Collectors.toList());

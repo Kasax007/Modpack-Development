@@ -249,7 +249,8 @@ public class NewMods {
     }
 
     static void run(ClientGameTestContext ctx) {
-        ClientReceiveMessageEvents.GAME.register((msg, overlay) -> { if (!overlay) CHAT.add(msg.getString()); });
+        // action-bar messages count too, marked (FastRTP, for example, says "Please wait ..." there)
+        ClientReceiveMessageEvents.GAME.register((msg, overlay) -> CHAT.add(overlay ? "[action bar] " + msg.getString() : msg.getString()));
         JsonObject plan;
         try {
             plan = JsonParser.parseString(Files.readString(Path.of(System.getProperty("dc.plan")))).getAsJsonObject();
