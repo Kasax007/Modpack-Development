@@ -52,4 +52,6 @@ everything you built and collected stays.**
   - **For admins:** /view inv and /view echest (see a player's inventory and ender chest), /vanish, /deathbackup to
     give back the inventory a player had when they died, /spark tps and /ledger. The README of the server pack lists
     every command for players and admins.
+  - The server pack leaves out the mods that only work on the client (menus, loading screens, animations, visual
+    effects) and WorldEdit. Players keep all of them in the client pack.
 - **Mod updates:** Collective, Farmer's Delight Refabricated, Fusion, SuperMartijn642's Core Lib and Trash Cans.
