@@ -213,12 +213,16 @@ public class NewMods {
             check(st.has("name") ? st.get("name").getAsString() : "settings screen of " + id,
                 !res[0].equals("null") && !res[0].startsWith("error") && open.equals(res[0]), res[0] + " / open: " + open);
         } else if (st.has("dist")) {
-            // [x, z, min, max]: the player's horizontal distance from x/z lies between min and max (no commands needed)
+            // [x, z, min, max]: the player's horizontal distance from x/z lies between min and max (no commands needed);
+            // "metric": "square" takes the larger of |dx| and |dz|, for places picked per axis (FastRTP) instead of in a circle
             JsonArray a = st.getAsJsonArray("dist");
+            boolean square = st.has("metric") && "square".equals(st.get("metric").getAsString());
             double[] p = ctx.computeOnClient(mc -> new double[]{mc.player.getX(), mc.player.getY(), mc.player.getZ()});
-            double d = Math.hypot(p[0] - a.get(0).getAsDouble(), p[2] - a.get(1).getAsDouble());
+            double dx = Math.abs(p[0] - a.get(0).getAsDouble()), dz = Math.abs(p[2] - a.get(1).getAsDouble());
+            double d = square ? Math.max(dx, dz) : Math.hypot(dx, dz);
             check(st.has("name") ? st.get("name").getAsString() : "distance", d >= a.get(2).getAsDouble() && d <= a.get(3).getAsDouble(),
-                String.format("at %.1f %.1f %.1f, %.0f blocks from %s %s", p[0], p[1], p[2], d, a.get(0), a.get(1)));
+                String.format("at %.1f %.1f %.1f, %.0f blocks from %s %s%s", p[0], p[1], p[2], d, a.get(0), a.get(1),
+                    square ? " (the larger of x and z)" : ""));
         } else if (st.has("log")) {
             log("{}", st.get("log").getAsString());
         }
