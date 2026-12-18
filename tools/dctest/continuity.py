@@ -632,6 +632,12 @@ CANARY_X, CANARY_Z = 20000, 20000     # far from spawn: not loaded until the che
 CANARY_BLOCK_Y, CANARY_CHEST_Y = 300, 304
 SKIP_BLOCKS = {'minecraft:air', 'minecraft:cave_air', 'minecraft:void_air', 'minecraft:moving_piston'}
 SKIP_ITEMS = {'minecraft:air'}
+# Decocraft repairs the footprint of every piece of furniture when its chunk loads (DecoFootprintRepair.onChunkLoad):
+# its blocks, set one by one next to each other without their filler blocks, get fillers laid into their neighbours,
+# and a sink then rests on a filler that leads back to it (StackOverflowError, or the server hangs at "Preparing spawn
+# area"; release check of V1.7.1, 18.12.2026). The canary keeps their items in the chests; the registry check keeps
+# their block ids.
+SKIP_BLOCK_NAMESPACES = ('decocraft:',)
 
 
 PROBE = 'dc_canary_probe'
@@ -643,7 +649,8 @@ PROBE_CONTROL = f'Failed to load function {PROBE}:control'              # its id
 def canary_ids(reg, skip=frozenset()):
     """The blocks and items of the canary: everything in the registry dump but air, the moving piston and skip
     ({'block:mod:id' or 'item:mod:id'}: what the server does not know, see canary_probe)."""
-    blocks = [b for b in reg.get('block', []) if b not in SKIP_BLOCKS and f'block:{b}' not in skip]
+    blocks = [b for b in reg.get('block', []) if b not in SKIP_BLOCKS and f'block:{b}' not in skip
+              and not b.startswith(SKIP_BLOCK_NAMESPACES)]
     items = [i for i in sorted(reg['items']) if i not in SKIP_ITEMS and f'item:{i}' not in skip]
     return blocks, items
 
