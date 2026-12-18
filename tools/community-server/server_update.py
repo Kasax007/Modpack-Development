@@ -21,6 +21,8 @@ CurseForge, usually 25 to 30 minutes after the marking (V1.6.12: 2 hours). Uses 
             10, 5, 2 and 1 minutes before) and then updates with the players on it: stopping the server disconnects
             them (author 18.12.2026: "wenn ... niemand da ist oder sonst mit einem 30-Minuten-Timer das ankündigen").
   announce  only the countdown (N minutes, default 30)
+  settings  only the community settings (SETTINGS below), also while the server runs; all() runs it after the start
+            again, because the install removes configs the pack does not have and the mods write their defaults
 
 Lessons of the V1.6.12 update (17.12.2026), all handled here:
   - Bisect reports a running modpack install in attributes.is_installing, not in attributes.status. The first try
@@ -73,12 +75,25 @@ SETTINGS = [
 ]
 
 
+def _read_retry(sid, path, tries=3):
+    """Reads a server file, retrying briefly. The panel answers 400 DaemonConnectionException for a file that is not
+    there, too: Bisect's update replaces config/ with the pack's, so a config the pack does not have (chunk loaders) is
+    missing until the mod writes its defaults on start. That is why all() applies the settings again after the start."""
+    for i in range(tries):
+        try:
+            return bh.read(sid, path)
+        except Exception as e:
+            err = e
+            time.sleep(3 * (i + 1))
+    raise err
+
+
 def apply_settings(sid, dry):
     for path, pairs in SETTINGS:
         try:
-            text = bh.read(sid, path)
+            text = _read_retry(sid, path)
         except Exception as e:
-            log('settings: cannot read', path, str(e)[:100])
+            log('settings: NOT CHECKED, cannot read', path, str(e)[:100], '- run "align" or apply_settings again')
             continue
         new, changes, missing = _set_lines(text, pairs)
         if missing:
@@ -362,6 +377,10 @@ class Server:
         except SystemExit as e:
             log('align:', e, '- starting the server anyway')
         self.start()
+        # configs the install removed exist again now (the mods write their defaults on start); Chunk Loaders reads
+        # its file again when it changes (SuperMartijn642's config lib watches it), so no restart is needed
+        log('settings after the start:')
+        apply_settings(self.sid, False)
 
 
 def main(argv):
@@ -377,6 +396,8 @@ def main(argv):
         s.all(announce)
     elif step == 'announce':
         s.announce(announce or 30)
+    elif step == 'settings':
+        apply_settings(sid, '--dry' in argv)
     else:
         getattr(s, step)()
 
