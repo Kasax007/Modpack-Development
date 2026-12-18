@@ -1,7 +1,7 @@
 """release_check.py - the Dreamcraft release check. Run it on the finished zips before every upload.
 
     python3 tools/dctest/release_check.py --client-zip C.zip --server-zip S.zip --jars DIR [--out DIR]
-            [--baseline DIR | --no-baseline] [--only static,world,crafting,cooking,crates,keys,server] [--lock FILE]
+            [--baseline DIR | --no-baseline] [--only static,world,crafting,cooking,crates,keys,rejoin,server] (rejoin_server: only the server part of rejoin) [--lock FILE]
     python3 tools/dctest/release_check.py --promote OUT      after the upload: OUT/baseline becomes the last release
 
 What is checked (one FAIL = no upload):
@@ -48,7 +48,7 @@ What is checked (one FAIL = no upload):
 Needs Java 25, Xvfb and Mesa EGL (see README). One game JVM at a time: the script holds the lock file (--lock,
 default $SP/ref/build.lock) for the whole run. A full run takes about 50 minutes.
 """
-import argparse, fcntl, gzip, json, os, re, shutil, signal, subprocess, sys, tarfile, time, zipfile
+import argparse, atexit, fcntl, gzip, json, os, re, shutil, signal, subprocess, sys, tarfile, time, zipfile
 
 
 def read_json(path):
@@ -228,6 +228,9 @@ class Server:
         self.proc = subprocess.Popen([java(), f'-Xmx{xmx}', '-jar', launcher, 'nogui'], cwd=self.root,
                                      stdin=subprocess.PIPE, stdout=open(self.out, 'w'), stderr=subprocess.STDOUT,
                                      start_new_session=True)
+        # the server runs in its own session: stop it even when this script dies (V1.7.1 rejoin run, 18.12.2026: a
+        # crash of the script left the server running, and the next run could not bind the port)
+        atexit.register(self.stop)
 
     def text(self):
         return read_text(self.out) if os.path.exists(self.out) else ''
@@ -345,7 +348,7 @@ def main():
     ap.add_argument('--server-zip')
     ap.add_argument('--jars', help='folder with the client jars of the pack (not the run dir)')
     ap.add_argument('--out', default=os.path.join(os.environ.get('SP', '/tmp'), 'release_check'))
-    ap.add_argument('--only', default='static,world,crafting,cooking,crates,keys,server')
+    ap.add_argument('--only', default='static,world,crafting,cooking,crates,keys,rejoin,server')
     ap.add_argument('--baseline', help=f'baseline folder of the last release (default: the newest in {BASELINES})')
     ap.add_argument('--no-baseline', action='store_true', help='check without a last release (first run)')
     ap.add_argument('--lock', default=os.path.join(os.environ.get('SP', '/tmp'), 'ref', 'build.lock'))
@@ -445,6 +448,9 @@ def main():
         m = re.search(r'\[cooking\] RESULT (PASS|FAIL):? ?(.*)', text)
         add('cooking table', [{'check': 'Cooking for Blockheads cooking table', 'ok': bool(m and m.group(1) == 'PASS'),
                                'details': m.group(2) if m else 'no RESULT line'}])
+    if 'rejoin' in only:
+        # leave the world and join it again, twice and after a trip (player report 18.12.2026: fell through the world)
+        add('rejoin (singleplayer)', parse('rejoin', scene('rc_rejoin', a.out, ['-Pscene=rejoin'] + user, log)))
     if 'crates' in only:
         text = scene('rc_crates', a.out, ['-Pscene=crates'] + user, log)
         found = re.findall(r'\[crates\] RESULT (.*?): (\d+) of (\d+) openings gave nothing', text)
@@ -717,6 +723,9 @@ def server_phase(a, facts, prev, base, reg, user, qexpect, add, log):
             add('server crafting', parse('craft', scene('rc_crafting_server', a.out,
                                                          ['-Pscene=crafting', f'-Pserver=127.0.0.1:{PORT}',
                                                           f'-Pqexpect={qexpect}'] + user, log)))
+            if {'rejoin', 'rejoin_server'} & set(a.only.split(',')):
+                add('rejoin (server)', parse('rejoin', scene('rc_rejoin_server', a.out,
+                                                             ['-Pscene=rejoin', f'-Pserver=127.0.0.1:{PORT}'] + user, log)))
     stop('2_restart')
     if up and manifest and os.path.exists(os.path.join(world, 'level.dat')):
         done = canary_quests(facts)
@@ -768,6 +777,10 @@ def server_phase(a, facts, prev, base, reg, user, qexpect, add, log):
                                                          ['-Pscene=crafting', f'-Pserver=127.0.0.1:{PORT}',
                                                           f'-Pqexpect={qexpect}',
                                                           '-Pqkept=' + ','.join(pman.get('quests_done', []))] + user, log)))
+            if {'rejoin', 'rejoin_server'} & set(a.only.split(',')):
+                # on the last release's world: an existing world, as on a real server after an update
+                add('rejoin (server)', parse('rejoin', scene('rc_rejoin_server', a.out,
+                                                             ['-Pscene=rejoin', f'-Pserver=127.0.0.1:{PORT}'] + user, log)))
         stop('3_last_release')
         set_props(root, {'level-name': 'releasecheck'})
 

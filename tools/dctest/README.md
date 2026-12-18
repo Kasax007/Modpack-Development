@@ -17,7 +17,7 @@ book, and continuity between versions (nothing a player has may get lost in an u
    author's own mods are found by mod id, exactly one jar each).
 3. `SP=... python3 tools/dctest/release_check.py --client-zip "<work>/Dreamcraft 26.3 Vx.zip"
    --server-zip "<work>/Dreamcraft 26.3 Vx Server Pack.zip" --jars <folder> --out <dir>` (about 50 minutes, holds the
-   build lock). Report: `<dir>/report.md`, exit code 1 on any FAIL. `--only static,world,crafting,cooking,crates,keys,server`
+   build lock). Report: `<dir>/report.md`, exit code 1 on any FAIL. `--only static,world,crafting,cooking,crates,keys,rejoin,server`
    picks parts (a server-only run reuses `<dir>/regdump.json` of an earlier world run).
    The server runs on a Java 25 (`JAVA_HOME` only if it is a 25, else `/opt/jdk25`).
 4. Only with every check PASS: the real `weekly_upload.py` run.
@@ -72,6 +72,15 @@ ERROR lines that are understood and harmless go into `known_errors.json` with th
   "Another recipe wins" (same input) is listed, not failed. An INFO line shows that `/gamerule limited_crafting true`
   makes nothing craftable in this pack (NERB `DISABLED` unlocks no recipe): tell server owners to keep it false.
 - **Cooking table** (Cooking for Blockheads) and **loot crates** (Quest Icons, no opening may give nothing).
+- **Leave and join again** (`-Pscene=rejoin`, `RejoinCheck.java`, `[rejoin]` lines; since 18.12.2026, after a player
+  report: "went to the main menu, joined again and fell through the world"): singleplayer, a new world, save and quit to
+  the title screen and open the same world again in the same game (twice), a trip to new land (checked that the player
+  really got there), quit there and join again; with `-Pserver=host:port` the same on the server pack (join, disconnect,
+  join again), in the release check on the last release's world. After every join the player stands 10 s after the
+  world is drawn: on the ground, not more than 2 blocks lower, in a real chunk on the client (not a cached stand-in such
+  as Bobby's) and, in singleplayer, a loaded and entity-ticking chunk on the server.
+- **Old axolotls** (server, `axolotl_checks` in `release_check.py`): axolotls with the old colour field (`Variant`, a
+  number) keep their colour (More Axolotl Variants turned them pink in V1.7.0; Dreamcraft Fixes keeps it).
 - **Key bindings** (`-Pscene=keys`, `KeyDump.java`, two short games on the title screen): a new installation (no
   `options.txt`, no journal) and an update (the last release's `options.txt` and journal). The pack's key migrations
   (Quest Icons 1.3.8+, `key_migrations` in `config/questsicons/pack_options.json`) must all have run, the keys they move
