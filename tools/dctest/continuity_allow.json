@@ -1,7 +1,18 @@
 {
  "_doc": "What may go from one Dreamcraft release to the next without failing the release check (continuity.py). Every entry needs its reason: a removed mod, a reworked quest, ids a mod update dropped on purpose. Keys: quest_ids {chapter/quest/task/reward id (16 hex digits): reason}; mods {CurseForge project id or mod id: reason}; registry {\"kind:mod:id\", \"kind:mod:*\" or \"*:mod:*\": reason}, kinds item, block, entity, block_entity_type, enchantment, mob_effect, potion, villager_profession, biome, structure, dimension. Empty while nothing has gone. client_only {\"item:mod:id\" or \"block:mod:id\": reason}: blocks and items only the test client has (it runs in Fabric's development environment), left out of the canary. keys {key or binding name: reason}: a key, or a binding, whose new double bindings are no conflict (JEI 31.25 lists its bindings with the base key only; they need a modifier key and act only in JEI's screens).",
  "quest_ids": {},
- "mods": {},
+ "mods": {
+  "fancymenu": "V1.7.0: left out of the server pack only (tools/slim_server.py), to stay below CurseForge's 500 MiB upload limit. It only works on the client (no blocks, items or world data); players keep it in the client pack.",
+  "konkrete": "V1.7.0: left out of the server pack only (tools/slim_server.py), to stay below CurseForge's 500 MiB upload limit. It only works on the client (no blocks, items or world data); players keep it in the client pack.",
+  "melody": "V1.7.0: left out of the server pack only (tools/slim_server.py), to stay below CurseForge's 500 MiB upload limit. It only works on the client (no blocks, items or world data); players keep it in the client pack.",
+  "skinlayers3d": "V1.7.0: left out of the server pack only (tools/slim_server.py), to stay below CurseForge's 500 MiB upload limit. It only works on the client (no blocks, items or world data); players keep it in the client pack.",
+  "notenoughanimations": "V1.7.0: left out of the server pack only (tools/slim_server.py), to stay below CurseForge's 500 MiB upload limit. It only works on the client (no blocks, items or world data); players keep it in the client pack.",
+  "entityculling": "V1.7.0: left out of the server pack only (tools/slim_server.py), to stay below CurseForge's 500 MiB upload limit. It only works on the client (no blocks, items or world data); players keep it in the client pack.",
+  "subtle_effects": "V1.7.0: left out of the server pack only (tools/slim_server.py), to stay below CurseForge's 500 MiB upload limit. It only works on the client (no blocks, items or world data); players keep it in the client pack.",
+  "sound_physics_remastered": "V1.7.0: left out of the server pack only (tools/slim_server.py), to stay below CurseForge's 500 MiB upload limit. It only works on the client (no blocks, items or world data); players keep it in the client pack.",
+  "durabilitytooltip": "V1.7.0: left out of the server pack only (tools/slim_server.py), to stay below CurseForge's 500 MiB upload limit. It only works on the client (no blocks, items or world data); players keep it in the client pack.",
+  "worldedit": "V1.7.0: left out of the server pack only (tools/slim_server.py), to stay below CurseForge's 500 MiB upload limit. An admin tool without world data; players keep it in the client pack for singleplayer."
+ },
  "registry": {},
  "keys": {
   "key.jei.toggleOverlay": "JEI 31.25 now gives this binding its key in the game's controls (Ctrl+O, in screens with the ingredient list); V1.6.11's JEI listed it without a key. The key dump shows only the base key, so the release check sees a double binding that is none: JEI reacts to it only with the modifier and only in its own screens.",
