@@ -1,0 +1,444 @@
+{
+	id: "5DD03EEE7CC6095A"
+	filename: "energized"
+	title: "&bEnergized Power"
+	subtitle: [
+		"&7A simpler road into machines: from the first hammer to the teleporter."
+	]
+	icon: "energizedpower:basic_machine_frame"
+	group: "1C49159F2FE9E643"
+	order_index: 11
+	default_quest_shape: "gear"
+	quests: [
+		{
+			id: "094861B187ADF88E"
+			title: "&bEnergized Power"
+			icon: "energizedpower:iron_hammer"
+			x: 0.0d
+			y: 0.0d
+			shape: "star"
+			size: 1.3d
+			dependencies: ["9F65E335AE3362D9"]
+			description: [
+				"&7&eEnergized Power&7 is a second, simpler road into machines next to Tech Reborn. Its machines use the same energy system (Team Reborn Energy)."
+				"&7Everything starts with a &eHammer&7: hammer and ingot in the crafting grid make a &eplate&7."
+			]
+			tasks: [
+				{
+					id: "F9D798AD4A069540"
+					type: "item"
+					item: [
+						"energizedpower:wooden_hammer"
+						"energizedpower:stone_hammer"
+						"energizedpower:copper_hammer"
+						"energizedpower:iron_hammer"
+						"energizedpower:golden_hammer"
+						"energizedpower:diamond_hammer"
+						"energizedpower:netherite_hammer"
+					]
+				}
+			]
+			rewards: [
+				{
+					id: "F9EC1CAD4A181E96"
+					type: "item"
+					count: 16
+					item: "minecraft:copper_ingot"
+				}
+			]
+		}
+		{
+			id: "94A6C9683D4AFC0F"
+			title: "Plates and Wires"
+			x: 2.0d
+			y: 1.0d
+			dependencies: ["094861B187ADF88E"]
+			description: [
+				"&7Hammer copper and iron ingots into plates. A &eCutter&7 (iron plates, an iron nugget and sticks) turns a copper plate into &ewires&7."
+			]
+			tasks: [
+				{
+					id: "952E5079284CB1DD"
+					type: "item"
+					count: 4
+					item: "energizedpower:copper_plate"
+				}
+				{
+					id: "952E4F79284CB02A"
+					type: "item"
+					count: 2
+					item: "energizedpower:copper_wire"
+				}
+			]
+			rewards: [
+				{
+					id: "9527447928467ECB"
+					type: "item"
+					count: 8
+					item: "minecraft:iron_ingot"
+				}
+			]
+		}
+		{
+			id: "F2819D4DA4E234AF"
+			title: "Silicon"
+			x: 2.0d
+			y: -1.0d
+			dependencies: ["094861B187ADF88E"]
+			description: [
+				"&7Smelt &eNether quartz&7 in a furnace or blast furnace to get &eSilicon&7. Nine silicon make a silicon block - every machine frame needs one."
+			]
+			tasks: [
+				{
+					id: "40C514A1E4A77E76"
+					type: "item"
+					count: 9
+					item: "energizedpower:silicon"
+				}
+			]
+			rewards: [
+				{
+					id: "40B090A1E495F520"
+					type: "item"
+					count: 8
+					item: "minecraft:quartz"
+				}
+			]
+		}
+		{
+			id: "91F3FE97DEA95A0F"
+			title: "Basic Machine Frame"
+			x: 4.0d
+			y: 0.0d
+			dependencies: ["94A6C9683D4AFC0F", "F2819D4DA4E234AF"]
+			description: [
+				"&7Copper and iron ingots around a silicon block make the &eBasic Machine Frame&7, the heart of every Energized Power machine."
+			]
+			tasks: [
+				{ id: "3A32BFAFA9BE1EFD", type: "item", item: "energizedpower:basic_machine_frame" }
+			]
+			rewards: [
+				{ id: "3A2C33AFA9B8C56B", type: "xp", xp: 60 }
+			]
+		}
+		{
+			id: "7E93B119EF32BD33"
+			title: "The Guide Book"
+			x: 4.0d
+			y: -2.0d
+			dependencies: ["91F3FE97DEA95A0F"]
+			optional: true
+			description: [
+				"&7A book and a machine frame make the &eEnergized Power Book&7. It explains every machine with its recipe."
+			]
+			tasks: [
+				{ id: "22CF9F887908909D", type: "item", item: "energizedpower:energized_power_book" }
+			]
+			rewards: [
+				{ id: "22C8938879025D8B", type: "xp", xp: 30 }
+			]
+		}
+		{
+			id: "8CA9572C4F05B50F"
+			title: "First Power"
+			x: 6.0d
+			y: -1.0d
+			dependencies: ["91F3FE97DEA95A0F"]
+			description: [
+				"&7A &eCoal Engine&7 burns fuel, a &eSolar Panel&7 works for free in daylight. Either one gets your first machine running."
+			]
+			tasks: [
+				{
+					id: "EAA3D3F0856EE624"
+					type: "item"
+					item: [
+						"energizedpower:coal_engine"
+						"energizedpower:solar_panel_1"
+					]
+				}
+			]
+			rewards: [
+				{
+					id: "EA9D47F085698C92"
+					type: "item"
+					count: 16
+					item: "minecraft:coal"
+				}
+			]
+		}
+		{
+			id: "ABD33FCBB5CEE430"
+			title: "Cables"
+			x: 6.0d
+			y: 1.0d
+			dependencies: ["91F3FE97DEA95A0F"]
+			description: [
+				"&7Cables carry the energy from generators to machines. They need &eCable Insulators&7: right-click a wool block with shears."
+			]
+			tasks: [
+				{
+					id: "19E6944827BB7349"
+					type: "item"
+					count: 8
+					item: [
+						"energizedpower:tin_cable"
+						"energizedpower:copper_cable"
+					]
+				}
+			]
+			rewards: [
+				{
+					id: "19FB184827CCFC9F"
+					type: "item"
+					count: 8
+					item: "minecraft:white_wool"
+				}
+			]
+		}
+		{
+			id: "CFC71DD2FBD1C567"
+			title: "Store the Energy"
+			x: 8.0d
+			y: -1.0d
+			dependencies: ["8CA9572C4F05B50F"]
+			description: [
+				"&7A &eBattery Box&7 stores energy for the night and evens out the load of your machines."
+			]
+			tasks: [
+				{ id: "BD5B5A05F50A7AFE", type: "item", item: "energizedpower:battery_box" }
+			]
+			rewards: [
+				{ id: "BD475605F4F9CB28", type: "item", item: "questsicons:common_crate" }
+			]
+		}
+		{
+			id: "EDF71265EA979BCE"
+			title: "Crusher and Pulverizer"
+			x: 8.0d
+			y: 1.0d
+			dependencies: ["8CA9572C4F05B50F", "ABD33FCBB5CEE430"]
+			dependency_requirement: "one_completed"
+			description: [
+				"&7The &eCrusher&7 breaks stone down to gravel and sand. The &ePulverizer&7 grinds ores into dust: more ingots from every ore."
+			]
+			tasks: [
+				{ id: "42578ADEE5504E7D", type: "item", item: "energizedpower:crusher" }
+				{ id: "425789DEE5504CCA", type: "item", item: "energizedpower:pulverizer" }
+			]
+			rewards: [
+				{
+					id: "4250FEDEE54AF4EB"
+					type: "item"
+					count: 16
+					item: "minecraft:raw_iron"
+				}
+			]
+		}
+		{
+			id: "A8F973EF78C9B61E"
+			title: "Powered Smelting"
+			x: 10.0d
+			y: 0.0d
+			dependencies: ["CFC71DD2FBD1C567", "EDF71265EA979BCE"]
+			dependency_requirement: "one_completed"
+			description: [
+				"&7A &ePowered Furnace&7 smelts with energy instead of coal. Put the dust from the pulverizer in and collect the ingots."
+			]
+			tasks: [
+				{ id: "D183B77D29730C4E", type: "item", item: "energizedpower:powered_furnace" }
+			]
+			rewards: [
+				{ id: "D16F337D296182F8", type: "xp", xp: 80 }
+			]
+		}
+		{
+			id: "0960B6D9463EC9ED"
+			title: "Steel and Alloys"
+			x: 10.0d
+			y: 2.0d
+			dependencies: ["A8F973EF78C9B61E"]
+			description: [
+				"&7The &eAlloy Furnace&7 (iron plates, furnaces and bricks - it needs no power) melts ingots together: &esteel&7 for the metal press and &eadvanced alloy&7 for the advanced machines."
+			]
+			tasks: [
+				{ id: "DD646B050CDBD79D", type: "item", item: "energizedpower:alloy_furnace" }
+			]
+			rewards: [
+				{
+					id: "DD5D5F050CD5A48B"
+					type: "item"
+					count: 16
+					item: "minecraft:iron_ingot"
+				}
+			]
+		}
+		{
+			id: "89B484CC78D62CED"
+			title: "Metal Press"
+			x: 12.0d
+			y: 1.0d
+			dependencies: ["0960B6D9463EC9ED"]
+			description: [
+				"&7The &eMetal Press&7 (steel, iron blocks and a piston) makes wires, gears and rods. The molds come from the &ePress Mold Maker&7."
+			]
+			tasks: [
+				{ id: "1867244F41E974CE", type: "item", item: "energizedpower:metal_press" }
+			]
+			rewards: [
+				{ id: "1852A04F41D7EB78", type: "item", item: "questsicons:common_crate" }
+			]
+		}
+		{
+			id: "01A5B9BE12403048"
+			title: "Conveyor Belts"
+			x: 12.0d
+			y: -1.0d
+			dependencies: ["A8F973EF78C9B61E"]
+			description: [
+				"&7&eConveyor Belts&7 move items between machines (dried kelp or leather, iron plates and redstone). &eLoaders&7 put items on them, &eSorters&7 split them up."
+			]
+			tasks: [
+				{
+					id: "ECBE52D265255485"
+					type: "item"
+					count: 6
+					item: "energizedpower:item_conveyor_belt"
+				}
+			]
+			rewards: [
+				{
+					id: "ECB746D2651F2173"
+					type: "item"
+					count: 16
+					item: "minecraft:dried_kelp"
+				}
+			]
+		}
+		{
+			id: "056851E3BC711F47"
+			title: "The Auto Crafter"
+			x: 14.0d
+			y: 0.0d
+			dependencies: ["89B484CC78D62CED", "01A5B9BE12403048"]
+			dependency_requirement: "one_completed"
+			description: [
+				"&7The &eAuto Crafter&7 crafts any recipe on its own - even recipes that share the same ingredients. Feed it with belts, hoppers or pipes."
+			]
+			tasks: [
+				{ id: "0F75410D296FAE8C", type: "item", item: "energizedpower:auto_crafter" }
+			]
+			rewards: [
+				{ id: "0F6ED50D296A8B5A", type: "item", item: "questsicons:rare_crate" }
+			]
+		}
+		{
+			id: "87B8B3F063FE3664"
+			title: "Charging"
+			x: 14.0d
+			y: -2.0d
+			dependencies: ["056851E3BC711F47"]
+			description: [
+				"&7The &eCharger&7 fills batteries and everything else that stores energy - and it charges copper ingots into &eenergized copper&7."
+			]
+			tasks: [
+				{ id: "4D627BC0385ECA17", type: "item", item: "energizedpower:charger" }
+			]
+			rewards: [
+				{ id: "4D4E77C0384E1A41", type: "xp", xp: 60 }
+			]
+		}
+		{
+			id: "5F44B43AD867AAE5"
+			title: "Plant Growth Chamber"
+			x: 14.0d
+			y: 2.0d
+			dependencies: ["056851E3BC711F47"]
+			optional: true
+			description: [
+				"&7Crops and saplings grow in the &ePlant Growth Chamber&7 without any farmland. Feed it water and power."
+			]
+			tasks: [
+				{ id: "CB73C734BEEEFD20", type: "item", item: "energizedpower:plant_growth_chamber" }
+			]
+			rewards: [
+				{ id: "CB884B34BF008676", type: "item", item: "questsicons:rare_crate" }
+			]
+		}
+		{
+			id: "0EB57C4759969CBC"
+			title: "Advanced Machines"
+			x: 16.0d
+			y: 0.0d
+			dependencies: ["87B8B3F063FE3664"]
+			description: [
+				"&7A &eHardened Machine Frame&7 (steel, iron gears and rods, silicon) with energized copper, advanced alloy and silicon around it becomes the &eAdvanced Machine Frame&7: faster crushers, pulverizers and furnaces."
+			]
+			tasks: [
+				{ id: "4E6F2410158AFBB7", type: "item", item: "energizedpower:advanced_machine_frame" }
+			]
+			rewards: [
+				{ id: "4E5AA01015797261", type: "xp", xp: 150 }
+			]
+		}
+		{
+			id: "9DC14EE58B885C83"
+			title: "Energized Metals"
+			x: 18.0d
+			y: 0.0d
+			dependencies: ["0EB57C4759969CBC"]
+			description: [
+				"&7The &eEnergizer&7 charges metals much faster than the charger: &eenergized copper and gold&7 and the &ecrystal matrix&7 of the teleporter."
+			]
+			tasks: [
+				{ id: "B6A086A6FB72C5FB", type: "item", item: "energizedpower:energizer" }
+			]
+			rewards: [
+				{ id: "B6A792A6FB78F90D", type: "item", item: "questsicons:rare_crate" }
+			]
+		}
+		{
+			id: "A1E9FC25ACD15046"
+			title: "Weather and Time"
+			x: 18.0d
+			y: -2.0d
+			dependencies: ["0EB57C4759969CBC"]
+			optional: true
+			description: [
+				"&7Tired of rain or nights? The &eWeather Controller&7 and the &eTime Controller&7 change them for the whole world - with a lot of energy."
+			]
+			tasks: [
+				{
+					id: "DCB7A31063498BF4"
+					type: "item"
+					item: [
+						"energizedpower:weather_controller"
+						"energizedpower:time_controller"
+					]
+				}
+			]
+			rewards: [
+				{ id: "DCB09710634358E2", type: "item", item: "questsicons:epic_crate" }
+			]
+		}
+		{
+			id: "0683252805761DFA"
+			title: "&bThe Teleporter"
+			x: 20.0d
+			y: 0.0d
+			shape: "star"
+			size: 1.4d
+			dependencies: ["9DC14EE58B885C83"]
+			description: [
+				"&7The crown of Energized Power: &eTeleporters&7 linked with a &eTeleporter Matrix&7 (the guide book shows how)."
+				"&7Stand on a teleporter and press &eRight Ctrl&7 to travel."
+			]
+			tasks: [
+				{ id: "CF925B224B57D718", type: "item", item: "energizedpower:teleporter" }
+			]
+			rewards: [
+				{ id: "CFA6DF224B69606E", type: "item", item: "questsicons:legendary_crate" }
+				{ id: "CFA6E0224B696221", type: "xp", xp: 500 }
+			]
+		}
+	]
+}

@@ -380,6 +380,7 @@
 			y: 5.5d
 			dependencies: ["1367205BCBCB52B7"]
 			optional: true
+			hide_dependency_lines: true
 			description: [
 				"&7&eIncendium&7 rebuilds the Nether: new biomes, a taller world, and fortresses of its own like the &eNether Reactor&7 and the &eForbidden Castle&7."
 			]

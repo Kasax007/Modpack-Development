@@ -11,6 +11,132 @@
       "spacing": 34,
       "separation": 8,
       "salt": 10387312
+    },
+    {
+      "name": "formationsnether:common",
+      "override_global_spacing_and_separation_modifier": true,
+      "spacing": 12,
+      "separation": 6,
+      "salt": 1359801681
+    },
+    {
+      "name": "formationsnether:ore_shards",
+      "override_global_spacing_and_separation_modifier": true,
+      "spacing": 10,
+      "separation": 5,
+      "salt": 1483793176
+    },
+    {
+      "name": "underwater_village:cold_big_gate",
+      "override_global_spacing_and_separation_modifier": true,
+      "spacing": 75,
+      "separation": 30,
+      "salt": 2102427332
+    },
+    {
+      "name": "underwater_village:cold_broken_house",
+      "override_global_spacing_and_separation_modifier": true,
+      "spacing": 75,
+      "separation": 30,
+      "salt": 1657588445
+    },
+    {
+      "name": "underwater_village:cold_fountain",
+      "override_global_spacing_and_separation_modifier": true,
+      "spacing": 60,
+      "separation": 30,
+      "salt": 430765125
+    },
+    {
+      "name": "underwater_village:cold_gate",
+      "override_global_spacing_and_separation_modifier": true,
+      "spacing": 60,
+      "separation": 30,
+      "salt": 408747109
+    },
+    {
+      "name": "underwater_village:library",
+      "override_global_spacing_and_separation_modifier": true,
+      "spacing": 75,
+      "separation": 30,
+      "salt": 241009325
+    },
+    {
+      "name": "underwater_village:ruins",
+      "override_global_spacing_and_separation_modifier": true,
+      "spacing": 75,
+      "separation": 30,
+      "salt": 1330705891
+    },
+    {
+      "name": "underwater_village:shrine",
+      "override_global_spacing_and_separation_modifier": true,
+      "spacing": 60,
+      "separation": 30,
+      "salt": 1892947911
+    },
+    {
+      "name": "underwater_village:small_gate",
+      "override_global_spacing_and_separation_modifier": true,
+      "spacing": 75,
+      "separation": 30,
+      "salt": 1055651710
+    },
+    {
+      "name": "underwater_village:temple",
+      "override_global_spacing_and_separation_modifier": true,
+      "spacing": 60,
+      "separation": 30,
+      "salt": 567394136
+    },
+    {
+      "name": "underwater_village:temple_broken",
+      "override_global_spacing_and_separation_modifier": true,
+      "spacing": 60,
+      "separation": 30,
+      "salt": 317067579
+    },
+    {
+      "name": "underwater_village:temple_ruins",
+      "override_global_spacing_and_separation_modifier": true,
+      "spacing": 60,
+      "separation": 30,
+      "salt": 1471524314
+    },
+    {
+      "name": "underwater_village:tower",
+      "override_global_spacing_and_separation_modifier": true,
+      "spacing": 75,
+      "separation": 30,
+      "salt": 1406035121
+    },
+    {
+      "name": "underwater_village:warm_big_gate",
+      "override_global_spacing_and_separation_modifier": true,
+      "spacing": 75,
+      "separation": 30,
+      "salt": 579212476
+    },
+    {
+      "name": "underwater_village:warm_broken_house",
+      "override_global_spacing_and_separation_modifier": true,
+      "spacing": 60,
+      "separation": 30,
+      "salt": 502258881
+    },
+    {
+      "name": "underwater_village:warm_fountain",
+      "override_global_spacing_and_separation_modifier": true,
+      "spacing": 75,
+      "separation": 30,
+      "salt": 1679146509
+    },
+    {
+      "name": "underwater_village:warm_gate",
+      "override_global_spacing_and_separation_modifier": true,
+      "spacing": 60,
+      "separation": 30,
+      "salt": 1684271873
     }
   ],
   "structure_template_pools": []

@@ -877,115 +877,22 @@
 			]
 		}
 		{
-			id: "16F908D33D627FC1"
+			id: "63465F283CE5F9D8"
 			title: "Energized Power"
-			icon: "energizedpower:iron_hammer"
+			icon: "energizedpower:basic_machine_frame"
 			x: 0.0d
 			y: 6.5d
 			dependencies: ["9F65E335AE3362D9"]
-			description: [
-				"&7&eEnergized Power&7 is a second, simpler road into machines. Its energy works with Tech Reborn cables and batteries."
-				"&7Start with a &eHammer&7: it turns ingots into plates in the crafting grid."
-				"&7Later the &eTeleporter&7 sends you between linked places: stand on it and press &eRight Ctrl&7."
-			]
-			tasks: [
-				{ id: "C11050315B013BDD", type: "item", item: "energizedpower:iron_hammer" }
-			]
-			rewards: [
-				{
-					id: "C10944315AFB08CB"
-					type: "item"
-					count: 16
-					item: "minecraft:copper_ingot"
-				}
-			]
-		}
-		{
-			id: "4EE3F407E637BAD8"
-			title: "Machine Frame"
-			x: 2.0d
-			y: 6.5d
-			dependencies: ["16F908D33D627FC1"]
-			description: [
-				"&7Plates, circuits and cables make the &eBasic Machine Frame&7, the heart of every Energized Power machine."
-			]
-			tasks: [
-				{ id: "C40E2659D576FAF2", type: "item", item: "energizedpower:basic_machine_frame" }
-			]
-			rewards: [
-				{ id: "C4153259D57D2E04", type: "xp", xp: 60 }
-			]
-		}
-		{
-			id: "769D73934C6ADB64"
-			title: "Sun and Coal"
-			x: 4.0d
-			y: 5.5d
-			dependencies: ["4EE3F407E637BAD8"]
-			description: [
-				"&7A &eCoal Engine&7 burns fuel, a &eSolar Panel&7 works for free in daylight. Store the energy in a &eBattery Box&7."
-			]
-			tasks: [
-				{ id: "9E9BE333897011F8", type: "item", item: "energizedpower:solar_panel_1" }
-				{ id: "9E9BE433897013AB", type: "item", item: "energizedpower:battery_box" }
-			]
-			rewards: [
-				{ id: "9EB0673389819B4E", type: "item", item: "questsicons:common_crate" }
-			]
-		}
-		{
-			id: "AABB888E979B50C5"
-			title: "Crusher and Pulverizer"
-			x: 4.0d
-			y: 7.5d
-			dependencies: ["4EE3F407E637BAD8"]
-			description: [
-				"&7The &eCrusher&7 breaks stone down to gravel and sand, the &ePulverizer&7 doubles your ores into dust."
-			]
-			tasks: [
-				{ id: "85A9027177C45F63", type: "item", item: "energizedpower:crusher" }
-				{ id: "85A9017177C45DB0", type: "item", item: "energizedpower:pulverizer" }
-			]
-			rewards: [
-				{
-					id: "85B00E7177CA9275"
-					type: "item"
-					count: 16
-					item: "minecraft:raw_iron"
-				}
-			]
-		}
-		{
-			id: "1254EFDCB172870C"
-			title: "The Auto Crafter"
-			x: 6.0d
-			y: 6.5d
-			dependencies: ["769D73934C6ADB64", "AABB888E979B50C5"]
-			description: [
-				"&7The &eAuto Crafter&7 crafts any recipe on its own - even recipes that share the same ingredients. Feed it with hoppers or pipes."
-			]
-			tasks: [
-				{ id: "204E4CCDCB050116", type: "item", item: "energizedpower:auto_crafter" }
-			]
-			rewards: [
-				{ id: "2039C8CDCAF377C0", type: "item", item: "questsicons:rare_crate" }
-			]
-		}
-		{
-			id: "A878F78512167F84"
-			title: "Plant Growth Chamber"
-			x: 8.0d
-			y: 6.5d
-			dependencies: ["1254EFDCB172870C"]
 			optional: true
+			hide_dependency_lines: true
 			description: [
-				"&7Crops and saplings grow in the &ePlant Growth Chamber&7 without any farmland. Feed it water and power."
+				"&7&eEnergized Power&7 is a second, simpler road into machines. It has its own side path: open &bEnergized Power&7 in the chapter list."
 			]
 			tasks: [
-				{ id: "C010A110E6348977", type: "item", item: "energizedpower:plant_growth_chamber" }
+				{ id: "0E07B7C1A37FE779", type: "checkmark", title: "Show me the way" }
 			]
 			rewards: [
-				{ id: "BFFC1D10E6230021", type: "item", item: "questsicons:rare_crate" }
+				{ id: "0E1C3BC1A39170CF", type: "xp", xp: 20 }
 			]
 		}
 	]

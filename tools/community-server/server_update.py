@@ -17,7 +17,10 @@ CurseForge, usually 25 to 30 minutes after the marking (V1.6.12: 2 hours). Uses 
             prints what it would do.
   start     starts the server and waits for a NEW logs/latest.log with "Done"; prints errors and the mod count
   all       install, align, start. When align or start fails, it still tries to start the server, so it is not
-            left offline.
+            left offline. With --announce N (minutes) and players online, it first counts down in the chat (30, 20,
+            10, 5, 2 and 1 minutes before) and then updates with the players on it: stopping the server disconnects
+            them (author 18.12.2026: "wenn ... niemand da ist oder sonst mit einem 30-Minuten-Timer das ankündigen").
+  announce  only the countdown (N minutes, default 30)
 
 Lessons of the V1.6.12 update (17.12.2026), all handled here:
   - Bisect reports a running modpack install in attributes.is_installing, not in attributes.status. The first try
@@ -204,15 +207,39 @@ class Server:
         self.rename(name, f'sicherung-vor-{self.version}/world-{name}')
         log(f'world archive: /sicherung-vor-{self.version}/world-{name}, {last / 2**30:.2f} GB')
 
-    def install(self):
+    def say(self, parts):
+        """One chat line for everybody: parts = [(text, colour), ...]."""
+        comp = '[' + ','.join('{text:"%s",color:"%s"}' % (t.replace('"', "'"), c) for t, c in parts) + ']'
+        st, txt = bh.call('POST', f'/servers/{self.sid}/command', {'command': 'tellraw @a ' + comp})
+        log('chat:', ''.join(t for t, _ in parts), '->', st)
+
+    def announce(self, minutes=30):
+        """Counts down in the chat before the update: 30, 20, 10, 5, 2 and 1 minutes before (only the marks that fit)."""
+        tag = ('[Dreamcraft] ', 'gold')
+        end = time.time() + minutes * 60
+        for m in [m for m in (30, 20, 10, 5, 2, 1) if m <= minutes]:
+            while time.time() < end - m * 60:
+                time.sleep(5)
+            if m == minutes:
+                self.say([tag, (f'The server updates to Dreamcraft {self.version} in {m} minutes and is offline for about '
+                                '10 minutes. ', 'yellow'),
+                          ('Then update your modpack to ' + self.version + ' in the CurseForge app to join again.', 'aqua')])
+            else:
+                self.say([tag, (f'Update to {self.version} in {m} minute{"s" if m > 1 else ""}.', 'yellow')])
+        while time.time() < end:
+            time.sleep(5)
+        self.say([tag, (f'Updating now - see you in a few minutes on {self.version}!', 'yellow')])
+        time.sleep(5)
+
+    def install(self, announced=False):
         a = self.catalog()
         if not a or a['modpack_version'] != self.version:
             sys.exit(f'STOP: catalog at {a and a["modpack_version"]}, not {self.version}')
         if not os.path.exists(f'{self.snap}/server.properties'):
             sys.exit(f'STOP: no snapshot in {self.snap} (run "snapshot" first)')
         n = self.players_online()
-        if n:
-            sys.exit(f'STOP: {n} players online')
+        if n and not announced:
+            sys.exit(f'STOP: {n} players online (use --announce MINUTES)')
         if self.state() != 'offline':
             log('stop:', bh.call('POST', f'/servers/{self.sid}/power', {'signal': 'stop'})[0])
             for _ in range(60):
@@ -317,8 +344,16 @@ class Server:
         if not m:
             sys.exit('STOP: the server did not come up')
 
-    def all(self):
-        self.install()
+    def all(self, announce=None):
+        announced = False
+        if announce:
+            a = self.catalog()
+            if not a or a['modpack_version'] != self.version:
+                sys.exit(f'STOP: catalog at {a and a["modpack_version"]}, not {self.version}')
+            if self.players_online():
+                self.announce(announce)
+                announced = True
+        self.install(announced)
         try:
             self.align()
         except SystemExit as e:
@@ -332,8 +367,13 @@ def main(argv):
     sid, version, zip_path, step = argv[1:5]
     snap = argv[argv.index('--snap') + 1] if '--snap' in argv else f'./server-snapshot-{version}'
     s = Server(sid, version, zip_path, snap)
+    announce = int(argv[argv.index('--announce') + 1]) if '--announce' in argv else None
     if step == 'align':
         s.align(dry='--dry' in argv)
+    elif step == 'all':
+        s.all(announce)
+    elif step == 'announce':
+        s.announce(announce or 30)
     else:
         getattr(s, step)()
 

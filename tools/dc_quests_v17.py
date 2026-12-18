@@ -2,6 +2,7 @@
 # Executed inside dc_quests.py (shares its names). New quests sit in free rows below or above the old ones, so no
 # old quest moves. Every quest key is new; the End chapter's first quest keeps its key (see dc_quests.py).
 CH = {chapter.key: chapter for chapter in B.chapters}
+_OLD = {k: {q['_key'] for q in c.quests} for k, c in CH.items()}  # quests before 1.7
 
 # =====================================================================================================
 # Side path - Croptopia (author 17.12.2026: "Croptopia, das braucht auch unbedingt eigenes Chapter")
@@ -102,28 +103,79 @@ CH['deep'].quest('mining_world', 'A World Made for Mining', 6, 5.6, [
     [crate('rare'), give('minecraft:torch', 32)], icon='minionade_mining_dimension:portal_frame', deps=['diamond'])
 
 # =====================================================================================================
-# Chapter 3 - Energized Power next to Tech Reborn
+# Side path - Energized Power (author 17.12.2026: "ob der Mod Energized Power ... ein eigenes Chapter verdient hätte";
+# 18.12.: "Tech-Mods muss man die Leute auf alle Fälle durchführen"). A guided road from the hammer to the teleporter.
+# Chapter 3 keeps a pointer to it.
 EP = 'energizedpower:'
-CH['industry'].quest('ep_start', 'Energized Power', 0, 6.5, [
-    TIP + '&eEnergized Power&7 is a second, simpler road into machines. Its energy works with Tech Reborn cables and batteries.',
-    TIP + 'Start with a &eHammer&7: it turns ingots into plates in the crafting grid.',
-    TIP + 'Later the &eTeleporter&7 sends you between linked places: stand on it and press &eRight Ctrl&7.'],
-    [item(EP + 'iron_hammer')], [give('minecraft:copper_ingot', 16)], deps=['start'], icon=EP + 'iron_hammer')
-CH['industry'].quest('ep_frame', 'Machine Frame', 2, 6.5, [
-    TIP + 'Plates, circuits and cables make the &eBasic Machine Frame&7, the heart of every Energized Power machine.'],
-    [item(EP + 'basic_machine_frame')], [rxp(60)], deps=['ep_start'])
-CH['industry'].quest('ep_power', 'Sun and Coal', 4, 5.5, [
-    TIP + 'A &eCoal Engine&7 burns fuel, a &eSolar Panel&7 works for free in daylight. Store the energy in a &eBattery Box&7.'],
-    [item(EP + 'solar_panel_1'), item(EP + 'battery_box')], [crate('common')], deps=['ep_frame'])
-CH['industry'].quest('ep_crusher', 'Crusher and Pulverizer', 4, 7.5, [
-    TIP + 'The &eCrusher&7 breaks stone down to gravel and sand, the &ePulverizer&7 doubles your ores into dust.'],
-    [item(EP + 'crusher'), item(EP + 'pulverizer')], [give('minecraft:raw_iron', 16)], deps=['ep_frame'])
-CH['industry'].quest('ep_crafter', 'The Auto Crafter', 6, 6.5, [
-    TIP + 'The &eAuto Crafter&7 crafts any recipe on its own - even recipes that share the same ingredients. Feed it with hoppers or pipes.'],
-    [item(EP + 'auto_crafter')], [crate('rare')], deps=['ep_power', 'ep_crusher'])
-CH['industry'].quest('ep_growth', 'Plant Growth Chamber', 8, 6.5, [
+CH['industry'].quest('ep_pointer', 'Energized Power', 0, 6.5, [
+    TIP + '&eEnergized Power&7 is a second, simpler road into machines. It has its own side path: open &bEnergized Power&7 in the chapter list.'],
+    [check('Show me the way')], [rxp(20)], deps=['start'], icon=EP + 'basic_machine_frame', optional=True)
+
+ep = B.chapter('energized', '&bEnergized Power', EP + 'basic_machine_frame',
+               ['&7A simpler road into machines: from the first hammer to the teleporter.'], PATHS, 'gear')
+ep.quest('start', '&bEnergized Power', 0, 0, [
+    TIP + '&eEnergized Power&7 is a second, simpler road into machines next to Tech Reborn. Its machines use the same energy system (Team Reborn Energy).',
+    TIP + 'Everything starts with a &eHammer&7: hammer and ingot in the crafting grid make a &eplate&7.'],
+    [item([EP + h + '_hammer' for h in ('wooden', 'stone', 'copper', 'iron', 'golden', 'diamond', 'netherite')])],
+    [give('minecraft:copper_ingot', 16)], deps=['industry:start'], icon=EP + 'iron_hammer', shape='star', size=1.3)
+ep.quest('plates', 'Plates and Wires', 2, 1, [
+    TIP + 'Hammer copper and iron ingots into plates. A &eCutter&7 (iron plates, an iron nugget and sticks) turns a copper plate into &ewires&7.'],
+    [item(EP + 'copper_plate', 4), item(EP + 'copper_wire', 2)], [give('minecraft:iron_ingot', 8)], deps=['start'])
+ep.quest('silicon', 'Silicon', 2, -1, [
+    TIP + 'Smelt &eNether quartz&7 in a furnace or blast furnace to get &eSilicon&7. Nine silicon make a silicon block - every machine frame needs one.'],
+    [item(EP + 'silicon', 9)], [give('minecraft:quartz', 8)], deps=['start'])
+ep.quest('frame', 'Basic Machine Frame', 4, 0, [
+    TIP + 'Copper and iron ingots around a silicon block make the &eBasic Machine Frame&7, the heart of every Energized Power machine.'],
+    [item(EP + 'basic_machine_frame')], [rxp(60)], deps=['plates', 'silicon'])
+ep.quest('book', 'The Guide Book', 4, -2, [
+    TIP + 'A book and a machine frame make the &eEnergized Power Book&7. It explains every machine with its recipe.'],
+    [item(EP + 'energized_power_book')], [rxp(30)], deps=['frame'], optional=True)
+ep.quest('power', 'First Power', 6, -1, [
+    TIP + 'A &eCoal Engine&7 burns fuel, a &eSolar Panel&7 works for free in daylight. Either one gets your first machine running.'],
+    [item([EP + 'coal_engine', EP + 'solar_panel_1'])], [give('minecraft:coal', 16)], deps=['frame'])
+ep.quest('cables', 'Cables', 6, 1, [
+    TIP + 'Cables carry the energy from generators to machines. They need &eCable Insulators&7: right-click a wool block with shears.'],
+    [item([EP + 'tin_cable', EP + 'copper_cable'], 8)], [give('minecraft:white_wool', 8)], deps=['frame'])
+ep.quest('battery', 'Store the Energy', 8, -1, [
+    TIP + 'A &eBattery Box&7 stores energy for the night and evens out the load of your machines.'],
+    [item(EP + 'battery_box')], [crate('common')], deps=['power'])
+ep.quest('crusher', 'Crusher and Pulverizer', 8, 1, [
+    TIP + 'The &eCrusher&7 breaks stone down to gravel and sand. The &ePulverizer&7 grinds ores into dust: more ingots from every ore.'],
+    [item(EP + 'crusher'), item(EP + 'pulverizer')], [give('minecraft:raw_iron', 16)], deps=['power', 'cables'], any_dep=True)
+ep.quest('furnace', 'Powered Smelting', 10, 0, [
+    TIP + 'A &ePowered Furnace&7 smelts with energy instead of coal. Put the dust from the pulverizer in and collect the ingots.'],
+    [item(EP + 'powered_furnace')], [rxp(80)], deps=['battery', 'crusher'], any_dep=True)
+ep.quest('alloy', 'Steel and Alloys', 10, 2, [
+    TIP + 'The &eAlloy Furnace&7 (iron plates, furnaces and bricks - it needs no power) melts ingots together: &esteel&7 for the metal press and &eadvanced alloy&7 for the advanced machines.'],
+    [item(EP + 'alloy_furnace')], [give('minecraft:iron_ingot', 16)], deps=['furnace'])
+ep.quest('press', 'Metal Press', 12, 1, [
+    TIP + 'The &eMetal Press&7 (steel, iron blocks and a piston) makes wires, gears and rods. The molds come from the &ePress Mold Maker&7.'],
+    [item(EP + 'metal_press')], [crate('common')], deps=['alloy'])
+ep.quest('belts', 'Conveyor Belts', 12, -1, [
+    TIP + '&eConveyor Belts&7 move items between machines (dried kelp or leather, iron plates and redstone). &eLoaders&7 put items on them, &eSorters&7 split them up.'],
+    [item(EP + 'item_conveyor_belt', 6)], [give('minecraft:dried_kelp', 16)], deps=['furnace'])
+ep.quest('crafter', 'The Auto Crafter', 14, 0, [
+    TIP + 'The &eAuto Crafter&7 crafts any recipe on its own - even recipes that share the same ingredients. Feed it with belts, hoppers or pipes.'],
+    [item(EP + 'auto_crafter')], [crate('rare')], deps=['press', 'belts'], any_dep=True)
+ep.quest('charger', 'Charging', 14, -2, [
+    TIP + 'The &eCharger&7 fills batteries and everything else that stores energy - and it charges copper ingots into &eenergized copper&7.'],
+    [item(EP + 'charger')], [rxp(60)], deps=['crafter'])
+ep.quest('growth', 'Plant Growth Chamber', 14, 2, [
     TIP + 'Crops and saplings grow in the &ePlant Growth Chamber&7 without any farmland. Feed it water and power.'],
-    [item(EP + 'plant_growth_chamber')], [crate('rare')], deps=['ep_crafter'], optional=True)
+    [item(EP + 'plant_growth_chamber')], [crate('rare')], deps=['crafter'], optional=True)
+ep.quest('advanced', 'Advanced Machines', 16, 0, [
+    TIP + 'A &eHardened Machine Frame&7 (steel, iron gears and rods, silicon) with energized copper, advanced alloy and silicon around it becomes the &eAdvanced Machine Frame&7: faster crushers, pulverizers and furnaces.'],
+    [item(EP + 'advanced_machine_frame')], [rxp(150)], deps=['charger'])
+ep.quest('energizer', 'Energized Metals', 18, 0, [
+    TIP + 'The &eEnergizer&7 charges metals much faster than the charger: &eenergized copper and gold&7 and the &ecrystal matrix&7 of the teleporter.'],
+    [item(EP + 'energizer')], [crate('rare')], deps=['advanced'])
+ep.quest('weather', 'Weather and Time', 18, -2, [
+    TIP + 'Tired of rain or nights? The &eWeather Controller&7 and the &eTime Controller&7 change them for the whole world - with a lot of energy.'],
+    [item([EP + 'weather_controller', EP + 'time_controller'])], [crate('epic')], deps=['advanced'], optional=True)
+ep.quest('teleporter', '&bThe Teleporter', 20, 0, [
+    TIP + 'The crown of Energized Power: &eTeleporters&7 linked with a &eTeleporter Matrix&7 (the guide book shows how).',
+    TIP + 'Stand on a teleporter and press &eRight Ctrl&7 to travel.'],
+    [item(EP + 'teleporter')], [crate('legendary'), rxp(500)], deps=['energizer'], shape='star', size=1.4)
 
 # =====================================================================================================
 # Creatures - AdventureZ (author: "Adventure Z ... hat auch eigentlich was verdient in den Quests")
@@ -183,7 +235,7 @@ CH['qol'].quest('deathlog', 'Where Did I Die?', 4, 7.6, [
 # =====================================================================================================
 # Builder's Dream - new decoration of 1.7
 CH['builder'].quest('deco_start', 'Even More Decoration', 0, 4.4, [
-    TIP + 'Dreamcraft 1.7 adds furniture and decoration: &eDecocraft&7, &eCobbleFurnies&7, &eAdditional Lights&7, &eFactory Blocks&7, &eChimes&7, &eMacaw\'s Holidays&7, &eConnected Glass&7 and new paintings.',
+    TIP + 'Dreamcraft 1.7 adds furniture and decoration: &eDecocraft&7, &eCobbleFurnies&7, &eAdditional Lights&7, &eFactory Blocks&7, &eChimes&7, &eMacaw\'s Holidays&7, &eConnected Glass&7 and new paintings (&eDark Paintings&7, &ePaintings++&7).',
     TIP + 'Search JEI by mod with &e@&7 and the mod name, for example &e@decocraft&7.'],
     [check('Show me the new blocks')], [rxp(30)], deps=['start'])
 CH['builder'].quest('cobble', 'Cozy Furniture', 2, 4.4, [
@@ -232,3 +284,58 @@ CH['atlas'].quest('sakura', 'Sakura Groves', 8, 5, [
 CH['nether'].quest('incendium', 'A Nether Reborn', 2, 5.5, [
     TIP + '&eIncendium&7 rebuilds the Nether: new biomes, a taller world, and fortresses of its own like the &eNether Reactor&7 and the &eForbidden Castle&7.'],
     [struct('incendium:nether_reactor', 'Find a Nether Reactor')], [crate('epic')], deps=['enter'], optional=True)
+
+# =====================================================================================================
+# More pointers for 1.7 (author 18.12.2026: "wenn man die Spieler nicht darauf hinweist, werden sie dieses niemals
+# finden" - helpers, trinkets and rings, the other kitchen mods, Easy Mob Farm, AdventureZ, the mining dimension)
+CH['qol'].quest('muffler', 'Too Loud?', 0, 7.6, [
+    TIP + 'Open your inventory and click the &eMuffler&7 button - the crossed-out speaker above its top right corner (&eExtreme Sound Muffler&7). Turn any single sound down or off: everywhere, or only around a place you choose (an &eanchor&7).',
+    TIP + 'You can also give it a key under Controls.',
+    '',
+    TIP + 'Tick the box when you tried it.'],
+    [check('I muffled a sound')], [rxp(20)], deps=['start'], optional=True)
+CH['qol'].quest('barter', 'Bartering Station', 6, 7.6, [
+    TIP + 'Piglins trade gold for treasures. Put gold into a &eBartering Station&7 and piglins nearby barter with it - the goods land in its slots, no chasing needed.'],
+    [item('barteringstation:bartering_station')], [give('minecraft:gold_ingot', 8)], deps=['start'], optional=True)
+CH['qol'].quest('melodies', 'Music!', 8, 7.6, [
+    TIP + '&eImmersive Melodies&7 adds instruments: lute, flute, piano, trumpet, bagpipe and more. Right-click to pick a melody and play - everyone nearby hears it.'],
+    [item(['immersive_melodies:' + i for i in ('lute', 'flute', 'piano', 'trumpet', 'bagpipe', 'didgeridoo', 'ender_bass', 'handpan', 'tiny_drum', 'triangle', 'vielle')])],
+    [give('minecraft:note_block', 4)], deps=['start'], optional=True)
+CH['qol'].quest('accessories', 'Rings and Relics', 10, 6, [
+    TIP + 'Rings, necklaces and relics make you stronger. Wear them in the &eaccessory slots&7 of your inventory, next to the totem.',
+    TIP + 'Gems and the Jeweler\'s Kit are in chapter 4 (&ePaths of Power&7); relics hide in loot chests and jungle pyramids.',
+    '',
+    TIP + 'Tick the box when you found your accessory slots.'],
+    [check('I found my accessory slots')], [rxp(40)], deps=['totem'], optional=True)
+
+CH['kitchen'].quest('squat', 'Grow by Crouching', 4, 5, [
+    TIP + 'Crouch next to saplings and crops: every crouch has a chance to make them grow a step (&eSquat Grow&7).',
+    '',
+    TIP + 'Tick the box when a sapling grew.'],
+    [check('A sapling grew while I crouched')], [give('minecraft:bone_meal', 8)], deps=['start'], optional=True)
+for qq in CH['kitchen'].quests:
+    if qq['_key'] == 'start':
+        qq['description'].append(TIP + '&eCroptopia&7 has its own side path right below this one: fifty crops, fruit trees and hundreds of recipes.')
+
+CH['builder'].quest('chisel_reborn', 'A Second Chisel', 10, 4.4, [
+    TIP + '&eChisel Reborn&7 brings the classic &eChisel&7 with its own patterns. Right-click with it, put stone, wood or glass in and pick a pattern.'],
+    [item('chisel:chisel')], [give('minecraft:stone', 64)], deps=['deco_start'], optional=True)
+
+CH['creatures'].quest('axolotls', 'Rare Axolotls', 8, 6.5, [
+    TIP + '&eMore Axolotl Variants&7 adds dozens of new axolotl colours - some of them very rare. Catch one in a bucket.'],
+    [item('minecraft:axolotl_bucket')], [give('minecraft:tropical_fish_bucket')], deps=['start'], optional=True)
+
+CH['atlas'].quest('formations', 'Formations', 10, 5, [
+    TIP + '&eFormations&7 scatters small landmarks over the Overworld: hobbit holes, fountains, wells, copper spires, little temples and campsites. In the Nether it builds pillars, arenas and altars.',
+    '',
+    TIP + 'Tick the box when you found one.'],
+    [check('I found a Formations landmark')], [crate('common')], deps=['start'], optional=True)
+
+# The 1.7 rows sit below the old layout of their chapters. Their lines to the chapter's start quest would cross the
+# whole chapter (book screenshots 18.12.), so these lines are hidden; the quests unlock the same way.
+# Lines between two new quests stay.
+for _ck in ('industry', 'creatures', 'qol', 'builder', 'kitchen', 'atlas', 'nether', 'deep'):
+    _old_ids = {CH[_ck].qid(k) for k in _OLD[_ck]}
+    for _q in CH[_ck].quests:
+        if _q['_key'] not in _OLD[_ck] and any(d in _old_ids for d in _q.get('dependencies', [])):
+            _q['hide_dependency_lines'] = True

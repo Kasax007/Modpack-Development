@@ -21,6 +21,7 @@
 			dependencies: ["A5C73A63F59D816A"]
 			description: [
 				"&7Good food keeps you alive in the Dream. This side path shows every cooking and farming mod in the pack."
+				"&7&eCroptopia&7 has its own side path right below this one: fifty crops, fruit trees and hundreds of recipes."
 			]
 			tasks: [
 				{
@@ -334,6 +335,7 @@
 			y: 5.0d
 			dependencies: ["C95A406A7C9F21B9"]
 			optional: true
+			hide_dependency_lines: true
 			description: [
 				"&7&eChef's Delight&7 adds the &eChef&7 and the &eCook&7 to villages. They trade Farmer's Delight meals and ingredients. A villager becomes one when it finds a &eCooking Pot&7 or a &eSkillet&7 workstation."
 				""
@@ -358,6 +360,7 @@
 			y: 5.0d
 			dependencies: ["D99F21DEEDE7056B"]
 			optional: true
+			hide_dependency_lines: true
 			description: [
 				"&7&eCrate Delight&7 stores nine of almost every crop and food in one block - also Croptopia's."
 			]
@@ -370,6 +373,31 @@
 					type: "item"
 					count: 16
 					item: "minecraft:apple"
+				}
+			]
+		}
+		{
+			id: "7151777BAB5465BF"
+			title: "Grow by Crouching"
+			x: 4.0d
+			y: 5.0d
+			dependencies: ["A0537B93B8CB2329"]
+			optional: true
+			hide_dependency_lines: true
+			description: [
+				"&7Crouch next to saplings and crops: every crouch has a chance to make them grow a step (&eSquat Grow&7)."
+				""
+				"&7Tick the box when a sapling grew."
+			]
+			tasks: [
+				{ id: "9834256A178728AC", type: "checkmark", title: "A sapling grew while I crouched" }
+			]
+			rewards: [
+				{
+					id: "982D396A17812BFA"
+					type: "item"
+					count: 8
+					item: "minecraft:bone_meal"
 				}
 			]
 		}

@@ -467,6 +467,7 @@
 			x: 6.0d
 			y: 5.6d
 			dependencies: ["CB28A4A847F17041"]
+			hide_dependency_lines: true
 			description: [
 				"&7Tired of holes in your landscape? Build a &eMining Portal&7 from &ePortal Frames&7 and light it with the &ePortal Multitool&7."
 				"&7It leads to the &eMining World&7: flat grass on top, and below it stone and deepslate full of every ore of the Overworld - modded ones too. No caves, no lakes, no trees in the way."

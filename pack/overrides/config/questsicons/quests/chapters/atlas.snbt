@@ -7,7 +7,7 @@
 	]
 	icon: "questsicons:icon_map"
 	group: "1C49159F2FE9E643"
-	order_index: 12
+	order_index: 13
 	default_quest_shape: "diamond"
 	quests: [
 		{
@@ -363,6 +363,7 @@
 			y: 5.0d
 			dependencies: ["118061931ED412E6"]
 			optional: true
+			hide_dependency_lines: true
 			description: [
 				"&7Villages, jungle temples, igloos, witch huts and dungeons have grown: &eEpic Structures&7 builds them bigger and older, and &eCTOV&7 gives villages a style for every biome."
 				""
@@ -387,6 +388,7 @@
 			y: 5.0d
 			dependencies: ["118061931ED412E6"]
 			optional: true
+			hide_dependency_lines: true
 			description: [
 				"&7&eExplorify&7 scatters small places over the world: campsites, watchtowers, mausoleums, guide posts and taverns."
 			]
@@ -409,6 +411,7 @@
 			y: 5.0d
 			dependencies: ["118061931ED412E6"]
 			optional: true
+			hide_dependency_lines: true
 			description: [
 				"&7Deep in the oceans lie &eunderwater villages&7, temples and gates. Bring water breathing."
 			]
@@ -431,6 +434,7 @@
 			y: 5.0d
 			dependencies: ["118061931ED412E6"]
 			optional: true
+			hide_dependency_lines: true
 			description: [
 				"&7In swamps and mangroves hides a hostile &eWitch Village&7 (Villages&Pillages). Cauldrons bubble, and the locals do not like visitors."
 			]
@@ -453,6 +457,7 @@
 			y: 5.0d
 			dependencies: ["118061931ED412E6"]
 			optional: true
+			hide_dependency_lines: true
 			description: [
 				"&7&ePromenade&7 adds pink sakura groves, maple forests, capybaras and ducks to the world."
 			]
@@ -471,6 +476,26 @@
 					count: 2
 					item: "minecraft:cherry_sapling"
 				}
+			]
+		}
+		{
+			id: "A01E4D82502FAD6A"
+			title: "Formations"
+			x: 10.0d
+			y: 5.0d
+			dependencies: ["118061931ED412E6"]
+			optional: true
+			hide_dependency_lines: true
+			description: [
+				"&7&eFormations&7 scatters small landmarks over the Overworld: hobbit holes, fountains, wells, copper spires, little temples and campsites. In the Nether it builds pillars, arenas and altars."
+				""
+				"&7Tick the box when you found one."
+			]
+			tasks: [
+				{ id: "CEA544C2578EBA92", type: "checkmark", title: "I found a Formations landmark" }
+			]
+			rewards: [
+				{ id: "CEABD0C257941424", type: "item", item: "questsicons:common_crate" }
 			]
 		}
 	]

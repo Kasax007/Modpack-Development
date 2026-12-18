@@ -249,7 +249,10 @@ final class QuestRun {
         long need = maxProgress(t);
         switch (type) {
             case "item" -> {
-                String spec = t.get("item").isJsonPrimitive() ? t.get("item").getAsString() : t.getAsJsonObject("item").get("id").getAsString();
+                // a list of alternatives: Quest Icons counts any of them, so the run gives the last one
+                JsonElement ie = t.get("item");
+                if (ie.isJsonArray()) ie = ie.getAsJsonArray().get(ie.getAsJsonArray().size() - 1);
+                String spec = ie.isJsonPrimitive() ? ie.getAsString() : ie.getAsJsonObject().get("id").getAsString();
                 String used = srv(s -> {
                     Item item = resolveItem(spec);
                     if (item == null) return null;

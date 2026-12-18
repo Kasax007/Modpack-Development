@@ -7,7 +7,7 @@
 	]
 	icon: "raft:thatch_parasol"
 	group: "1C49159F2FE9E643"
-	order_index: 16
+	order_index: 17
 	default_quest_shape: "hexagon"
 	quests: [
 		{

@@ -7,7 +7,7 @@
 	]
 	icon: "questsicons:icon_house"
 	group: "1C49159F2FE9E643"
-	order_index: 11
+	order_index: 12
 	default_quest_shape: "square"
 	quests: [
 		{
@@ -334,8 +334,9 @@
 			x: 0.0d
 			y: 4.4d
 			dependencies: ["59283AB35DE5A5BA"]
+			hide_dependency_lines: true
 			description: [
-				"&7Dreamcraft 1.7 adds furniture and decoration: &eDecocraft&7, &eCobbleFurnies&7, &eAdditional Lights&7, &eFactory Blocks&7, &eChimes&7, &eMacaw's Holidays&7, &eConnected Glass&7 and new paintings."
+				"&7Dreamcraft 1.7 adds furniture and decoration: &eDecocraft&7, &eCobbleFurnies&7, &eAdditional Lights&7, &eFactory Blocks&7, &eChimes&7, &eMacaw's Holidays&7, &eConnected Glass&7 and new paintings (&eDark Paintings&7, &ePaintings++&7)."
 				"&7Search JEI by mod with &e@&7 and the mod name, for example &e@decocraft&7."
 			]
 			tasks: [
@@ -442,6 +443,28 @@
 					type: "item"
 					count: 8
 					item: "minecraft:iron_ingot"
+				}
+			]
+		}
+		{
+			id: "846930F6BC3F2BB7"
+			title: "A Second Chisel"
+			x: 10.0d
+			y: 4.4d
+			dependencies: ["1100696A7223C404"]
+			optional: true
+			description: [
+				"&7&eChisel Reborn&7 brings the classic &eChisel&7 with its own patterns. Right-click with it, put stone, wood or glass in and pick a pattern."
+			]
+			tasks: [
+				{ id: "32387266222BCD63", type: "item", item: "chisel:chisel" }
+			]
+			rewards: [
+				{
+					id: "323F7E6622320075"
+					type: "item"
+					count: 64
+					item: "minecraft:stone"
 				}
 			]
 		}

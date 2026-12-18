@@ -7,7 +7,7 @@
 	]
 	icon: "upgraded-iron-chests:diamond_chest"
 	group: "1C49159F2FE9E643"
-	order_index: 15
+	order_index: 16
 	default_quest_shape: "hexagon"
 	quests: [
 		{
@@ -318,6 +318,7 @@
 			x: 0.0d
 			y: 6.0d
 			dependencies: ["93C17F5186699551"]
+			hide_dependency_lines: true
 			description: [
 				"&7A &eTime in a Bottle&7 collects time while it sits in your inventory. Shift-right-click a furnace, a crop or a machine with it to make it run faster - every click doubles the speed for 30 seconds."
 			]
@@ -334,6 +335,7 @@
 			x: 2.0d
 			y: 6.0d
 			dependencies: ["93C17F5186699551"]
+			hide_dependency_lines: true
 			description: [
 				"&7Sneak and right-click with an &eXP Tome&7 to store your levels in it, right-click to get them back. Handy before a risky fight."
 			]
@@ -350,6 +352,7 @@
 			x: 4.0d
 			y: 6.0d
 			dependencies: ["93C17F5186699551"]
+			hide_dependency_lines: true
 			description: [
 				"&7A crafting table, anvil, smithing table, loom or grindstone you can carry: right-click the stick and the screen opens anywhere."
 			]
@@ -371,6 +374,7 @@
 			x: 6.0d
 			y: 6.0d
 			dependencies: ["93C17F5186699551"]
+			hide_dependency_lines: true
 			description: [
 				"&7Place two &eElevators&7 of the same colour on top of each other with air in between. Jump on the lower one to go up, sneak on the upper one to go down."
 			]
@@ -393,6 +397,7 @@
 			y: 6.0d
 			dependencies: ["93C17F5186699551"]
 			optional: true
+			hide_dependency_lines: true
 			description: [
 				"&7Your inventory has a slot just for a &eTotem of Undying&7. A totem there saves you without taking up your hands."
 			]
@@ -438,6 +443,109 @@
 			]
 			rewards: [
 				{ id: "8AFE0A8C41499E4E", type: "xp", xp: 30 }
+			]
+		}
+		{
+			id: "22A7A502EE1BDA78"
+			title: "Too Loud?"
+			x: 0.0d
+			y: 7.6d
+			dependencies: ["93C17F5186699551"]
+			optional: true
+			hide_dependency_lines: true
+			description: [
+				"&7Open your inventory and click the &eMuffler&7 button - the crossed-out speaker above its top right corner (&eExtreme Sound Muffler&7). Turn any single sound down or off: everywhere, or only around a place you choose (an &eanchor&7)."
+				"&7You can also give it a key under Controls."
+				""
+				"&7Tick the box when you tried it."
+			]
+			tasks: [
+				{ id: "1776A96B4C4751A9", type: "checkmark", title: "I muffled a sound" }
+			]
+			rewards: [
+				{ id: "178AAD6B4C58017F", type: "xp", xp: 20 }
+			]
+		}
+		{
+			id: "3974F9EC1CD7241F"
+			title: "Bartering Station"
+			x: 6.0d
+			y: 7.6d
+			dependencies: ["93C17F5186699551"]
+			optional: true
+			hide_dependency_lines: true
+			description: [
+				"&7Piglins trade gold for treasures. Put gold into a &eBartering Station&7 and piglins nearby barter with it - the goods land in its slots, no chasing needed."
+			]
+			tasks: [
+				{ id: "89A097FCD08D14CC", type: "item", item: "barteringstation:bartering_station" }
+			]
+			rewards: [
+				{
+					id: "899A2BFCD087F19A"
+					type: "item"
+					count: 8
+					item: "minecraft:gold_ingot"
+				}
+			]
+		}
+		{
+			id: "B0DECD219B9E0A9B"
+			title: "Music!"
+			x: 8.0d
+			y: 7.6d
+			dependencies: ["93C17F5186699551"]
+			optional: true
+			hide_dependency_lines: true
+			description: [
+				"&7&eImmersive Melodies&7 adds instruments: lute, flute, piano, trumpet, bagpipe and more. Right-click to pick a melody and play - everyone nearby hears it."
+			]
+			tasks: [
+				{
+					id: "813892E91683E520"
+					type: "item"
+					item: [
+						"immersive_melodies:lute"
+						"immersive_melodies:flute"
+						"immersive_melodies:piano"
+						"immersive_melodies:trumpet"
+						"immersive_melodies:bagpipe"
+						"immersive_melodies:didgeridoo"
+						"immersive_melodies:ender_bass"
+						"immersive_melodies:handpan"
+						"immersive_melodies:tiny_drum"
+						"immersive_melodies:triangle"
+						"immersive_melodies:vielle"
+					]
+				}
+			]
+			rewards: [
+				{
+					id: "814D16E916956E76"
+					type: "item"
+					count: 4
+					item: "minecraft:note_block"
+				}
+			]
+		}
+		{
+			id: "144D318D3F34CE6B"
+			title: "Rings and Relics"
+			x: 10.0d
+			y: 6.0d
+			dependencies: ["41DA3DCAACD19654"]
+			optional: true
+			description: [
+				"&7Rings, necklaces and relics make you stronger. Wear them in the &eaccessory slots&7 of your inventory, next to the totem."
+				"&7Gems and the Jeweler's Kit are in chapter 4 (&ePaths of Power&7); relics hide in loot chests and jungle pyramids."
+				""
+				"&7Tick the box when you found your accessory slots."
+			]
+			tasks: [
+				{ id: "488608CA6035319F", type: "checkmark", title: "I found my accessory slots" }
+			]
+			rewards: [
+				{ id: "487184CA6023A849", type: "xp", xp: 40 }
 			]
 		}
 	]

@@ -931,7 +931,7 @@ def task_icons():
 task_icons()
 
 # Story chapters first, then side paths (sidebar order).
-order = ['prologue', 'settler', 'deep', 'industry', 'power', 'nether', 'sea', 'end', 'epilogue', 'kitchen', 'croptopia', 'builder', 'atlas', 'creatures', 'pets', 'qol']
+order = ['prologue', 'settler', 'deep', 'industry', 'power', 'nether', 'sea', 'end', 'epilogue', 'kitchen', 'croptopia', 'energized', 'builder', 'atlas', 'creatures', 'pets', 'qol']
 B.chapters.sort(key=lambda ch: order.index(ch.key) if ch.key in order else 99)
 
 DATA = {'title': '&dDreamcraft &7- Quest Book', 'icon': 'questsicons:quest_book', 'default_quest_shape': 'circle',

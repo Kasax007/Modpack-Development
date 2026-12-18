@@ -7,7 +7,7 @@
 	]
 	icon: "questsicons:icon_heart"
 	group: "1C49159F2FE9E643"
-	order_index: 13
+	order_index: 14
 	default_quest_shape: "heart"
 	quests: [
 		{
@@ -441,6 +441,7 @@
 			x: 0.0d
 			y: 6.5d
 			dependencies: ["CEAEB6BD91389E2F"]
+			hide_dependency_lines: true
 			description: [
 				"&7&eAdventureZ&7 brings new creatures to every corner of the Dream: mammoths in the snow, rhinos in the desert, crystal beetles in amethyst caves, orcs and shamans in the wild - and a few very angry bosses."
 				""
@@ -593,6 +594,24 @@
 			rewards: [
 				{ id: "C2BAEE826945CEBC", type: "item", item: "questsicons:legendary_crate" }
 				{ id: "C2BAEF826945D06F", type: "xp", xp: 500 }
+			]
+		}
+		{
+			id: "6093536917342DD9"
+			title: "Rare Axolotls"
+			x: 8.0d
+			y: 6.5d
+			dependencies: ["CEAEB6BD91389E2F"]
+			optional: true
+			hide_dependency_lines: true
+			description: [
+				"&7&eMore Axolotl Variants&7 adds dozens of new axolotl colours - some of them very rare. Catch one in a bucket."
+			]
+			tasks: [
+				{ id: "538ED6BC1ABE1829", type: "item", item: "minecraft:axolotl_bucket" }
+			]
+			rewards: [
+				{ id: "53A2DABC1ACEC7FF", type: "item", item: "minecraft:tropical_fish_bucket" }
 			]
 		}
 	]
