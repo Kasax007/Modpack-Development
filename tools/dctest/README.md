@@ -80,7 +80,15 @@ ERROR lines that are understood and harmless go into `known_errors.json` with th
   world is drawn: on the ground, not more than 2 blocks lower, in a real chunk on the client (not a cached stand-in such
   as Bobby's) and, in singleplayer, a loaded and entity-ticking chunk on the server.
 - **Old axolotls** (server, `axolotl_checks` in `release_check.py`): axolotls with the old colour field (`Variant`, a
-  number) keep their colour (More Axolotl Variants turned them pink in V1.7.0; Dreamcraft Fixes keeps it).
+  number) keep their colour (More Axolotl Variants turned them pink in V1.7.0; the Quest Icons pack fix `axolotl_legacy_variant` keeps it).
+- **Pack fixes** (since V1.7.1): fixes for other mods live in Quest Icons 1.3.9+ and are switched on in
+  `config/questsicons/pack_options.json` (`"pack_fixes"`); the server log names the fixes switched on ("Pack fixes
+  switched on in ...") and every applied mixin ("Pack fix X is active"). When a switch changes, test it on and off:
+  `switch_check.py SERVER_DIR on|off` (log lines, old axolotls, End generation with BetterEnd) and
+  `deco_test.py SERVER_DIR realistic` (Decocraft sinks: crash with the switch off, none with it on). Result on
+  18.12.2026: on 4/4 active, axolotls keep their colour, no crash; off nothing applied, axolotls lucy, StackOverflowError.
+  `farming_market_displays` has nothing to do with NERB 0.6.2 (it keeps the recipe displays itself), so no
+  "kept N Market offers" line is expected.
 - **Key bindings** (`-Pscene=keys`, `KeyDump.java`, two short games on the title screen): a new installation (no
   `options.txt`, no journal) and an update (the last release's `options.txt` and journal). The pack's key migrations
   (Quest Icons 1.3.8+, `key_migrations` in `config/questsicons/pack_options.json`) must all have run, the keys they move

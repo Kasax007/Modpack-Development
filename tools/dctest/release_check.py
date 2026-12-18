@@ -622,7 +622,8 @@ AXOLOTL_COLOURS = {1: 'wild', 2: 'gold', 3: 'cyan', 4: 'blue'}
 
 def axolotl_checks(srv, facts, add):
     """Axolotls saved by vanilla 26.3 keep their colour ("Variant": number). More Axolotl Variants API 2.4.0 turned
-    every such axolotl pink (lucy) on load (V1.7.0, community server 18.12.2026); Dreamcraft Fixes keeps the colour.
+    every such axolotl pink (lucy) on load (V1.7.0, community server 18.12.2026); the Quest Icons pack fix
+    axolotl_legacy_variant (switched on in pack_options.json since V1.7.1) keeps the colour.
     /summon with the old field goes through the same load code as a saved chunk."""
     if 'mavapi' not in facts['server']['mods']:
         return

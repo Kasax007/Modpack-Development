@@ -1,5 +1,11 @@
 {
   "upgraded_iron_chests_tidy": "off_by_default",
+  "pack_fixes": {
+    "axolotl_legacy_variant": true,
+    "decocraft_sink_loop": true,
+    "betterend_tree_fur": true,
+    "farming_market_displays": true
+  },
   "key_migrations": [
     {
       "id": "dreamcraft-spell-keys",
