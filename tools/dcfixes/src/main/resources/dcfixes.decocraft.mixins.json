@@ -1,0 +1,12 @@
+{
+  "required": false,
+  "package": "net.kasax.dcfixes.mixin.decocraft",
+  "plugin": "net.kasax.dcfixes.DcFixesMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "DecoRestOffsetGuardMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

@@ -3,11 +3,11 @@
   "id": "dcfixes",
   "version": "${version}",
   "name": "Dreamcraft Fixes",
-  "description": "Small fixes for the Dreamcraft modpack. Axolotls saved before More Axolotl Variants keep their colour.",
+  "description": "Small fixes for the Dreamcraft modpack. Axolotls saved before More Axolotl Variants keep their colour; a Decocraft sink on a filler block no longer crashes the server.",
   "authors": ["Kasax007"],
   "license": "MIT",
   "environment": "*",
-  "mixins": ["dcfixes.mixins.json"],
+  "mixins": ["dcfixes.mixins.json", "dcfixes.decocraft.mixins.json"],
   "depends": {
     "fabricloader": ">=0.20.0",
     "minecraft": "~26.3"
