@@ -238,7 +238,7 @@ class Server:
         if not os.path.exists(f'{self.snap}/server.properties'):
             sys.exit(f'STOP: no snapshot in {self.snap} (run "snapshot" first)')
         n = self.players_online()
-        if n and not announced:
+        if (n or (n is None and self.state() == 'running')) and not announced:
             sys.exit(f'STOP: {n} players online (use --announce MINUTES)')
         if self.state() != 'offline':
             log('stop:', bh.call('POST', f'/servers/{self.sid}/power', {'signal': 'stop'})[0])
@@ -350,7 +350,10 @@ class Server:
             a = self.catalog()
             if not a or a['modpack_version'] != self.version:
                 sys.exit(f'STOP: catalog at {a and a["modpack_version"]}, not {self.version}')
-            if self.players_online():
+            n = self.players_online()
+            # None while the server runs means /list did not answer: maybe somebody is on, so count down as well
+            if n or (n is None and self.state() == 'running'):
+                log('players online:', n, '- counting down', announce, 'minutes first')
                 self.announce(announce)
                 announced = True
         self.install(announced)
