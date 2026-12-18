@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "net.kasax.dcfixes.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "AxolotlLegacyVariantMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

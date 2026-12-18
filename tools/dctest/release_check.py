@@ -611,6 +611,30 @@ def command_checks(srv, facts, add):
                  'details': f'{len(absent)} commands' + (f'; still there: /{", /".join(there)}' if there else '') + note}])
 
 
+AXOLOTL_COLOURS = {1: 'wild', 2: 'gold', 3: 'cyan', 4: 'blue'}
+
+
+def axolotl_checks(srv, facts, add):
+    """Axolotls saved by vanilla 26.3 keep their colour ("Variant": number). More Axolotl Variants API 2.4.0 turned
+    every such axolotl pink (lucy) on load (V1.7.0, community server 18.12.2026); Dreamcraft Fixes keeps the colour.
+    /summon with the old field goes through the same load code as a saved chunk."""
+    if 'mavapi' not in facts['server']['mods']:
+        return
+    srv.ask('forceload add 0 0', re.compile(r'(?i)force load'), 30)
+    got = {}
+    for v, name in AXOLOTL_COLOURS.items():
+        srv.ask(f'summon minecraft:axolotl {v * 2} 200 0 {{Variant:{v},NoAI:1b,NoGravity:1b,PersistenceRequired:1b,'
+                f'Tags:["dc_axo","dc_axo{v}"]}}', re.compile(r'Summoned new|Unable|Invalid|Unknown'), 30)
+        m = srv.ask(f'data get entity @e[type=minecraft:axolotl,tag=dc_axo{v},limit=1] variant',
+                    re.compile(r'entity data: "([^"]+)"|No entity was found'), 30)
+        got[name] = m.group(1) if m and m.lastindex else None
+    srv.ask('kill @e[type=minecraft:axolotl,tag=dc_axo]', re.compile(r'Killed|No entity'), 30)
+    srv.ask('forceload remove 0 0', re.compile(r'(?i)force load'), 30)
+    bad = {k: v for k, v in got.items() if v != f'minecraft:{k}'}
+    add('continuity', [{'check': 'axolotls saved before More Axolotl Variants keep their colour (old "Variant" number)',
+                        'ok': not bad, 'details': ', '.join(f'{k} -> {v}' for k, v in got.items())}])
+
+
 def server_phase(a, facts, prev, base, reg, user, qexpect, add, log):
     root = prepare_server(a.server_zip, os.path.join(a.out, 'server'), log)
     srv = Server(root)
@@ -665,6 +689,7 @@ def server_phase(a, facts, prev, base, reg, user, qexpect, add, log):
         add('server', [{'check': "the pack's data pack is active", 'ok': 'dreamcraft' in enabled.lower(),
                         'details': enabled[-300:] if m else 'no answer to /datapack list enabled'}])
         command_checks(srv, facts, add)
+        axolotl_checks(srv, facts, add)
         q = re.search(r"Loaded quest book '.*?': (\d+) chapters, (\d+) quests", srv.text())
         add('server', [{'check': 'the server loads the whole quest book',
                         'ok': bool(q) and f'{q.group(1)},{q.group(2)}' == qexpect,

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "dcfixes",
+  "version": "${version}",
+  "name": "Dreamcraft Fixes",
+  "description": "Small fixes for the Dreamcraft modpack. Axolotls saved before More Axolotl Variants keep their colour.",
+  "authors": ["Kasax007"],
+  "license": "MIT",
+  "environment": "*",
+  "mixins": ["dcfixes.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.0",
+    "minecraft": "~26.3"
+  }
+}
