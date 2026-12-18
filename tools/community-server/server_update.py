@@ -34,8 +34,8 @@ Lessons of the V1.6.12 update (17.12.2026), all handled here:
   - A start counts only with a new latest.log: the old log still holds the last "Done".
 Never wipe, reset or delete on the server without the user's explicit consent; this script only moves files.
 """
-import json, os, re, sys, time, zipfile
-from urllib.parse import unquote
+import hashlib, json, os, re, sys, time, urllib.error, urllib.request, zipfile
+from urllib.parse import quote, unquote
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
@@ -123,6 +123,60 @@ def _servercore_values(text):
 
 
 # --- panel helpers ------------------------------------------------------------------------------------------------------
+
+def mod_key(name):
+    """A mod jar's name the way the server pack spells it, whatever Bisect or a download site made of it: URL escapes
+    (%2B, %20), '+' written as '-' (CurseForge stores QuestIcons-1.3.9+26.3.jar as QuestIcons-1.3.9-26.3.jar) and a
+    '.disabled' suffix. V1.7.1 (18.12.2026): the exact match moved Quest Icons and Beach Craft out of mods/."""
+    return re.sub(r'(\.disabled)+$', '', unquote(name)).replace('+', '-')
+
+
+UA = {'User-Agent': 'Kasax007-admin/1.0'}
+
+
+OWN_PROJECTS = (690531, 1010922, 1758309)   # Quest Icons, Beach Craft, Tamacraft: not in pack/mods.json
+
+
+def jar_url(name, data, client_zip=None):
+    """A public download address of this exact jar: Modrinth by its SHA-1, else CurseForge by pack/mods.json, else
+    (the author's own mods) by the client pack's manifest and the file name CurseForge gives."""
+    sha1 = hashlib.sha1(data).hexdigest()
+    try:
+        with urllib.request.urlopen(urllib.request.Request(f'https://api.modrinth.com/v2/version_file/{sha1}', headers=UA),
+                                    timeout=30) as r:
+            v = json.load(r)
+        return next(f['url'] for f in v['files'] if f['hashes'].get('sha1') == sha1)
+    except Exception:
+        pass
+    mods = json.load(open(os.path.join(HERE, '..', '..', 'pack', 'mods.json')))
+    mods = mods if isinstance(mods, list) else mods.get('mods', mods)
+    m = next((m for m in mods if m.get('file') == name and m.get('fileID')), None)
+    if not m and client_zip and os.path.exists(client_zip):
+        for f in json.loads(zipfile.ZipFile(client_zip).read('manifest.json'))['files']:
+            if f['projectID'] in OWN_PROJECTS:
+                try:
+                    with urllib.request.urlopen(urllib.request.Request(
+                            f'https://www.curseforge.com/api/v1/mods/{f["projectID"]}/files/{f["fileID"]}', headers=UA),
+                            timeout=30) as r:
+                        fname = (json.load(r).get('data') or {}).get('fileName', '')
+                except Exception:
+                    continue
+                if mod_key(fname) == mod_key(name):
+                    m = f
+                    break
+    if not m:
+        return None
+
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *a, **k):
+            return None
+    try:
+        urllib.request.build_opener(NoRedirect).open(urllib.request.Request(
+            f'https://www.curseforge.com/api/v1/mods/{m["projectID"]}/files/{m["fileID"]}/download', headers=UA), timeout=30)
+    except urllib.error.HTTPError as e:
+        return e.headers.get('Location') if e.code in (301, 302, 303, 307, 308) else None
+    return None
+
 
 class Server:
     def __init__(self, sid, version, zip_path, snap):
@@ -284,6 +338,9 @@ class Server:
             if now != last:
                 log('is_installing', inst, '| start jar', jf, 'present' if jf in root else 'missing', '| mods', now[3],
                     '| newest', now[4])
+                if not inst and now[3] > len(self.pack_mods()) + 5:
+                    log('NOTE: more jars than the server pack has - Bisect installed the client pack (is the server '
+                        'pack marked on CurseForge?); align sorts out the client mods and pulls the server-only ones')
                 last, since = now, time.time()
             if not inst and jf in root and time.time() - since >= 60:
                 log(f'install finished after {time.time() - t0:.0f} s (is_installing seen: {seen})')
@@ -302,13 +359,16 @@ class Server:
         want = self.pack_mods()
         if not dry:
             bh.mkdir(self.sid, self.old)
+        by_key = {}
+        for w in sorted(want):
+            by_key.setdefault(mod_key(w), w)
         have, moves = {}, []
         for n, sz, t in self.files('/mods'):
-            base = re.sub(r'(\.disabled)+$', '', unquote(n))
-            if base in want and base not in have:
-                have[base] = n
-                if n != base:
-                    moves.append((f'mods/{n}', f'mods/{base}'))
+            target = by_key.get(mod_key(n))
+            if target and target not in have:
+                have[target] = n
+                if n != target:
+                    moves.append((f'mods/{n}', f'mods/{target}'))
             else:
                 moves.append((f'mods/{n}', f'{self.old[1:]}/{n}'))
         for n, sz, t in root:
@@ -320,6 +380,8 @@ class Server:
                 self.rename(frm, to)
         missing = sorted(want - set(have))
         log(f'mods: {len(have)} of {len(want)} from the server pack, missing {missing}')
+        if missing and not dry:
+            missing = self.pull_missing(missing)
         now = bh.read(self.sid, '/server.properties')
         before = open(f'{self.snap}/server.properties').read()
         if now.strip() != before.strip():
@@ -329,6 +391,30 @@ class Server:
         apply_settings(self.sid, dry)
         if missing:
             sys.exit(f'STOP: {len(missing)} mods of the server pack are missing')
+
+    def pull_missing(self, names):
+        """The server downloads the jars the install left out (Bisect builds its catalog from the client pack while the
+        server pack is not marked yet: then the server-only mods are missing). Only the exact jar of the server pack:
+        found on Modrinth by its SHA-1 or on CurseForge by pack/mods.json, checked by its size. Returns what is still
+        missing."""
+        z = zipfile.ZipFile(self.zip)
+        paths = {os.path.basename(n): n for n in z.namelist() if '/mods/' in n and n.endswith('.jar')}
+        for name in names:
+            data = z.read(paths[name])
+            url = jar_url(name, data, self.zip.replace(' Server Pack.zip', '.zip'))
+            if not url:
+                log('pull', name, ': no download address found')
+                continue
+            st, txt = bh.call('POST', f'/servers/{self.sid}/files/pull',
+                              {'url': url, 'directory': '/mods', 'filename': name, 'foreground': True})
+            got = {n: sz for n, sz, t in self.files('/mods')}.get(name)
+            log('pull', name, ':', st, '| size', got, 'of', len(data))
+            if got is not None and got != len(data):
+                self.rename(f'mods/{name}', f'{self.old[1:]}/{name}.bad')
+        have = {n for n, sz, t in self.files('/mods')}
+        still = [n for n in names if n not in have]
+        log(f'mods after pulling: missing {still}')
+        return still
 
     def start(self):
         try:
@@ -375,7 +461,10 @@ class Server:
         try:
             self.align()
         except SystemExit as e:
-            log('align:', e, '- starting the server anyway')
+            # V1.7.1 (18.12.2026): started without Quest Icons and Beach Craft. Blocks, items and mobs of a missing mod
+            # are gone for good once a chunk or a player is saved, so the server stays offline until the mods are there
+            log('align:', e, '- the server stays OFFLINE (a world without a mod of the pack loses its blocks and items)')
+            raise
         self.start()
         # configs the install removed exist again now (the mods write their defaults on start); Chunk Loaders reads
         # its file again when it changes (SuperMartijn642's config lib watches it), so no restart is needed

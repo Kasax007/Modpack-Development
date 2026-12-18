@@ -27,6 +27,21 @@ What went wrong on 17.12.2026 (V1.6.12) and is handled now: the first script wai
 `CF_Dreamcraft263_<version>.jar` away. The server did not start until a second install and a correct align (about
 10 minutes offline).
 
+What went wrong on 18.12.2026 (V1.7.1) and is handled now: Bisect's catalog showed 1.7.1 before the server pack was
+marked on CurseForge and installed the client pack (283 jars instead of 261: client mods in, server-only mods out).
+CurseForge stores `QuestIcons-1.3.9+26.3.jar` as `QuestIcons-1.3.9-26.3.jar`, so the exact name match moved Quest Icons
+and Beach Craft out of `mods/` too, and `all` started the server anyway (no player joined; the server was stopped
+without saving after a minute, the two jars moved back, the 7 missing server mods downloaded, restarted at 19:56 UTC;
+the log and the entity files show nothing was lost). Now:
+- names match with `+` and `-` treated alike (`mod_key`), besides URL escapes and `.disabled`;
+- a jar of the server pack that is still missing is downloaded by the server itself (`files/pull`): the exact file,
+  found on Modrinth by its SHA-1, on CurseForge by `pack/mods.json`, or (own mods) by the client pack's manifest, and
+  checked by its size;
+- if a mod of the pack is still missing, `all` stops with the server OFFLINE: blocks, items and mobs of a missing mod are
+  gone for good once a chunk or a player is saved;
+- after the install a NOTE says when Bisect installed the client pack (more jars than the server pack).
+Mark the server pack on CurseForge right after its approval, before the catalog updates.
+
 ## `dreamcraft-server-ads/` (data pack)
 
 Every 45 minutes the server writes one chat line:
