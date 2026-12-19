@@ -187,6 +187,64 @@ def prepare_client(jars, client_zip, log):
     return missing
 
 
+LANG_FILE = re.compile(r'^assets/[^/]+/lang/([a-z]{2,3}_[a-z0-9]{2,4})\.json$')
+
+
+def lang_problem(raw):
+    """Why Minecraft 26.3 would stop loading a whole language because of this lang file, or None. The game reads it
+    with Gson in lenient mode (comments, trailing commas, raw control characters are fine); the root must be an object
+    of texts; ClientLanguage only catches IOException, so a syntax error, a value that is no text or an empty file ends
+    the reload of the language."""
+    if not raw.strip():
+        return 'empty file'
+    text = raw.decode('utf-8', 'replace').lstrip('\ufeff')
+    try:
+        obj = json.loads(text, strict=False)
+    except ValueError:
+        t = re.sub(r'(?m)^\s*//.*$', '', text)
+        t = re.sub(r'/\*.*?\*/', '', t, flags=re.S)
+        t = re.sub(r',(\s*[}\]])', r'\1', t)
+        try:
+            obj = json.loads(t, strict=False)
+        except ValueError as e:
+            return f'not JSON ({str(e)[:60]})'
+    if not isinstance(obj, dict):
+        return f'not an object ({type(obj).__name__})'
+    bad = [k for k, v in obj.items() if isinstance(v, (dict, list)) or v is None]
+    return f'{len(bad)} values are not texts, first {bad[0]}' if bad else None
+
+
+def language_checks(mods_dir, client_zip):
+    """One broken lang file of one mod stops the whole language in 26.3 (player report 19.12.2026: Korean showed raw
+    keys; Chalk 3.2.0's ko_kr.json lacks a comma, Debugify 26.3.0.0's vi_vn.json too). PASS when no file is broken, or
+    when Quest Icons' pack fix lang_skip_broken_files is switched on (the broken files are listed as skipped)."""
+    broken = []
+    for f in sorted(os.listdir(mods_dir)):
+        if not f.endswith('.jar'):
+            continue
+        try:
+            z = zipfile.ZipFile(os.path.join(mods_dir, f))
+        except zipfile.BadZipFile:
+            continue
+        for n in z.namelist():
+            m = LANG_FILE.match(n)
+            if m:
+                why = lang_problem(z.read(n))
+                if why:
+                    broken.append(f'{m.group(1)} by {f} ({why})')
+    switched = False
+    try:
+        po = json.loads(zipfile.ZipFile(client_zip).read('overrides/config/questsicons/pack_options.json'))
+        switched = bool(po.get('pack_fixes', {}).get('lang_skip_broken_files'))
+    except (KeyError, ValueError):
+        pass
+    return [{'check': 'every language loads (no broken lang file of a mod stops a whole language)',
+             'ok': not broken or switched,
+             'details': 'no broken lang file' if not broken else
+                        ('the Quest Icons pack fix lang_skip_broken_files skips: ' if switched else 'would not load: ')
+                        + '; '.join(broken[:10])}]
+
+
 def set_props(root, props):
     p = os.path.join(root, 'server.properties')
     lines = read_text(p).splitlines() if os.path.exists(p) else []
@@ -411,6 +469,7 @@ def main():
     shared = sum(1 for m in client_mods if m in facts['server']['mods'])
     add('release files', [{'check': 'client and server pack have the same version of every shared mod', 'ok': not differ,
                            'details': f'{shared} shared mods' + (f'; different: {"; ".join(differ[:8])}' if differ else '')}])
+    add('release files', language_checks(os.path.join(RUN, 'mods'), a.client_zip))
     user = ['-Puser=' + USER, '-Pnodev']
 
     # ------------------------------------------------------------ 3. singleplayer

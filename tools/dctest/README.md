@@ -81,6 +81,13 @@ ERROR lines that are understood and harmless go into `known_errors.json` with th
   as Bobby's) and, in singleplayer, a loaded and entity-ticking chunk on the server.
 - **Old axolotls** (server, `axolotl_checks` in `release_check.py`): axolotls with the old colour field (`Variant`, a
   number) keep their colour (More Axolotl Variants turned them pink in V1.7.0; the Quest Icons pack fix `axolotl_legacy_variant` keeps it).
+- **Languages** (static, `language_checks` in `release_check.py`, since 19.12.2026): every `lang/*.json` of every client
+  jar is read the way Minecraft 26.3 reads it (Gson lenient, an object of texts). One broken file of one mod stops the
+  whole language: the game then shows raw keys such as `gui.done`, also for vanilla (player report: Korean, Chalk 3.2.0's
+  `ko_kr.json` lacks a comma; Debugify 26.3.0.0 breaks Vietnamese). FAIL unless the Quest Icons pack fix
+  `lang_skip_broken_files` is on (then the skipped files are listed). In the game: `-Pscene=lang -Plangs=ko_kr,vi_vn`
+  (`LangCheck.java`) starts in the language of `options.txt`, switches like the language menu and checks 8 vanilla keys;
+  `$SP/maj/tools/lang_scan.py CODE DIR` lists the broken files of one language.
 - **Pack fixes** (since V1.7.1): fixes for other mods live in Quest Icons 1.3.9+ and are switched on in
   `config/questsicons/pack_options.json` (`"pack_fixes"`); the server log names the fixes switched on ("Pack fixes
   switched on in ...") and every applied mixin ("Pack fix X is active"). When a switch changes, test it on and off:

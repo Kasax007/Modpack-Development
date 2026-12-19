@@ -97,6 +97,10 @@ public class PackTest implements FabricClientGameTest {
             WorldCheck.run(ctx);
             return;
         }
+        if (scene.equals("lang")) {
+            LangCheck.run(ctx);
+            return;
+        }
         if (scene.equals("rejoin")) {
             RejoinCheck.run(ctx);
             return;

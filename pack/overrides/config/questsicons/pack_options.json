@@ -4,7 +4,8 @@
     "axolotl_legacy_variant": true,
     "decocraft_sink_loop": true,
     "betterend_tree_fur": true,
-    "farming_market_displays": true
+    "farming_market_displays": true,
+    "lang_skip_broken_files": true
   },
   "key_migrations": [
     {

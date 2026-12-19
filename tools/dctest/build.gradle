@@ -48,6 +48,7 @@ loom {
 			if (project.hasProperty('qexpect')) vmArg "-Ddc.qexpect=${project.property('qexpect')}"
 			if (project.hasProperty('worldgen')) vmArg "-Ddc.worldgen=${project.property('worldgen')}"
 			if (project.hasProperty('nodev')) vmArg "-Ddc.nodev=true"
+			if (project.hasProperty('langs')) vmArg "-Ddc.langs=${project.property('langs')}"
 			if (project.hasProperty('keysexpect')) vmArg "-Ddc.keysexpect=${project.property('keysexpect')}"
 			if (project.hasProperty('qkept')) vmArg "-Ddc.qkept=${project.property('qkept')}"
 			if (project.hasProperty('datapack')) vmArg "-Ddc.datapack=${project.property('datapack')}"
