@@ -216,10 +216,16 @@ class Server:
         """Asks the server with /list; None when the server is off or does not answer."""
         if self.state() != 'running':
             return None
-        mark = len(bh.read(self.sid, '/logs/latest.log'))
-        bh.call('POST', f'/servers/{self.sid}/command', {'command': 'list'})
-        time.sleep(4)
-        m = re.search(r'There are (\d+) of a max', bh.read(self.sid, '/logs/latest.log')[mark:])
+        # The panel refuses to open a big file (FileSizeTooLargeException): after a day the log is too large to read.
+        # V1.7.2 (19.12.2026): that ended the chain right after "Updating now". Unknown is None, as when /list is silent.
+        try:
+            mark = len(bh.read(self.sid, '/logs/latest.log'))
+            bh.call('POST', f'/servers/{self.sid}/command', {'command': 'list'})
+            time.sleep(4)
+            m = re.search(r'There are (\d+) of a max', bh.read(self.sid, '/logs/latest.log')[mark:])
+        except RuntimeError as e:
+            log('players online: unknown (', str(e)[:90], ')')
+            return None
         return int(m.group(1)) if m else None
 
     def pack_mods(self):
@@ -445,9 +451,10 @@ class Server:
         if not m:
             sys.exit('STOP: the server did not come up')
 
-    def all(self, announce=None):
-        announced = False
-        if announce:
+    def all(self, announce=None, warned=False):
+        # warned: the countdown already ran (a second start after a STOP right after "Updating now")
+        announced = warned
+        if announce and not warned:
             a = self.catalog()
             if not a or a['modpack_version'] != self.version:
                 sys.exit(f'STOP: catalog at {a and a["modpack_version"]}, not {self.version}')
@@ -482,7 +489,7 @@ def main(argv):
     if step == 'align':
         s.align(dry='--dry' in argv)
     elif step == 'all':
-        s.all(announce)
+        s.all(announce, warned='--warned' in argv)
     elif step == 'announce':
         s.announce(announce or 30)
     elif step == 'settings':

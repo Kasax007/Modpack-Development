@@ -42,6 +42,12 @@ the log and the entity files show nothing was lost). Now:
 - after the install a NOTE says when Bisect installed the client pack (more jars than the server pack).
 Mark the server pack on CurseForge right after its approval, before the catalog updates.
 
+19.12.2026 (V1.7.2): after a day of running, `logs/latest.log` was too large for the panel to open
+(FileSizeTooLargeException), so the player count failed right after "Updating now" and the chain stopped with the
+server still on the old version. The player count is now "unknown" in that case (the countdown has run, so the update
+goes on), and `all --warned` continues after such a stop without a second countdown. With the server pack marked,
+Bisect installed it directly: 261 of 261 mods.
+
 ## `dreamcraft-server-ads/` (data pack)
 
 Every 45 minutes the server writes one chat line:
