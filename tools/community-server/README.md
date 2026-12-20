@@ -162,3 +162,21 @@ These go into `server.properties` and the Chunk Loaders config. Before each chan
 - **Chunk Loaders:** in `config/chunkloaders-common.toml`:
   - `maxLoadedChunksPerPlayer=100` per player and world;
   - `inactivityTimeout=4320`: a loader stops after 3 days offline.
+
+- **Random teleport:** `/rtp` up to 10,000 blocks away (`"radius": 10000` in `config/fast-rtp.json`, the pack has 2000;
+  `minRadius` 300 stays). Wish of the author, 20.12.2026; `server_update.py` writes it again after every update
+  (`SETTINGS`).
+
+## 20.12.2026: Ledger saved nothing, Quest Icons 1.3.11 by hand
+
+- Since 19.12.2026 22:22 UTC Ledger saved nothing (`/lg i` found nothing new): a machine's fake player broke or placed
+  a block, Ledger 1.3.25 added it without a name, the database refused the row and Ledger retried that batch for good.
+  `ledger status` showed 184,979 actions waiting in memory at 09:38 UTC; they are lost with the restart.
+- Fix: Quest Icons 1.3.11 (pack fix `ledger_fake_players`, tested with `tools/dctest/ledger_check.py`: on 9/9, off 5/5).
+  The author wanted it on the server at once and no new modpack version yet, with **one** restart: the server fetched
+  the jar from the Archive (`dreamcraft/server-hotfix/`, `files/pull`), the switch is on in the server's
+  `config/questsicons/pack_options.json`, 1.3.10 went to `/alte-mods-vor-ledger-fix`, the new `/rtp` radius came with
+  the same restart (`$SP/p1/deploy_ledger_fix.py`, 30-minute countdown).
+- Next modpack update: Quest Icons 1.3.11 goes to CurseForge with it; the pack's `pack_options.json` already has the
+  switch on, so the update keeps the fix.
+

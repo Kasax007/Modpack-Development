@@ -96,6 +96,16 @@ ERROR lines that are understood and harmless go into `known_errors.json` with th
   18.12.2026: on 4/4 active, axolotls keep their colour, no crash; off nothing applied, axolotls lucy, StackOverflowError.
   `farming_market_displays` has nothing to do with NERB 0.6.2 (it keeps the recipe displays itself), so no
   "kept N Market offers" line is expected.
+- **Ledger** (server, since 20.12.2026): Ledger 1.3.25 adds a player it does not know without a name, the database
+  refuses the row (`NOT NULL constraint failed: players.player_name`), and Ledger retries the same batch for good: it
+  saves nothing any more and `/lg i` finds nothing new. The fake players of machines never join, so one block they break
+  is enough (community server 19.12.2026, 22:22 UTC). Quest Icons 1.3.11's pack fix `ledger_fake_players` adds such a
+  player with its name first. `ledger_check.py SERVER-PACK.zip QUESTICONS.jar DCTEST-SERVER.jar OUT [on|off]` runs the
+  server pack with the test-only mod `tools/dctest-server` (`/dctestfake break <pos> <uuid> <name>`, a Fabric fake
+  player breaks the block): four fake players (the default `[Minecraft]`, a name longer than the 16-character column, a
+  new profile and the same UUID under another name), then `ledger status`, stop, and `ledger.sqlite` is read. Result
+  20.12.2026: on 9/9 (all four saved under their names, the known UUID keeps its name, queue 0), off 5/5 (the NOT NULL
+  failure, none saved). Ledger also logs `setblock` from the console (source `command`): only `player` rows count.
 - **Key bindings** (`-Pscene=keys`, `KeyDump.java`, two short games on the title screen): a new installation (no
   `options.txt`, no journal) and an update (the last release's `options.txt` and journal). The pack's key migrations
   (Quest Icons 1.3.8+, `key_migrations` in `config/questsicons/pack_options.json`) must all have run, the keys they move

@@ -5,7 +5,8 @@
     "decocraft_sink_loop": true,
     "betterend_tree_fur": true,
     "farming_market_displays": true,
-    "lang_skip_broken_files": true
+    "lang_skip_broken_files": true,
+    "ledger_fake_players": true
   },
   "key_migrations": [
     {

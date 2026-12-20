@@ -72,6 +72,8 @@ SETTINGS = [
     ('/config/voicechat/voicechat-server.properties', [('port', '=', '25566')]),
     ('/world/serverconfig/openpartiesandclaims-server-claim-config.toml',
      [('playersByPlayers', ' = ', 'false'), ('naturalSpawnHostile', ' = ', 'false')]),
+    # /rtp up to 10,000 blocks away (author 20.12.2026; the pack's default is 2000, minRadius 300 stays)
+    ('/config/fast-rtp.json', [('"radius"', ':', '10000,')]),
 ]
 
 

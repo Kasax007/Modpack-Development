@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "dctestserver",
+  "version": "1.0.0",
+  "name": "Dreamcraft test server helper",
+  "description": "Test servers only: /dctestfake lets a fake player act like the machines of other mods do.",
+  "environment": "server",
+  "entrypoints": {
+    "server": ["net.kasax.dctestserver.FakeActions"]
+  },
+  "depends": {
+    "fabric-api": "*"
+  }
+}
