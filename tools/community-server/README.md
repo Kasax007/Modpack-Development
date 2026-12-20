@@ -162,7 +162,6 @@ These go into `server.properties` and the Chunk Loaders config. Before each chan
 - **Chunk Loaders:** in `config/chunkloaders-common.toml`:
   - `maxLoadedChunksPerPlayer=100` per player and world;
   - `inactivityTimeout=4320`: a loader stops after 3 days offline.
-
 - **Random teleport:** `/rtp` up to 10,000 blocks away (`"radius": 10000` in `config/fast-rtp.json`, the pack has 2000;
   `minRadius` 300 stays). Wish of the author, 20.12.2026; `server_update.py` writes it again after every update
   (`SETTINGS`).
@@ -179,4 +178,8 @@ These go into `server.properties` and the Chunk Loaders config. Before each chan
   the same restart (`$SP/p1/deploy_ledger_fix.py`, 30-minute countdown).
 - Next modpack update: Quest Icons 1.3.11 goes to CurseForge with it; the pack's `pack_options.json` already has the
   switch on, so the update keeps the fix.
+- Result: restart at 10:26:54 UTC (`Database Queue: 196038` before), up after 97 s with Quest Icons 1.3.11. Seven
+  seconds after the start the fix named the trigger: the fake player `[QuarryPlus]` of the QuarryPlus quarry, added so
+  its actions are saved under that name. Queue 0, no NOT NULL line. The actions from 19.12. 22:22 to 20.12. 10:26 UTC
+  are lost (`/lg search after:3h before:2h`: no results); everything before is there.
 
