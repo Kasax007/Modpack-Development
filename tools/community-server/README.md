@@ -59,12 +59,18 @@ the order counts for us.
 
 - `load.mcfunction` schedules the first message and creates the scoreboard objective `dreamcraft_ads`.
 - `announce.mcfunction` prints the message, schedules the next one 54000 ticks later and adds 1 to `#sent`.
+- `discord.mcfunction` (since 20.12.2026, the user's wish): half way between two ads, also every 45 minutes,
+
+  > [Dreamcraft] Join our Discord for news, help and other players! [Join the Discord]
+
+  A click opens `https://discord.com/invite/zuZVtVvJaY` (Kasax Lounge, the invite never expires). `load` starts it
+  27000 ticks after the ad's timer; it counts in `#discord`.
 
 **Location:** `/world/datapacks/dreamcraft-server-ads`. A restart or `/reload` turns it on. Afterwards
 `datapack list enabled` must show `file/dreamcraft-server-ads`.
 
-**Check on the server:** `scoreboard players get #sent dreamcraft_ads` in the console shows how many messages went
-out. The timer counts game ticks. An empty server pauses after 60 seconds (`pause-when-empty-seconds`), so the count
+**Check on the server:** `scoreboard players get #sent dreamcraft_ads` (and `#discord`) in the console shows how many
+messages went out. The timer counts game ticks. An empty server pauses after 60 seconds (`pause-when-empty-seconds`), so the count
 only grows while players are online: one message per 45 minutes of play. Before the first message the console
 answers "none is set".
 
@@ -79,7 +85,9 @@ Then the test checks:
 - the message's text and code;
 - the link, through Minecraft's "open this link?" screen;
 - the hover text;
-- the counter `#sent` after two messages.
+- the counter `#sent` after two messages;
+- the same for the Discord invitation: its own timer half way (27000 ticks), text, link, hover, click, next timer,
+  `#discord` (20.12.2026: 23/23 PASS).
 
 For the repetition, the test brings the timer forward to 40 ticks. When it runs out, the message must come again on
 its own and start the next 45-minute timer. The test does not fast-forward with `/tick sprint`: with the whole pack

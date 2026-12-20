@@ -51,7 +51,13 @@ final class ChatAd {
             + "[Get your server]";
     static final String FN = "dreamcraft_ads:announce";
     static final long PERIOD = 54000;
+    /** The Discord invitation (20.12.2026): every 45 minutes too, the first one half way between two ads. */
+    static final String DURL = "https://discord.com/invite/zuZVtVvJaY";
+    static final String DTEXT = "[Dreamcraft] Join our Discord for news, help and other players! [Join the Discord]";
+    static final String DFN = "dreamcraft_ads:discord";
+    static final long HALF = 27000;
     static final List<Component> GOT = new CopyOnWriteArrayList<>();
+    static final List<Component> GOT_D = new CopyOnWriteArrayList<>();
     static final List<String> CHECKS = new ArrayList<>();
 
     static void log(String f, Object... a) { PackTest.LOG.info("[chatad] " + f, a); }
@@ -63,6 +69,11 @@ final class ChatAd {
 
     /** The timers named FN as (trigger time - game time), in queue order. */
     static List<Long> timers(MinecraftServer server) {
+        return timersOf(server, FN);
+    }
+
+    /** The timers named fn as (trigger time - game time), in queue order. */
+    static List<Long> timersOf(MinecraftServer server, String fn) {
         List<Long> out = new ArrayList<>();
         try {
             Field f = TimerQueue.class.getDeclaredField("queue");
@@ -70,7 +81,7 @@ final class ChatAd {
             long now = server.overworld().getGameTime();
             for (Object o : (Iterable<?>) f.get(server.getScheduledEvents())) {
                 TimerQueue.Event<?> e = (TimerQueue.Event<?>) o;
-                if (e.id().equals(FN)) out.add(e.triggerTime() - now);
+                if (e.id().equals(fn)) out.add(e.triggerTime() - now);
             }
         } catch (ReflectiveOperationException e) {
             log("reading the timers failed: {}", e.toString());
@@ -93,6 +104,7 @@ final class ChatAd {
         String id = "file/" + pack.getFileName();
         ClientReceiveMessageEvents.GAME.register((msg, overlay) -> {
             if (!overlay && msg.getString().contains("KASAX007")) GOT.add(msg);
+            if (!overlay && msg.getString().contains("Join our Discord")) GOT_D.add(msg);
         });
         ctx.runOnClient(mc -> {
             mc.options.renderDistance().set(4);
@@ -132,6 +144,10 @@ final class ChatAd {
             check("loading starts one 45 minute timer", t0.size() == 1 && t0.get(0) > PERIOD - 200 && t0.get(0) <= PERIOD,
                     "ticks left " + t0);
             check("no message right after loading", GOT.isEmpty(), GOT.size() + " messages");
+            List<Long> d0 = srv.computeOnServer(s -> timersOf(s, DFN));
+            check("loading also starts one Discord timer, half way (22.5 minutes)", d0.size() == 1 && d0.get(0) > HALF - 200 && d0.get(0) <= HALF,
+                    "ticks left " + d0);
+            check("no Discord invitation right after loading", GOT_D.isEmpty(), GOT_D.size() + " messages");
 
             // 2. the message itself
             srv.runCommand("function " + FN);
@@ -199,6 +215,61 @@ final class ChatAd {
             });
             check("the counter for the console (#sent) counts both messages", sent == 2, "#sent = " + sent);
             ctx.takeScreenshot("chatad_again");
+
+            // 4. the Discord invitation
+            srv.runCommand("function " + DFN);
+            ctx.waitTicks(20);
+            check("the Discord invitation arrives in the chat", GOT_D.size() == 1, GOT_D.size() + " messages");
+            if (!GOT_D.isEmpty()) {
+                Component msg = GOT_D.get(0);
+                check("the Discord text", msg.getString().equals(DTEXT), "\"" + msg.getString() + "\"");
+                List<String> urls = new ArrayList<>();
+                List<String> hovers = new ArrayList<>();
+                ClickEvent[] first = new ClickEvent[1];
+                msg.visit((Style style, String text) -> {
+                    if (!text.isEmpty()) {
+                        if (first[0] == null) first[0] = style.getClickEvent();
+                        urls.add(style.getClickEvent() instanceof ClickEvent.OpenUrl(java.net.URI u) ? u.toString() : "none");
+                        hovers.add(style.getHoverEvent() instanceof HoverEvent.ShowText(Component v) ? v.getString() : "none");
+                    }
+                    return Optional.empty();
+                }, Style.EMPTY);
+                check("a click anywhere on it opens the Discord invite", !urls.isEmpty() && urls.stream().allMatch(DURL::equals),
+                        urls.size() + " parts, links " + urls.stream().distinct().toList());
+                check("the hover text names the Discord", !hovers.isEmpty() && hovers.stream().allMatch(h -> h.contains("Kasax Lounge")),
+                        hovers.stream().distinct().toList().toString());
+                ctx.takeScreenshot("chatad_discord");
+                String shown = ctx.computeOnClient(mc -> {
+                    ChatScreen chat = new ChatScreen("", false);
+                    mc.gui.setScreen(chat);
+                    try {
+                        Method m = Screen.class.getDeclaredMethod("defaultHandleGameClickEvent", ClickEvent.class, Minecraft.class, Screen.class);
+                        m.setAccessible(true);
+                        m.invoke(null, first[0], mc, chat);
+                    } catch (ReflectiveOperationException e) {
+                        return "click failed: " + e;
+                    }
+                    Screen now = mc.gui.screen();
+                    return now == null ? "no screen" : now.getClass().getSimpleName() + ": " + now.getNarrationMessage().getString();
+                });
+                ctx.waitTicks(10);
+                ctx.takeScreenshot("chatad_discord_click");
+                check("the click shows Minecraft's prompt to open exactly the invite", shown.startsWith("ConfirmLinkScreen") && shown.contains(DURL), shown);
+                ctx.setScreen(() -> null);
+            }
+            List<Long> d1 = srv.computeOnServer(s -> timersOf(s, DFN));
+            check("the invitation starts its next 45 minute timer, still only one", d1.size() == 1 && d1.get(0) > PERIOD - 40 && d1.get(0) <= PERIOD,
+                    "ticks left " + d1);
+            List<Long> adTimers = srv.computeOnServer(s -> timersOf(s, FN));
+            check("the server ad keeps its own single timer", adTimers.size() == 1, "ticks left " + adTimers);
+            int invites = srv.computeOnServer(s -> {
+                var board = s.getScoreboard();
+                var obj = board.getObjective("dreamcraft_ads");
+                if (obj == null) return -1;
+                var info = board.getPlayerScoreInfo(net.minecraft.world.scores.ScoreHolder.forNameOnly("#discord"), obj);
+                return info == null ? 0 : info.value();
+            });
+            check("the counter for the console (#discord) counts the invitation", invites == 1, "#discord = " + invites);
         }
         long failed = CHECKS.stream().filter(c -> c.startsWith("FAIL")).count();
         log("RESULT {} {}/{} failed: {}", failed == 0 ? "PASS" : "FAIL", CHECKS.size() - failed, CHECKS.size(),

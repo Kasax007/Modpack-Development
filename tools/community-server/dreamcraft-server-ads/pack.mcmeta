@@ -2,6 +2,6 @@
   "pack": {
     "min_format": 121,
     "max_format": 121,
-    "description": "Dreamcraft community server: a chat message about your own BisectHosting server every 45 minutes"
+    "description": "Dreamcraft community server: every 45 minutes a chat message about your own BisectHosting server, and half way between them one inviting to the Discord"
   }
 }
