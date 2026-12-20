@@ -29,6 +29,26 @@ p.quest('wake', '&dA Strange Dream', 0, 0, [
     TIP + 'Click a quest to read it. Finished quests turn &agreen&7 and their rewards wait behind the &eClaim&7 button.',
     TIP + 'Tick the box below to begin your journey.'],
     [check('I am ready to dream')], [rxp(25), give('minecraft:bread', 6)], icon='questsicons:quest_book', shape='star', size=1.6)
+p.quest('team', 'Better Together', 0, -2.5, [
+    TIP + 'Playing with friends? Form a &equest team&7: everyone in it shares quest progress and team rewards.',
+    '',
+    TIP + '&e1. &7Name your team: &e/quests team create <name>',
+    TIP + '&e2. &7Invite a friend who is online: &e/quests team invite <player>',
+    TIP + '&e3. &7Your friend clicks the &6gold message&7 in chat and presses Enter, or types &e/quests team join <your name>&7.',
+    '',
+    TIP + 'Check your team with &e/quests team info&7. Leave it with &e/quests team leave&7 to get your own progress back.',
+    TIP + 'Playing alone works just as well: tick the box when you know how it works.'],
+    [check('I know how to team up')], [rxp(30)], icon='questsicons:social_team', deps=['wake'], optional=True)
+p.quest('claim', 'Claim Your Land', 0, 2.5, [
+    TIP + 'Protect your base: in &eclaimed chunks&7 nobody else can break or place blocks or open your chests.',
+    '',
+    TIP + '&e1. &7Press &eM&7 to open the world map.',
+    TIP + '&e2. &7Stand at your base, hold the &eright mouse button&7 and drag over the chunks around it. Only chunks close to you can be claimed.',
+    TIP + '&e3. &7Right-click the selection and choose &eClaim Selected&7. &eUnclaim Selected&7 gives a chunk back.',
+    '',
+    TIP + 'Friends who should build there too: press &e\'&7 (apostrophe) for the Open Parties and Claims menu, open &eMy Party&7, &eCreate&7 a party and use &eInvite Players&7. They click &e[ACCEPT]&7 in chat.',
+    TIP + 'Tick the box when your base is safe.'],
+    [check('My base is claimed')], [rxp(30)], icon='questsicons:icon_shield', deps=['wake'], optional=True)
 p.quest('wood', 'Punch a Tree', 2.5, 0, [
     KEEPER + '"Every dream begins with something simple. Wood."',
     '',

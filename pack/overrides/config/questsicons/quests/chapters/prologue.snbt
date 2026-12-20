@@ -39,6 +39,56 @@
 			]
 		}
 		{
+			id: "9391A5EFC05924B3"
+			title: "Better Together"
+			icon: "questsicons:social_team"
+			x: 0.0d
+			y: -2.5d
+			dependencies: ["69EBF5E4D7E44EE2"]
+			optional: true
+			description: [
+				"&7Playing with friends? Form a &equest team&7: everyone in it shares quest progress and team rewards."
+				""
+				"&7&e1. &7Name your team: &e/quests team create <name>"
+				"&7&e2. &7Invite a friend who is online: &e/quests team invite <player>"
+				"&7&e3. &7Your friend clicks the &6gold message&7 in chat and presses Enter, or types &e/quests team join <your name>&7."
+				""
+				"&7Check your team with &e/quests team info&7. Leave it with &e/quests team leave&7 to get your own progress back."
+				"&7Playing alone works just as well: tick the box when you know how it works."
+			]
+			tasks: [
+				{ id: "CF515C3D0BAE1D37", type: "checkmark", title: "I know how to team up" }
+			]
+			rewards: [
+				{ id: "CF3CD83D0B9C93E1", type: "xp", xp: 30 }
+			]
+		}
+		{
+			id: "749E51F6D2F3DAEE"
+			title: "Claim Your Land"
+			icon: "questsicons:icon_shield"
+			x: 0.0d
+			y: 2.5d
+			dependencies: ["69EBF5E4D7E44EE2"]
+			optional: true
+			description: [
+				"&7Protect your base: in &eclaimed chunks&7 nobody else can break or place blocks or open your chests."
+				""
+				"&7&e1. &7Press &eM&7 to open the world map."
+				"&7&e2. &7Stand at your base, hold the &eright mouse button&7 and drag over the chunks around it. Only chunks close to you can be claimed."
+				"&7&e3. &7Right-click the selection and choose &eClaim Selected&7. &eUnclaim Selected&7 gives a chunk back."
+				""
+				"&7Friends who should build there too: press &e'&7 (apostrophe) for the Open Parties and Claims menu, open &eMy Party&7, &eCreate&7 a party and use &eInvite Players&7. They click &e[ACCEPT]&7 in chat."
+				"&7Tick the box when your base is safe."
+			]
+			tasks: [
+				{ id: "671CD2DE86B276AF", type: "checkmark", title: "My base is claimed" }
+			]
+			rewards: [
+				{ id: "67084EDE86A0ED59", type: "xp", xp: 30 }
+			]
+		}
+		{
 			id: "EF45C4E492080CFB"
 			title: "Punch a Tree"
 			x: 2.5d
