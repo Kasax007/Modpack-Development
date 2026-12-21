@@ -6,7 +6,9 @@
     "betterend_tree_fur": true,
     "farming_market_displays": true,
     "lang_skip_broken_files": true,
-    "ledger_fake_players": true
+    "ledger_fake_players": true,
+    "ledger_container_close": true,
+    "worldgen_read_warnings": true
   },
   "key_migrations": [
     {

@@ -106,6 +106,13 @@ ERROR lines that are understood and harmless go into `known_errors.json` with th
   new profile and the same UUID under another name), then `ledger status`, stop, and `ledger.sqlite` is read. Result
   20.12.2026: on 9/9 (all four saved under their names, the known UUID keeps its name, queue 0), off 5/5 (the NOT NULL
   failure, none saved). Ledger also logs `setblock` from the console (source `command`): only `player` rows count.
+- **Server crash on closing a container, worldgen log, team choice** (server, since 21.12.2026, Quest Icons 1.3.13):
+  `crash1221_check.py BASE_ROOT QUESTICONS.jar DCTEST-SERVER.jar OUT [teams|on|off]` (BASE_ROOT: an unpacked server
+  pack; the pack's quests and pack_options.json are copied in). on/off switch `ledger_container_close` and
+  `worldgen_read_warnings`: `/dctestfake ledgerclose` closes a chest after Ledger noted 3 paper (plain, data changed in
+  place, an unreadable entry), then an overrun village of The Graveyard is located and the chunks around it generated
+  (counts the "Detected unsafe terrain read" lines per kind). teams: a server with only Fabric API, Quest Icons and the
+  test mod, test players join a quest team with each choice (combine, team, mine, fresh; the owner declines and accepts).
 - **Nether portals** (server, since 21.12.2026): Incendium (V1.7.0) makes the Nether 192 high with logical_height 192;
   in worlds from before V1.7.0 the chunks explored then keep the vanilla roof at y 123-127, and a new portal could be
   built on top of it (a player came out on the Nether roof). `wover-packs/dreamcraft-fixes` sets logical_height 128

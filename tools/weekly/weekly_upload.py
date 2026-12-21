@@ -176,6 +176,8 @@ def main():
             args += ['--jar', jar]
         if p.get('overlay'):   # changed pack files (quests, configs, wover-packs), laid out like pack/overrides
             args += ['--overlay', p['overlay']]
+        if p.get('readme_add'):   # a paragraph for the server pack's README.txt (repack.py --readme-add)
+            args += ['--readme-add', p['readme_add']]
         if p.get('client_name'):
             args += ['--client-name', p['client_name']]
         if p.get('server_name'):

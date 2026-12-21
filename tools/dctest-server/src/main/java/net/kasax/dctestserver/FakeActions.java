@@ -22,7 +22,7 @@ public class FakeActions implements DedicatedServerModInitializer {
     @Override
     public void onInitializeServer() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> dispatcher.register(
-                Commands.literal("dctestfake").then(Commands.literal("break")
+                Commands.literal("dctestfake").then(LedgerCloseTest.node()).then(Commands.literal("break")
                         .then(Commands.argument("pos", BlockPosArgument.blockPos())
                                 .then(Commands.argument("uuid", UuidArgument.uuid())
                                         .then(Commands.argument("name", StringArgumentType.greedyString())
@@ -38,5 +38,6 @@ public class FakeActions implements DedicatedServerModInitializer {
                                                             + block + " at " + pos.toShortString() + ": " + broken), false);
                                                     return broken ? 1 : 0;
                                                 })))))));
+        CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> dispatcher.register(TeamPlayers.node()));
     }
 }
