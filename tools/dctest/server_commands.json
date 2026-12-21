@@ -1,5 +1,5 @@
 {
- "_doc": "Commands the server pack must have (present) or must not have (absent), by mod id. release_check.py asks the server console 'help <command>' on start 2; a mod that is not in the server pack is skipped. Essential Commands: players get homes, teleport requests, /back, /spawn, warps and /rtp (since 1.7); shortcuts that change survival play stay off (config/EssentialCommands.properties). release_check.py reads the console's whole 'help' list once (help <command> prints nothing for a command without arguments). /extinguish is not in the absent list: WorldEdit has an op-only command of that name (usage '/extinguish [<args>]'); Essential Commands' own one is off (enable_extinguish=false).",
+ "_doc": "Commands the server pack must have (present) or must not have (absent), by mod id. release_check.py asks the server console 'help <command>' on start 2; a mod that is not in the server pack is skipped. Essential Commands: players get homes, teleport requests, /back, /spawn, warps and /rtp (since 1.7); shortcuts that change survival play stay off (config/EssentialCommands.properties). release_check.py reads the console's whole 'help' list once (help <command> prints nothing for a command without arguments). /extinguish is not in the absent list: WorldEdit has an op-only command of that name (usage '/extinguish [<args>]'); Essential Commands' own one is off (enable_extinguish=false). /repair is on since V1.7.3 (enable_repair=true; Essential Commands requires operator level 2 for it, the pack author's wish of 21.12.2026).",
  "essential_commands": {
   "present": [
    "home",
@@ -11,7 +11,8 @@
    "warp",
    "afk",
    "gametime",
-   "rtp"
+   "rtp",
+   "repair"
   ],
   "absent": [
    "workbench",
@@ -28,7 +29,6 @@
    "top",
    "heal",
    "feed",
-   "repair",
    "near",
    "day",
    "night",
