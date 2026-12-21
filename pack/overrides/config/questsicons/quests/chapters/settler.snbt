@@ -258,7 +258,7 @@
 			y: 3.0d
 			dependencies: ["9A338F1FA9ED4C5F"]
 			description: [
-				"&7The &eMarket&7 sells seeds, saplings, flowers and animal eggs for emeralds. A great way to get crops from biomes you have not found yet."
+				"&7The &eMarket&7 sells seeds, saplings, flowers, mushrooms and soils for emeralds, and animal spawn eggs and rare crops for a diamond. A great way to get crops from biomes you have not found yet."
 			]
 			tasks: [
 				{ id: "C92C1FE16455C716", type: "item", item: "farmingforblockheads:market" }

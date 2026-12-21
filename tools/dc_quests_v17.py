@@ -98,6 +98,9 @@ for i, (key, name, where) in enumerate(EYES):
 # Chapter 2 - a mining dimension (Minion's Mining Dimension; JAMD could not be used, see the release notes)
 CH['deep'].quest('mining_world', 'A World Made for Mining', 6, 5.6, [
     TIP + 'Tired of holes in your landscape? Build a &eMining Portal&7 from &ePortal Frames&7 and light it with the &ePortal Multitool&7.',
+    TIP + '&e1.&7 Craft the &ePortal Multitool&7: stone bricks, a stone pickaxe and stone bricks on top, flint and steel in the middle, a stick below.',
+    TIP + '&e2.&7 Each &ePortal Frame&7 is the Multitool plus one &estone brick&7 in the crafting grid. The Multitool stays and loses a little durability.',
+    TIP + '&e3.&7 Build the frame like a Nether portal: 10 frames around an empty opening 2 wide and 3 high (the corners are not needed). Then right-click a frame with the Multitool. It only works in the Overworld.',
     TIP + 'It leads to the &eMining World&7: flat grass on top, and below it stone and deepslate full of every ore of the Overworld - modded ones too. No caves, no lakes, no trees in the way.'],
     [item('minionade_mining_dimension:portal_multitool'), dim('minionade_mining_dimension:mining_world', 'Enter the Mining World')],
     [crate('rare'), give('minecraft:torch', 32)], icon='minionade_mining_dimension:portal_frame', deps=['diamond'])

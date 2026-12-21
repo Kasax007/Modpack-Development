@@ -150,7 +150,7 @@ s.quest('animals', 'Animal Husbandry', 2, 2, [
     TIP + 'Breed some animals. &eFarming for Blockheads&7 adds a &eFeeding Trough&7: fill it with food and nearby animals breed on their own.'],
     [item('farmingforblockheads:feeding_trough')], [give('minecraft:lead', 2), give('minecraft:wheat', 16)], deps=['start'])
 s.quest('market', 'The Market', 4, 3, [
-    TIP + 'The &eMarket&7 sells seeds, saplings, flowers and animal eggs for emeralds. A great way to get crops from biomes you have not found yet.'],
+    TIP + 'The &eMarket&7 sells seeds, saplings, flowers, mushrooms and soils for emeralds, and animal spawn eggs and rare crops for a diamond. A great way to get crops from biomes you have not found yet.'],
     [item('farmingforblockheads:market')], [give('minecraft:emerald', 6)], deps=['animals'])
 s.quest('nest', 'Chicken Nest', 2, 4.2, [
     TIP + 'Chickens near a &eChicken Nest&7 lay their eggs right into it. No more eggs lying around in the grass.'],
