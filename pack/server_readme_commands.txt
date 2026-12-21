@@ -3,7 +3,8 @@ Commands for every player (Essential Commands; a teleport waits 3 seconds): /hom
 /warp list and /warp tp <name>, /deathlog (your own deaths). Claims and parties (Open Parties and Claims):
 /oclaims claim and /oparties create. /rtp: a random place up to 2000 blocks from 0/0 along x and z (at least 300
 along one of them), once every 3 minutes; /rtpback takes you back there (FastRTP, config/fast-rtp.json).
-Admins (operators): /view inv <player> and /view echest <player> (InvView), /vanish, /deathbackup list <player>
+Admins (operators): /view inv <player> and /view echest <player> (InvView), /repair (the item in your hand; /repair <player> for
+another player's), /vanish, /deathbackup list <player>
 and /deathbackup load <number> <player> confirm (gives back the inventory a player had at a death; the current one
 is saved as a backup first), /spark tps (server ticks), /ledger (who placed, broke or took what), /spawn set and
 /warp set <name>.

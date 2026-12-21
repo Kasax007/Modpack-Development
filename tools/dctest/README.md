@@ -106,6 +106,14 @@ ERROR lines that are understood and harmless go into `known_errors.json` with th
   new profile and the same UUID under another name), then `ledger status`, stop, and `ledger.sqlite` is read. Result
   20.12.2026: on 9/9 (all four saved under their names, the known UUID keeps its name, queue 0), off 5/5 (the NOT NULL
   failure, none saved). Ledger also logs `setblock` from the console (source `command`): only `player` rows count.
+- **Nether portals** (server, since 21.12.2026): Incendium (V1.7.0) makes the Nether 192 high with logical_height 192;
+  in worlds from before V1.7.0 the chunks explored then keep the vanilla roof at y 123-127, and a new portal could be
+  built on top of it (a player came out on the Nether roof). `wover-packs/dreamcraft-fixes` sets logical_height 128
+  (Incendium's dimension type otherwise unchanged). `nether_portal_check.py SERVER-PACK.zip OUT [default|fix]` builds
+  such an old roof around Nether 0/0, an Overworld portal and sends a pig through, then counts the portal blocks above
+  and below the roof; it also checks Essential Commands' `/repair` (only with `enable_repair=true`) and the vanilla
+  repair `item modify ... {type:"minecraft:set_damage",damage:1.0}` (26.3 names modifiers by `type`). Result 21.12.:
+  default: the portal on the roof; fix: below it; `/repair [<target_player>]` registered only with the switch.
 - **Key bindings** (`-Pscene=keys`, `KeyDump.java`, two short games on the title screen): a new installation (no
   `options.txt`, no journal) and an update (the last release's `options.txt` and journal). The pack's key migrations
   (Quest Icons 1.3.8+, `key_migrations` in `config/questsicons/pack_options.json`) must all have run, the keys they move
@@ -133,6 +141,9 @@ Add a check here whenever a bug reaches players: the release check is the list o
 
 ## Options
 
+- `-Pscene=newmods -Pplan=FILE` (`NewMods.java`): steps per mod from a JSON plan: `c` console command with `expect`,
+  `p` player command, `tp`, `use`, `attack`, `sneak`, `sneakuse`, `sneakattack` (sneak while breaking, for vein miners),
+  `keyname` (a key by its InputConstants name, e.g. `KEY_M`), `screen`, `shot`, `esc`, `w` (wait).
 - `-Pscene=boot|smoke|quests|film`: boot only, create a world and look around, open the quest book, or film shots.
 - `-Pshots=a,b,c -Pout=DIR`: film shots. Each shot gives portrait frames at 30 fps of game time plus a landscape still.
   See `Film.java`.

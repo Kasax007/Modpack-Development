@@ -111,6 +111,25 @@ public class NewMods {
             ctx.waitTicks(st.get("sneak").getAsInt());
             ctx.getInput().releaseKey(o -> o.keyShift);
             ctx.waitTicks(5);
+        } else if (st.has("sneakattack")) {
+            // vein miners: sneak while breaking a block (attack held for N ticks), then let go of both
+            ctx.getInput().holdKey(o -> o.keyShift);
+            ctx.waitTicks(3);
+            ctx.getInput().holdKey(o -> o.keyAttack);
+            ctx.waitTicks(st.get("sneakattack").getAsInt());
+            ctx.getInput().releaseKey(o -> o.keyAttack);
+            ctx.waitTicks(3);
+            ctx.getInput().releaseKey(o -> o.keyShift);
+            ctx.waitTicks(ticks);
+        } else if (st.has("keyname")) {
+            // a key by its InputConstants name (26.3 runs on SDL, so the numbers are not GLFW's): "KEY_M"
+            String name = st.get("keyname").getAsString();
+            try {
+                ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.class.getField(name).getInt(null));
+            } catch (ReflectiveOperationException e) {
+                check("key " + name + " exists", false, e.toString());
+            }
+            ctx.waitTicks(ticks);
         } else if (st.has("sneakuse")) {
             ctx.getInput().holdKey(o -> o.keyShift);
             ctx.waitTicks(3);
