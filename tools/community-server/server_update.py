@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""server_update.py SERVER-ID VERSION SERVER-PACK.zip STEP [--snap DIR] [--dry]
+"""server_update.py SERVER-ID VERSION SERVER-PACK.zip STEP [--snap DIR] [--dry] [--put LOCAL=/server/path]…
 
 Moves the Dreamcraft Community Server on Bisect Hosting to a new pack version through Bisect's modpack catalog
 (jar 3770, "Dreamcraft 26.3 Fabric"). Bisect builds its catalog entry from the server pack that is marked on
@@ -21,6 +21,8 @@ CurseForge, usually 25 to 30 minutes after the marking (V1.6.12: 2 hours). Uses 
             10, 5, 2 and 1 minutes before) and then updates with the players on it: stopping the server disconnects
             them (author 18.12.2026: "wenn ... niemand da ist oder sonst mit einem 30-Minuten-Timer das ankündigen").
   announce  only the countdown (N minutes, default 30)
+  --put     writes a local file to the server at the end of align, so before the start: a config that has to be right
+            at the first start and that the install removes (it keeps only the configs of the pack)
   settings  only the community settings (SETTINGS below), also while the server runs; all() runs it after the start
             again, because the install removes configs the pack does not have and the mods write their defaults
 
@@ -34,7 +36,7 @@ Lessons of the V1.6.12 update (17.12.2026), all handled here:
   - A start counts only with a new latest.log: the old log still holds the last "Done".
 Never wipe, reset or delete on the server without the user's explicit consent; this script only moves files.
 """
-import hashlib, json, os, re, sys, time, urllib.error, urllib.request, zipfile
+import datetime, hashlib, json, os, re, sys, time, urllib.error, urllib.request, zipfile
 from urllib.parse import quote, unquote
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -184,6 +186,7 @@ class Server:
     def __init__(self, sid, version, zip_path, snap):
         self.sid, self.version, self.zip, self.snap = sid, version, zip_path, snap
         self.old = f'/alte-mods-vor-{version}'
+        self.extra = []
 
     def state(self):
         return bh.get(f'/servers/{self.sid}/resources')['attributes']['current_state']
@@ -219,16 +222,27 @@ class Server:
         if self.state() != 'running':
             return None
         # The panel refuses to open a big file (FileSizeTooLargeException): after a day the log is too large to read.
-        # V1.7.2 (19.12.2026): that ended the chain right after "Updating now". Unknown is None, as when /list is silent.
+        # V1.7.2 (19.12.2026): that ended the chain right after "Updating now". Then the player files tell it.
         try:
             mark = len(bh.read(self.sid, '/logs/latest.log'))
             bh.call('POST', f'/servers/{self.sid}/command', {'command': 'list'})
             time.sleep(4)
             m = re.search(r'There are (\d+) of a max', bh.read(self.sid, '/logs/latest.log')[mark:])
-        except RuntimeError as e:
+        except RuntimeError:
+            return self.saved_lately()
+        return int(m.group(1)) if m else self.saved_lately()
+
+    def saved_lately(self, seconds=330):
+        """Players on, told by their files: the server saves everybody who is on every 5 minutes, and once more when they
+        leave. Somebody who left within the last minutes still counts, so the number is never too low."""
+        try:
+            rows = bh.ls(self.sid, '/world/players/data')
+        except Exception as e:
             log('players online: unknown (', str(e)[:90], ')')
             return None
-        return int(m.group(1)) if m else None
+        now = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)   # bh.ls gives UTC without the zone
+        return sum(1 for n, f, sz, t in rows if f and n.endswith('.dat')
+                   and (now - datetime.datetime.fromisoformat(t)).total_seconds() < seconds)
 
     def pack_mods(self):
         z = zipfile.ZipFile(self.zip)
@@ -250,7 +264,10 @@ class Server:
 
     def snapshot(self):
         os.makedirs(self.snap, exist_ok=True)
-        open(f'{self.snap}/server.properties', 'w').write(bh.read(self.sid, '/server.properties'))
+        text = _read_retry(self.sid, '/server.properties')   # read first: an error must not leave an empty file behind
+        if 'server-port=' not in text:
+            sys.exit('STOP: server.properties looks wrong, no snapshot')
+        open(f'{self.snap}/server.properties', 'w').write(text)
         json.dump(bh.ls(self.sid, '/mods'), open(f'{self.snap}/mods.json', 'w'), indent=0)
         json.dump({'world/datapacks': bh.ls(self.sid, '/world/datapacks'), 'wover-packs': bh.ls(self.sid, '/wover-packs'),
                    'root': bh.ls(self.sid, '/')}, open(f'{self.snap}/folders.json', 'w'), indent=0)
@@ -312,8 +329,9 @@ class Server:
         a = self.catalog()
         if not a or a['modpack_version'] != self.version:
             sys.exit(f'STOP: catalog at {a and a["modpack_version"]}, not {self.version}')
-        if not os.path.exists(f'{self.snap}/server.properties'):
-            sys.exit(f'STOP: no snapshot in {self.snap} (run "snapshot" first)')
+        if not os.path.exists(f'{self.snap}/server.properties') or 'server-port=' not in open(
+                f'{self.snap}/server.properties').read():
+            sys.exit(f'STOP: no usable snapshot in {self.snap} (run "snapshot" first)')
         n = self.players_online()
         if (n or (n is None and self.state() == 'running')) and not announced:
             sys.exit(f'STOP: {n} players online (use --announce MINUTES)')
@@ -397,6 +415,13 @@ class Server:
             if not dry:
                 bh.write(self.sid, '/server.properties', before)
         apply_settings(self.sid, dry)
+        for local, remote in self.extra:
+            log('put', local, '->', remote, '(dry run)' if dry else '')
+            if not dry:
+                bh.mkdir(self.sid, os.path.dirname(remote))
+                bh.write(self.sid, remote, open(local).read())
+                if bh.read(self.sid, remote).strip() != open(local).read().strip():
+                    sys.exit(f'STOP: {remote} was not written')
         if missing:
             sys.exit(f'STOP: {len(missing)} mods of the server pack are missing')
 
@@ -488,6 +513,7 @@ def main(argv):
     snap = argv[argv.index('--snap') + 1] if '--snap' in argv else f'./server-snapshot-{version}'
     s = Server(sid, version, zip_path, snap)
     announce = int(argv[argv.index('--announce') + 1]) if '--announce' in argv else None
+    s.extra = [tuple(argv[i + 1].split('=', 1)) for i, v in enumerate(argv) if v == '--put']
     if step == 'align':
         s.align(dry='--dry' in argv)
     elif step == 'all':

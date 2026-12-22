@@ -24,7 +24,7 @@ What works and what does not (tested 16.12.2026):
     does 443), files/pull (204, nothing arrives), files/wget (403, staff only), SFTP (port 2022, no password).
 Never wipe, reset or delete on the server without the user's explicit consent, and check the backups first.
 """
-import json, sys, urllib.request, urllib.error, urllib.parse
+import json, sys, time, urllib.request, urllib.error, urllib.parse
 
 BASE = 'https://games.bisecthosting.com/api/client'
 HEAD = {'Accept': 'application/json', 'Content-Type': 'application/json',
@@ -32,7 +32,18 @@ HEAD = {'Accept': 'application/json', 'Content-Type': 'application/json',
 
 
 def call(method, path, body=None):
-    """One API call; returns (status, text). body is sent as JSON."""
+    """One API call; returns (status, text). body is sent as JSON. A pure read (GET, contents) is asked up to three times
+    when Bisect's web server answers with an error page (22.12.2026: "Something went wrong" during a snapshot)."""
+    pure = method == 'GET' or '/files/contents' in path
+    for i in range(3 if pure else 1):
+        st, txt = _call(method, path, body)
+        if st < 500 or '<html' not in txt.lower():
+            break
+        time.sleep(5 * (i + 1))
+    return st, txt
+
+
+def _call(method, path, body=None):
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(BASE + path, data=data, headers=HEAD, method=method)
     try:

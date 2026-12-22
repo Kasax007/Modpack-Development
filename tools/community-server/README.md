@@ -22,6 +22,12 @@ name (extra files go to `/alte-mods-vor-<version>`), writes `server.properties` 
 settings again (the install overwrites configs: Chunk Loaders 100 / 4320, voice chat port 25566, the OPAC server-claim
 config, ServerCore), and starts the server. `align --dry` shows what it would do.
 
+With players online, `--announce 30` counts down in the chat first. `--put LOCAL=/config/file` (repeatable) writes a
+config that must be right at the first start and that the install removes, at the end of the align, so before the start.
+After a day the live `latest.log` is too large for the panel to read; then the player count comes from the player files
+(`/world/players/data`, saved every 5 minutes for everybody who is on). A snapshot without a usable `server.properties`
+is refused (22.12.2026: Bisect answered with an error page and the old script would have kept an empty file).
+
 What went wrong on 17.12.2026 (V1.6.12) and is handled now: the first script waited on `status` instead of
 `is_installing`, aligned while Bisect was still installing, compared undecoded names (`%2b`) and moved the new start jar
 `CF_Dreamcraft263_<version>.jar` away. The server did not start until a second install and a correct align (about
