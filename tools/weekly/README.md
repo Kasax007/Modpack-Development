@@ -19,6 +19,7 @@ Plan (`plan-<date>.json`):
   in the manifest → name of the mod in `mods`), `server_jars` (mods whose jar replaces the old one in the server pack),
   changelog, display names, optional zip file names and server changelog text, optional `overlay` (a folder laid out
   like `pack/overrides` whose files replace or join the pack's, e.g. changed quests; see `repack.py --overlay`),
+  optional `server_nojar` (mod id → reason: leaves the server pack only) and `readme_sub` (wording of its README),
   optional `extra_files` (mods of other authors: project id → CurseForge file id) with `extra_server_jars` (the same
   files as jars, for the server pack). `mods` may be empty for a pack-only update.
   Pack game versions: `pack_versions`.

@@ -11,7 +11,10 @@
   "subtle_effects": "V1.7.0: left out of the server pack only (tools/slim_server.py), to stay below CurseForge's 500 MiB upload limit. It only works on the client (no blocks, items or world data); players keep it in the client pack.",
   "sound_physics_remastered": "V1.7.0: left out of the server pack only (tools/slim_server.py), to stay below CurseForge's 500 MiB upload limit. It only works on the client (no blocks, items or world data); players keep it in the client pack.",
   "durabilitytooltip": "V1.7.0: left out of the server pack only (tools/slim_server.py), to stay below CurseForge's 500 MiB upload limit. It only works on the client (no blocks, items or world data); players keep it in the client pack.",
-  "worldedit": "V1.7.0: left out of the server pack only (tools/slim_server.py), to stay below CurseForge's 500 MiB upload limit. An admin tool without world data; players keep it in the client pack for singleplayer."
+  "worldedit": "V1.7.0: left out of the server pack only (tools/slim_server.py), to stay below CurseForge's 500 MiB upload limit. An admin tool without world data; players keep it in the client pack for singleplayer.",
+  "fzzy_config": "V1.8.0: left out of the server pack only (server_nojar in the upload plan), to stay below CurseForge's 500 MiB upload limit. A library without blocks, items or world data that only a client mod uses (Subtle Effects); players keep both in the client pack.",
+  "creativecore": "V1.8.0: left out of the server pack only (server_nojar in the upload plan), to stay below CurseForge's 500 MiB upload limit. A library without blocks, items or world data that only a client mod uses (AmbientSounds); players keep both in the client pack.",
+  "spark": "V1.8.0: left out of the server pack only (server_nojar in the upload plan), to stay below CurseForge's 500 MiB upload limit. A profiler for admins without blocks, items or world data; Minecraft's own /tick query shows the server ticks. It stays in the client pack."
  },
  "registry": {},
  "keys": {

@@ -2,5 +2,10 @@
  "mods": {
   "Quest Icons": 10524291,
   "Beach Craft": 10524292
+ },
+ "packs": {
+  "Dreamcraft": {
+   "client": 10526378
+  }
  }
 }

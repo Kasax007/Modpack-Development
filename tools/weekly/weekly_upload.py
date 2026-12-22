@@ -20,6 +20,7 @@ import json, os, subprocess, sys, time, urllib.error, urllib.request, uuid, zipf
 UA = {'User-Agent': 'Kasax007-release/1.0'}
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPACK = os.path.join(os.path.dirname(HERE), 'repack.py')
+LIMIT = 499 * 2**20   # CurseForge's upload API took 500.0 MiB and refused 505.4 MiB (measured 18.12.2026)
 
 
 def log(*a):
@@ -178,6 +179,10 @@ def main():
             args += ['--overlay', p['overlay']]
         if p.get('readme_add'):   # a paragraph for the server pack's README.txt (repack.py --readme-add)
             args += ['--readme-add', p['readme_add']]
+        for mid in p.get('server_nojar', {}):   # mod id -> reason: leaves the server pack, stays in the client pack
+            args += ['--nojar', mid]
+        for old, new in p.get('readme_sub', []):   # wording of the server pack's README.txt
+            args += ['--readme-sub', old, new]
         if p.get('client_name'):
             args += ['--client-name', p['client_name']]
         if p.get('server_name'):
@@ -189,6 +194,11 @@ def main():
         name = json.loads(zipfile.ZipFile(prev_c).read('manifest.json'))['name']
         client_zip = os.path.join(work, p.get('client_name') or f'{name} {p["version"]}.zip')
         server_zip = os.path.join(work, p.get('server_name') or f'{name} {p["version"]} Server Pack.zip')
+        # before anything is uploaded: CurseForge's API resets the connection for files above 500 MiB
+        for z in (client_zip, server_zip):
+            if os.path.getsize(z) > LIMIT:
+                sys.exit(f'{p["name"]}: {os.path.basename(z)} has {os.path.getsize(z) / 2**20:.1f} MiB, CurseForge takes '
+                         f'{LIMIT / 2**20:.0f} MiB at most: leave out mods the server does not need (server_nojar)')
         files = json.loads(zipfile.ZipFile(client_zip).read('manifest.json'))['files']
         for attempt in range(16):
             bad = [(f['projectID'], f['fileID'], c) for f in files if (c := download_code(f['projectID'], f['fileID'])) != 307]

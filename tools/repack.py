@@ -12,6 +12,7 @@ needs ($SP/packdb.json, $SP/jars, $SP/ownjars). For weekly updates that only swa
   --modlist FILE      the client zip gets this modlist.html (else the old one stays)
   --client-name NAME / --server-name NAME   file names of the two zips (defaults below)
   --readme-add FILE   a paragraph for the server pack's README.txt (put before its BisectHosting line)
+  --readme-sub A B    text A in the server pack's README.txt becomes B (stops if A is not there exactly once)
 
 Writes OUT_DIR/Dreamcraft 26.3 NEW_VERSION.zip and OUT_DIR/Dreamcraft 26.3 NEW_VERSION Server Pack.zip. The old
 version string is replaced in the server pack's root folder and in its README.txt, start.sh and start.bat; the
@@ -39,6 +40,7 @@ def main():
     ap.add_argument('--modlist')
     ap.add_argument('--client-name'); ap.add_argument('--server-name')
     ap.add_argument('--readme-add', help='text file: a paragraph for the server README (before the hosting line)')
+    ap.add_argument('--readme-sub', nargs=2, action='append', default=[], metavar=('A', 'B'))
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
 
@@ -114,6 +116,10 @@ def main():
                 text = data.decode('utf-8').replace(old_version, a.version)
                 if rel == 'README.txt':
                     text = re.sub(r'all \d+ mods', f'all {final_jars} mods', text)
+                    for old, new in a.readme_sub:
+                        if text.count(old) != 1:
+                            sys.exit(f'README.txt: {old!r} is there {text.count(old)} times, not once')
+                        text = text.replace(old, new)
                     if a.readme_add:
                         add = open(a.readme_add, encoding='utf-8').read().rstrip('\n') + '\n'
                         i = text.find('Need a server?')
@@ -126,7 +132,10 @@ def main():
         for rel, data in sorted(overlay.items()):
             if rel.startswith(('config/', 'wover-packs/')):
                 z.writestr(f'{new_root}/{rel}', data)
-    print(f'server {server_out}: {n_mods} mods, out: {removed}, in: {sorted(jars)}')
+    missing = set(a.nojar) - {mod_id(sz.read(n)) for n in sz.namelist() if n.endswith('.jar')}
+    if missing:
+        sys.exit(f'--nojar: not in the server pack: {sorted(missing)}')
+    print(f'server {server_out}: {n_mods} mods, {os.path.getsize(server_out) / 2**20:.1f} MiB, out: {removed}, in: {sorted(jars)}')
 
 
 if __name__ == '__main__':
