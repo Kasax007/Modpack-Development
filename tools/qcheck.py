@@ -101,6 +101,17 @@ for c in D.B.chapters:
                 for i in r['items']: chk_item(i, w)
         for dep in qq.get('dependencies', []):
             if dep not in all_ids: bad.append((w, 'dependency', dep))
+        for line in qq['description']:
+            if line.startswith('{grid:'):   # items in the text (Quest Icons ItemGrid): rows first, then X=item, result:item
+                parts = line[6:-1].split() if line.endswith('}') else []
+                keys = {p[0]: p[2:] for p in parts[1:] if p[1:2] == '='}
+                if not parts or not keys: bad.append((w, 'item grid', line)); continue
+                for i in list(keys.values()) + [p[7:] for p in parts[1:] if p.startswith('result:')]: chk_item(i, w + ' (grid)')
+                for ch in set(parts[0]) - set('/.') - set(keys): bad.append((w, 'item grid: no item for', ch))
+                for ch in set(keys) - set(parts[0]): bad.append((w, 'item grid: unused', ch))
+            elif line[:2] in ('[{', '["', '{"'):   # JSON text
+                try: json.loads(line)
+                except ValueError as e: bad.append((w, 'JSON text', e))
         if qq.get('dependency_requirement') == 'one_completed' and len(qq.get('dependencies', [])) < 2:
             bad.append((w, 'any-of with fewer than two dependencies', ''))
     # quests on top of each other (the map draws a quest about 0.9 cells wide at size 1)

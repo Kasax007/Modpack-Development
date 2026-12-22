@@ -336,6 +336,7 @@
 				"&d&o\"Iron. Now you can truly begin.\""
 				""
 				"&7Mine iron ore and smelt it. Caves are bigger now (&eTerralith&7, &eTectonic&7): bring torches."
+				"&7Eight iron ingots around a furnace make an &eIron Furnace&7 that smelts faster. The side path &bQuality of Life&7 shows them all."
 			]
 			tasks: [
 				{
@@ -374,6 +375,36 @@
 			rewards: [
 				{ id: "7C70A1ACC358A9D7", type: "item", item: "questsicons:rare_crate" }
 				{ id: "7C70A0ACC358A824", type: "xp", xp: 100 }
+			]
+		}
+		{
+			id: "5C7D4A25DFFC0793"
+			title: "The Whole Vein at Once"
+			icon: "minecraft:iron_pickaxe"
+			x: 6.5d
+			y: 3.3d
+			dependencies: ["4377A30B557AA41F"]
+			optional: true
+			description: [
+				"[{\"text\":\"Hold \",\"color\":\"gray\"},{\"keybind\":\"key.questsicons.vein_miner\",\"color\":\"yellow\"},{\"text\":\" (the key left of the 1) while you mine an ore: the whole vein comes out at once, up to 64 blocks. Sneaking does the same.\"}]"
+				"&7You need the right pickaxe for the ore. Every block costs durability as usual, but vein mining never breaks your tool: it stops before that."
+				""
+				"&7Another key? &eOptions > Controls > Key Binds > Vein Miner&7."
+				"&7No vein mining at all? &e/veinminer&7 switches it off for you, and on again."
+				""
+				"&7Trees fall as a whole as well: chop the lowest log (&eFallingTree&7). Vein mining is &eProfet's Veinminer&7."
+				"&7Tick the box when you mined your first vein."
+			]
+			tasks: [
+				{ id: "10E93E3B7C5D0709", type: "checkmark", title: "I mined a whole vein" }
+			]
+			rewards: [
+				{
+					id: "10FDC23B7C6E905F"
+					type: "item"
+					count: 16
+					item: "minecraft:torch"
+				}
 			]
 		}
 	]

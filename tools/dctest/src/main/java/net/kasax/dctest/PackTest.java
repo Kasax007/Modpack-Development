@@ -432,7 +432,7 @@ public class PackTest implements FabricClientGameTest {
     }
 
     /** File names of the chapters of the quest book the client received, in book order. */
-    private static java.util.List<String> chapterNames() {
+    static java.util.List<String> chapterNames() {
         java.util.List<String> out = new java.util.ArrayList<>();
         try {
             Object book = Class.forName("net.kasax.questsicons.client.ClientQuests").getField("book").get(null);
@@ -446,7 +446,7 @@ public class PackTest implements FabricClientGameTest {
     }
 
     /** Shows one chapter in the open quest book, the way a click on it in the chapter list does. */
-    private static void selectChapter(Minecraft mc, Class<?> screenClass, String name) {
+    static void selectChapter(Minecraft mc, Class<?> screenClass, String name) {
         var screen = mc.gui.screen();
         if (screen == null || !screenClass.isInstance(screen)) return;
         try {

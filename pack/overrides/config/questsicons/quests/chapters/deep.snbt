@@ -461,19 +461,80 @@
 			]
 		}
 		{
+			id: "9CCDD9984F274A56"
+			title: "The Portal Multitool"
+			icon: "minionade_mining_dimension:portal_multitool"
+			x: 2.0d
+			y: 5.6d
+			dependencies: ["6280E27799DE3221"]
+			hide_dependency_lines: true
+			description: [
+				"&7Tired of holes in your landscape? A &eMining Portal&7 leads to a world of its own that is made for digging. These three quests show how to build one."
+				""
+				"&7&e1.&7 First you need the &ePortal Multitool&7:"
+				"{grid:BPB/.F./.S. B=minecraft:stone_bricks P=minecraft:stone_pickaxe F=minecraft:flint_and_steel S=minecraft:stick result:minionade_mining_dimension:portal_multitool}"
+				"&7&eStone Bricks&7 are the block: smelt cobblestone into stone, then craft four stone in a square. &eFlint and Steel&7 is an iron ingot and a flint (dig gravel)."
+			]
+			tasks: [
+				{ id: "F634662F8BC7C0C6", type: "item", item: "minionade_mining_dimension:portal_multitool" }
+			]
+			rewards: [
+				{
+					id: "F61FE22F8BB63770"
+					type: "item"
+					count: 10
+					item: "minecraft:stone_bricks"
+				}
+			]
+		}
+		{
+			id: "FB5043D7100ED9C9"
+			title: "Ten Portal Frames"
+			icon: "minionade_mining_dimension:portal_frame"
+			x: 4.0d
+			y: 5.6d
+			dependencies: ["9CCDD9984F274A56"]
+			description: [
+				"&7&e2.&7 Put the &ePortal Multitool&7 and one block of &eStone Bricks&7 into the crafting grid. You get one &eMining Portal Frame&7:"
+				"{grid:MB M=minionade_mining_dimension:portal_multitool B=minecraft:stone_bricks result:minionade_mining_dimension:portal_frame}"
+				"&7The Multitool stays in the grid, so take the frames out until you have &eten&7. Mossy, cracked and chiseled Stone Bricks work as well."
+				"&7Every frame costs the Multitool a little durability. It lasts for 24 uses."
+			]
+			tasks: [
+				{
+					id: "34B322DEFED5218A"
+					type: "item"
+					count: 10
+					item: "minionade_mining_dimension:portal_frame"
+				}
+			]
+			rewards: [
+				{
+					id: "34BA0EDEFEDB1E3C"
+					type: "item"
+					count: 16
+					item: "minecraft:torch"
+				}
+			]
+		}
+		{
 			id: "CF13C2AD4E29E898"
 			title: "A World Made for Mining"
 			icon: "minionade_mining_dimension:portal_frame"
 			x: 6.0d
 			y: 5.6d
-			dependencies: ["CB28A4A847F17041"]
-			hide_dependency_lines: true
+			shape: "hexagon"
+			size: 1.2d
+			dependencies: ["FB5043D7100ED9C9"]
 			description: [
-				"&7Tired of holes in your landscape? Build a &eMining Portal&7 from &ePortal Frames&7 and light it with the &ePortal Multitool&7."
-				"&7&e1.&7 Craft the &ePortal Multitool&7: stone bricks, a stone pickaxe and stone bricks on top, flint and steel in the middle, a stick below."
-				"&7&e2.&7 Each &ePortal Frame&7 is the Multitool plus one &estone brick&7 in the crafting grid. The Multitool stays and loses a little durability."
-				"&7&e3.&7 Build the frame like a Nether portal: 10 frames around an empty opening 2 wide and 3 high (the corners are not needed). Then right-click a frame with the Multitool. It only works in the Overworld."
-				"&7It leads to the &eMining World&7: flat grass on top, and below it stone and deepslate full of every ore of the Overworld - modded ones too. No caves, no lakes, no trees in the way."
+				"&7&e3.&7 Build the ten frames upright, like a Nether portal: the opening is 2 wide and 3 high and stays empty. The corners are not needed."
+				"{grid:.FF./F..F/F..F/F..F/.FF. F=minionade_mining_dimension:portal_frame}"
+				"&7&e4.&7 Right-click one of the frames with the &ePortal Multitool&7: the portal lights up."
+				"&7&e5.&7 Walk in. In the &eMining World&7 a second portal is waiting for you: it takes you back home. Jump into that one, its frame is one block high."
+				""
+				"&7The Mining World is flat grass on top, and below it stone and deepslate full of every ore of the Overworld - modded ones too. No caves, no lakes, no trees in the way."
+				""
+				"&7&eIt does not light up?&7 All ten blocks have to be Mining Portal Frames (not Stone Bricks), the opening has to be completely empty, and it does not work in the Nether or the End."
 			]
 			tasks: [
 				{ id: "C86E805C3419E59B", type: "item", item: "minionade_mining_dimension:portal_multitool" }

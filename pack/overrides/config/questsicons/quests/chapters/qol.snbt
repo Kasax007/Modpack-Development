@@ -313,6 +313,332 @@
 			]
 		}
 		{
+			id: "0147A087094C9C48"
+			title: "Faster Furnaces"
+			icon: "ironfurnaces:iron_furnace"
+			x: 2.0d
+			y: -5.0d
+			dependencies: ["93C17F5186699551"]
+			optional: true
+			hide_dependency_lines: true
+			description: [
+				"&7&eIron Furnaces&7 smelt faster than a stone furnace and burn the same fuel. Eight copper or iron ingots around a furnace make the first one:"
+				"{grid:III/IFI/III I=minecraft:iron_ingot F=minecraft:furnace result:ironfurnaces:iron_furnace}"
+				"&7Seconds per item: stone &e10&7, copper &e9&7, iron &e8&7, silver &e7&7, gold &e6&7, diamond &e4&7, emerald and crystal &e2&7, obsidian &e1&7, netherite a quarter of a second."
+			]
+			tasks: [
+				{
+					id: "235930A054A81A82"
+					type: "item"
+					item: [
+						"ironfurnaces:copper_furnace"
+						"ironfurnaces:iron_furnace"
+					]
+				}
+			]
+			rewards: [
+				{
+					id: "235FBCA054AD7414"
+					type: "item"
+					count: 16
+					item: "minecraft:coal"
+				}
+			]
+		}
+		{
+			id: "3B291D0B3CCF4FB6"
+			title: "Upgrade in Place"
+			icon: "ironfurnaces:upgrade_iron"
+			x: 4.0d
+			y: -5.0d
+			dependencies: ["0147A087094C9C48"]
+			optional: true
+			description: [
+				"&7Your furnace is already standing in the right spot? Craft an &eupgrade&7 instead of a new furnace: &esneak and right-click&7 the furnace with it."
+				"&7Every upgrade says from which furnace to which it goes, for example &eStone to Iron&7 or &eIron to Gold&7."
+			]
+			tasks: [
+				{
+					id: "454EA2E2EA61C484"
+					type: "item"
+					item: [
+						"ironfurnaces:upgrade_copper"
+						"ironfurnaces:upgrade_iron"
+						"ironfurnaces:upgrade_iron2"
+						"ironfurnaces:upgrade_silver"
+						"ironfurnaces:upgrade_silver2"
+						"ironfurnaces:upgrade_gold"
+						"ironfurnaces:upgrade_gold2"
+						"ironfurnaces:upgrade_diamond"
+						"ironfurnaces:upgrade_emerald"
+						"ironfurnaces:upgrade_crystal"
+						"ironfurnaces:upgrade_obsidian"
+						"ironfurnaces:upgrade_obsidian2"
+						"ironfurnaces:upgrade_netherite"
+					]
+				}
+			]
+			rewards: [
+				{ id: "454796E2EA5B9172", type: "xp", xp: 40 }
+			]
+		}
+		{
+			id: "5E9701153818E684"
+			title: "Silver and Gold"
+			icon: "ironfurnaces:gold_furnace"
+			x: 6.0d
+			y: -5.0d
+			dependencies: ["3B291D0B3CCF4FB6"]
+			optional: true
+			description: [
+				"&7An Iron Furnace becomes a &eGold Furnace&7 with seven gold ingots and a block of gold, or a &eSilver Furnace&7 with silver and glass (silver ore is from Tech Reborn)."
+			]
+			tasks: [
+				{
+					id: "9B92C9FFC62D80F0"
+					type: "item"
+					item: [
+						"ironfurnaces:silver_furnace"
+						"ironfurnaces:gold_furnace"
+					]
+				}
+			]
+			rewards: [
+				{
+					id: "9BA74DFFC63F0A46"
+					type: "item"
+					count: 4
+					item: "minecraft:gold_ingot"
+				}
+			]
+		}
+		{
+			id: "CA3AA54C845D6236"
+			title: "Diamond Furnace"
+			icon: "ironfurnaces:diamond_furnace"
+			x: 8.0d
+			y: -5.0d
+			dependencies: ["5E9701153818E684"]
+			optional: true
+			description: [
+				"&7Six diamonds and two glass around a Gold Furnace: four seconds per item."
+			]
+			tasks: [
+				{ id: "B47A62DB74D1BAA3", type: "item", item: "ironfurnaces:diamond_furnace" }
+			]
+			rewards: [
+				{ id: "B4816EDB74D7EDB5", type: "item", item: "questsicons:common_crate" }
+			]
+		}
+		{
+			id: "1448299FA15AD196"
+			title: "Emerald or Crystal"
+			icon: "ironfurnaces:crystal_furnace"
+			x: 10.0d
+			y: -5.0d
+			dependencies: ["CA3AA54C845D6236"]
+			optional: true
+			description: [
+				"&7Two ways lead on from the Diamond Furnace: eight emeralds make an &eEmerald Furnace&7, seven glass and an Eye of Ender make a &eCrystal Furnace&7. Both need two seconds per item."
+			]
+			tasks: [
+				{
+					id: "D8364C1661152D13"
+					type: "item"
+					item: [
+						"ironfurnaces:emerald_furnace"
+						"ironfurnaces:crystal_furnace"
+					]
+				}
+			]
+			rewards: [
+				{ id: "D83CD816611A86A5", type: "item", item: "questsicons:common_crate" }
+			]
+		}
+		{
+			id: "0D70EDB19EEFAD73"
+			title: "Obsidian Furnace"
+			icon: "ironfurnaces:obsidian_furnace"
+			x: 12.0d
+			y: -5.0d
+			dependencies: ["1448299FA15AD196"]
+			optional: true
+			description: [
+				"&7Four obsidian and four blaze rods around an Emerald or Crystal Furnace: one second per item."
+			]
+			tasks: [
+				{ id: "6E82FEDA5AE49F55", type: "item", item: "ironfurnaces:obsidian_furnace" }
+			]
+			rewards: [
+				{ id: "6E7C72DA5ADF45C3", type: "item", item: "questsicons:rare_crate" }
+			]
+		}
+		{
+			id: "25C9DC7C650C7788"
+			title: "Netherite Furnace"
+			icon: "ironfurnaces:netherite_furnace"
+			x: 14.0d
+			y: -5.0d
+			shape: "star"
+			size: 1.3d
+			dependencies: ["0D70EDB19EEFAD73"]
+			optional: true
+			description: [
+				"&7The fastest of them all: four netherite ingots, three magma cream and soul sand or soul soil around an Obsidian Furnace. A whole stack takes 16 seconds."
+			]
+			tasks: [
+				{ id: "1BBC22AE9412503A", type: "item", item: "ironfurnaces:netherite_furnace" }
+			]
+			rewards: [
+				{ id: "1BC30EAE94184CEC", type: "item", item: "questsicons:epic_crate" }
+				{ id: "1BC30FAE94184E9F", type: "xp", xp: 200 }
+			]
+		}
+		{
+			id: "C19EF74734F67678"
+			title: "&dThe Rainbow Furnace"
+			icon: "ironfurnaces:million_furnace"
+			x: 16.0d
+			y: -5.0d
+			dependencies: ["25C9DC7C650C7788"]
+			optional: true
+			description: [
+				"&7The trophy for furnace collectors. One furnace of every kind from copper to obsidian makes eight &eRainbow Plating&7. Two Netherite Furnaces and seven colours of glass make a &eRainbow Core&7."
+				"{grid:PPP/PCP/PPP P=ironfurnaces:rainbow_plating C=ironfurnaces:rainbow_core result:ironfurnaces:million_furnace}"
+			]
+			tasks: [
+				{ id: "C6CF2534857A8789", type: "item", item: "ironfurnaces:million_furnace" }
+			]
+			rewards: [
+				{
+					id: "C6E3A934858C10DF"
+					type: "item"
+					count: 2
+					item: "questsicons:epic_crate"
+				}
+				{ id: "C6E3A834858C0F2C", type: "xp", xp: 300 }
+			]
+		}
+		{
+			id: "C136B616E47A113D"
+			title: "Blast or Smoke"
+			icon: "ironfurnaces:augment_blasting"
+			x: 4.0d
+			y: -6.8d
+			dependencies: ["0147A087094C9C48"]
+			optional: true
+			description: [
+				"&7An &eaugment&7 changes what a furnace does. Right-click the furnace with it to put it in."
+				"&7&eBlasting&7 smelts only ores and metal and &eSmoking&7 only food, both twice as fast - like a blast furnace and a smoker."
+			]
+			tasks: [
+				{
+					id: "6E5A4723F470F5E8"
+					type: "item"
+					item: [
+						"ironfurnaces:augment_blasting"
+						"ironfurnaces:augment_smoking"
+					]
+				}
+			]
+			rewards: [
+				{ id: "6E6E4B23F481A5BE", type: "xp", xp: 40 }
+			]
+		}
+		{
+			id: "B6247D990FACD279"
+			title: "Speed or Thrift"
+			icon: "ironfurnaces:augment_speed"
+			x: 6.0d
+			y: -6.8d
+			dependencies: ["C136B616E47A113D"]
+			optional: true
+			description: [
+				"&7The &eSpeed&7 augment halves the time but burns twice the fuel. &eFuel Efficiency&7 makes fuel last twice as long and slows the furnace down by a quarter."
+			]
+			tasks: [
+				{
+					id: "DD65F488B92B73DB"
+					type: "item"
+					item: [
+						"ironfurnaces:augment_speed"
+						"ironfurnaces:augment_fuel"
+					]
+				}
+			]
+			rewards: [
+				{
+					id: "DD6C8088B930CD6D"
+					type: "item"
+					count: 16
+					item: "minecraft:coal"
+				}
+			]
+		}
+		{
+			id: "71D48757F437389B"
+			title: "Power from Fuel"
+			icon: "ironfurnaces:augment_generator"
+			x: 8.0d
+			y: -6.8d
+			dependencies: ["B6247D990FACD279"]
+			optional: true
+			description: [
+				"&7With the &eGenerator&7 augment a furnace no longer smelts: it burns fuel and makes energy, from 40 per tick (iron) up to 1,000 (netherite)."
+				"&7This energy feeds the furnaces and the Wireless Heat Transmitter right next to it: open the side settings of the generator and set that side to &eoutput&7. Cables of other mods do not carry it."
+			]
+			tasks: [
+				{ id: "E9D165D709C90859", type: "item", item: "ironfurnaces:augment_generator" }
+			]
+			rewards: [
+				{
+					id: "E9E5E9D709DA91AF"
+					type: "item"
+					count: 16
+					item: "minecraft:charcoal"
+				}
+			]
+		}
+		{
+			id: "C0FD04A2C483E658"
+			title: "Furnace Factory"
+			icon: "ironfurnaces:augment_factory"
+			x: 10.0d
+			y: -6.8d
+			dependencies: ["71D48757F437389B"]
+			optional: true
+			description: [
+				"&7The &eFactory&7 augment smelts several stacks side by side: two in copper and iron, four in silver and gold, six from diamond on."
+				"&7A factory runs on energy instead of fuel: put a furnace with the Generator augment next to it."
+			]
+			tasks: [
+				{ id: "13A87ACE5E41E574", type: "item", item: "ironfurnaces:augment_factory" }
+			]
+			rewards: [
+				{ id: "13A16ECE5E3BB262", type: "item", item: "questsicons:common_crate" }
+			]
+		}
+		{
+			id: "3D26AC760FC76017"
+			title: "Heat Without Wires"
+			icon: "ironfurnaces:heater"
+			x: 12.0d
+			y: -6.8d
+			dependencies: ["C0FD04A2C483E658"]
+			optional: true
+			description: [
+				"&7Heat many furnaces from one place: a generator furnace next to a &eWireless Heat Transmitter&7 fills it with energy."
+				"&7Put a &eWireless Heat Receiver&7 into the transmitter to link it, then lay it into the fuel slot of any furnace from iron on. No more coal to carry."
+			]
+			tasks: [
+				{ id: "DD2442B45095C98E", type: "item", item: "ironfurnaces:heater" }
+				{ id: "DD2443B45095CB41", type: "item", item: "ironfurnaces:item_heater" }
+			]
+			rewards: [
+				{ id: "DD0FBEB450844038", type: "item", item: "questsicons:rare_crate" }
+			]
+		}
+		{
 			id: "902BA9ACF0539177"
 			title: "Time in a Bottle"
 			x: 0.0d

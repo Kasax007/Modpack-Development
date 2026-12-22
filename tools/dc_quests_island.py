@@ -75,6 +75,24 @@ il.quest('trap', 'Fish Trap', 5.4, -3.6, [
     TIP + 'Put a &eFish Trap&7 in open water (at least 12 water blocks around it). Every 1 to 2 minutes it catches cod, salmon, tropical fish, crab claws, shells, kelp or sea grapes. Bait inside makes it twice as fast, and hoppers can empty it.'],
     [item('raft:fish_trap')], [give('raft:fish_bait', 8), rxp(80)], deps=['pot'])
 
+# Beach Craft 3.4.15 (December 2026): starfish, their light and their stew; Ecologics' coconut slices from either coconut.
+il.quest('starfish', 'Starfish', 1.8, -5.4, [
+    TIP + '&eStarfish&7 lie on the sea floor of the Coral Shallows, the Kelp Forest and the Glowing Lagoon. Starfish from the oceans of the Overworld do the same job.',
+    TIP + 'One starfish makes one &edye&7 of its colour, in the crafting grid or in a furnace. Brewed into an &eAwkward Potion&7 it gives &eWater Breathing&7.'],
+    [item('#c:starfish', 3)], [give('minecraft:glow_ink_sac', 2), rxp(60)], deps=['crops'], icon='raft:starfish_orange')
+il.quest('glowing_starfish', 'Glowing Starfish', 0, -5.4, [
+    TIP + 'A starfish and something that glows - a &eGlow Ink Sac&7, &eGlow Jelly&7 or &eGlow Goop&7 - make a &eGlowing Starfish&7. It lights up floors, walls and ceilings, also under water.',
+    TIP + 'There are five colours. A dye changes the colour.'],
+    [item('#raft:glowing_starfish', 2)], [rxp(80)], deps=['starfish'], optional=True, icon='raft:glowing_starfish_orange')
+il.quest('starfish_stew', 'A Lucky Meal', 3.6, -5.4, [
+    TIP + '&eStarfish Stew&7: a starfish, a coconut, a chili pepper and kelp in the Cooking Pot make 3 bowls.',
+    TIP + 'It gives &eLuck II&7 for 5 minutes: more treasure and less junk when you fish. Eat it first, then cast your rod.'],
+    [item('raft:starfish_stew')], [give('raft:fish_bait', 8), rxp(100)], deps=['starfish', 'pot'], icon='raft:starfish_stew')
+il.quest('coconut_slices', 'Crack a Coconut', 5.4, -5.4, [
+    TIP + 'A whole &eCoconut&7 crafts into 2 &eCoconut Slices&7. With a knife on the &eCutting Board&7 you get 3.',
+    TIP + 'Every kind of palm works: coconuts from the Endless Sea and from the Overworld go into the same recipes, and so does cooked rice of any mod.'],
+    [item('ecologics:coconut_slice', 3)], [give('raft:coconut', 2), rxp(60)], deps=['pot'], optional=True, icon='ecologics:coconut_slice')
+
 # --------------------------------------------------------------------------------------------- gear and gadgets (left)
 il.quest('boomerang', 'Driftwood Boomerang', -1.8, 1.8, [
     TIP + 'Throw the &eDriftwood Boomerang&7: it flies about 18 blocks, hits for 5 and comes back to you, even through walls. On the way it picks up to 3 stacks of floating items, so it fetches debris from the water.'],

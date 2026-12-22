@@ -551,15 +551,15 @@ def key_checks_new(dump, migrations, prev_dump=None, prev_version=None, allow=No
     # options, so the file always exists by the time the test runs. release_check.py deletes it before this start.
     checks.append(check('every key migration of the pack ran', not missing,
                         f'pack: {ids or "none"}; journal: {dump["journal"]}', 'key bindings'))
-    wrong, n = [], 0
-    for m in migrations:
-        for name, move in m['keys'].items():
-            n += 1
-            b = have.get(name)
-            if b is None:
-                wrong.append(f'{name}: no such binding in the game')
-            elif b['key'] != move.get('to') or b['saved'] != move.get('to'):
-                wrong.append(f"{name}: {b['key']} (options.txt {b['saved']}, default {b['default']}), the pack wants {move.get('to')}")
+    # a later migration may move a key again: the last one counts
+    final = {name: move.get('to') for m in migrations for name, move in m['keys'].items()}
+    wrong, n = [], len(final)
+    for name, to in final.items():
+        b = have.get(name)
+        if b is None:
+            wrong.append(f'{name}: no such binding in the game')
+        elif b['key'] != to or b['saved'] != to:
+            wrong.append(f"{name}: {b['key']} (options.txt {b['saved']}, default {b['default']}), the pack wants {to}")
     checks.append(check('the keys the pack moves are in place, also in options.txt', not wrong,
                         _short(wrong, 6) if wrong else f'{n} bindings', 'key bindings'))
     conf = key_conflicts(dump)
@@ -613,8 +613,12 @@ def key_checks_update(dump, old_keys, old_journal, migrations, new_dump, prev_ve
         if b is None or f is None:
             wrong.append(f'{name}: no such binding in the game')
             continue
-        old = old_keys.get(name, move.get('from'))
-        want = f['key'] if old == move.get('from') else old
+        steps = [m['keys'][name] for m in ran if name in m['keys']]
+        old = old_keys.get(name, steps[0].get('from'))
+        want = old
+        for step in steps:      # one after the other, like the game runs them
+            if want == step.get('from'):
+                want = step.get('to')
         if b['key'] != want or b['saved'] != want:
             wrong.append(f"{name}: was {old}, now {b['key']} (options.txt {b['saved']}), expected {want}")
     checks.append(check('the keys the update moves are in place, also in options.txt', not wrong,

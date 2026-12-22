@@ -96,14 +96,104 @@ for i, (key, name, where) in enumerate(EYES):
 
 # =====================================================================================================
 # Chapter 2 - a mining dimension (Minion's Mining Dimension; JAMD could not be used, see the release notes)
+# 22.12.2026 (author: "erklaere bitte die Quests vom Mining Dimension besser, wie man das Portal macht / bekommt"): three
+# steps with the recipe and the building plan as pictures ({grid:...}, Quest Icons 1.3.14), open from the start of the
+# chapter. The key and the tasks of mining_world stay (progress).
+MM = 'minionade_mining_dimension:'
+CH['deep'].quest('mining_tool', 'The Portal Multitool', 2, 5.6, [
+    TIP + 'Tired of holes in your landscape? A &eMining Portal&7 leads to a world of its own that is made for digging. These three quests show how to build one.',
+    '',
+    TIP + '&e1.&7 First you need the &ePortal Multitool&7:',
+    '{grid:BPB/.F./.S. B=minecraft:stone_bricks P=minecraft:stone_pickaxe F=minecraft:flint_and_steel S=minecraft:stick result:' + MM + 'portal_multitool}',
+    TIP + '&eStone Bricks&7 are the block: smelt cobblestone into stone, then craft four stone in a square. &eFlint and Steel&7 is an iron ingot and a flint (dig gravel).'],
+    [item(MM + 'portal_multitool')], [give('minecraft:stone_bricks', 10)], deps=['start'], icon=MM + 'portal_multitool')
+CH['deep'].quest('mining_frame', 'Ten Portal Frames', 4, 5.6, [
+    TIP + '&e2.&7 Put the &ePortal Multitool&7 and one block of &eStone Bricks&7 into the crafting grid. You get one &eMining Portal Frame&7:',
+    '{grid:MB M=' + MM + 'portal_multitool B=minecraft:stone_bricks result:' + MM + 'portal_frame}',
+    TIP + 'The Multitool stays in the grid, so take the frames out until you have &eten&7. Mossy, cracked and chiseled Stone Bricks work as well.',
+    TIP + 'Every frame costs the Multitool a little durability. It lasts for 24 uses.'],
+    [item(MM + 'portal_frame', 10)], [give('minecraft:torch', 16)], deps=['mining_tool'], icon=MM + 'portal_frame')
 CH['deep'].quest('mining_world', 'A World Made for Mining', 6, 5.6, [
-    TIP + 'Tired of holes in your landscape? Build a &eMining Portal&7 from &ePortal Frames&7 and light it with the &ePortal Multitool&7.',
-    TIP + '&e1.&7 Craft the &ePortal Multitool&7: stone bricks, a stone pickaxe and stone bricks on top, flint and steel in the middle, a stick below.',
-    TIP + '&e2.&7 Each &ePortal Frame&7 is the Multitool plus one &estone brick&7 in the crafting grid. The Multitool stays and loses a little durability.',
-    TIP + '&e3.&7 Build the frame like a Nether portal: 10 frames around an empty opening 2 wide and 3 high (the corners are not needed). Then right-click a frame with the Multitool. It only works in the Overworld.',
-    TIP + 'It leads to the &eMining World&7: flat grass on top, and below it stone and deepslate full of every ore of the Overworld - modded ones too. No caves, no lakes, no trees in the way.'],
-    [item('minionade_mining_dimension:portal_multitool'), dim('minionade_mining_dimension:mining_world', 'Enter the Mining World')],
-    [crate('rare'), give('minecraft:torch', 32)], icon='minionade_mining_dimension:portal_frame', deps=['diamond'])
+    TIP + '&e3.&7 Build the ten frames upright, like a Nether portal: the opening is 2 wide and 3 high and stays empty. The corners are not needed.',
+    '{grid:.FF./F..F/F..F/F..F/.FF. F=' + MM + 'portal_frame}',
+    TIP + '&e4.&7 Right-click one of the frames with the &ePortal Multitool&7: the portal lights up.',
+    TIP + '&e5.&7 Walk in. In the &eMining World&7 a second portal is waiting for you: it takes you back home. Jump into that one, its frame is one block high.',
+    '',
+    TIP + 'The Mining World is flat grass on top, and below it stone and deepslate full of every ore of the Overworld - modded ones too. No caves, no lakes, no trees in the way.',
+    '',
+    TIP + '&eIt does not light up?&7 All ten blocks have to be Mining Portal Frames (not Stone Bricks), the opening has to be completely empty, and it does not work in the Nether or the End.'],
+    [item(MM + 'portal_multitool'), dim(MM + 'mining_world', 'Enter the Mining World')],
+    [crate('rare'), give('minecraft:torch', 32)], icon=MM + 'portal_frame', deps=['mining_frame'], shape='hexagon', size=1.2)
+
+# Vein mining (author 22.12.2026: "Veinminer in einer introduction quest bitte auch erklaeren"). The key is the one of
+# Quest Icons' pack fix vein_miner_key; {"keybind": ...} shows the key the player really has.
+CH['prologue'].quest('veinminer', 'The Whole Vein at Once', 6.5, 3.3, [
+    '[{"text":"Hold ","color":"gray"},{"keybind":"key.questsicons.vein_miner","color":"yellow"},{"text":" (the key left of the 1) while you mine an ore: the whole vein comes out at once, up to 64 blocks. Sneaking does the same."}]',
+    TIP + 'You need the right pickaxe for the ore. Every block costs durability as usual, but vein mining never breaks your tool: it stops before that.',
+    '',
+    TIP + 'Another key? &eOptions > Controls > Key Binds > Vein Miner&7.',
+    TIP + 'No vein mining at all? &e/veinminer&7 switches it off for you, and on again.',
+    '',
+    TIP + 'Trees fall as a whole as well: chop the lowest log (&eFallingTree&7). Vein mining is &eProfet\'s Veinminer&7.',
+    TIP + 'Tick the box when you mined your first vein.'],
+    [check('I mined a whole vein')], [give('minecraft:torch', 16)], deps=['stone'], optional=True, icon='minecraft:iron_pickaxe')
+
+# Iron Furnaces (author 22.12.2026: "Die Furnaces koennen wir auch mit auf die Quests aufnehmen"): next to the chests in
+# Quality of Life. Times from config/ironfurnaces.json. Their energy never leaves the mod (Fabric port 1.1.0: only
+# furnaces and the heat transmitter have a store, no energy API), so the texts say what a generator can feed.
+IF = 'ironfurnaces:'
+ql = CH['qol']
+for qq in CH['prologue'].quests:
+    if qq['_key'] == 'iron':
+        qq['description'].append(TIP + 'Eight iron ingots around a furnace make an &eIron Furnace&7 that smelts faster. The side path &bQuality of Life&7 shows them all.')
+ql.quest('furnace_iron', 'Faster Furnaces', 2, -5, [
+    TIP + '&eIron Furnaces&7 smelt faster than a stone furnace and burn the same fuel. Eight copper or iron ingots around a furnace make the first one:',
+    '{grid:III/IFI/III I=minecraft:iron_ingot F=minecraft:furnace result:' + IF + 'iron_furnace}',
+    TIP + 'Seconds per item: stone &e10&7, copper &e9&7, iron &e8&7, silver &e7&7, gold &e6&7, diamond &e4&7, emerald and crystal &e2&7, obsidian &e1&7, netherite a quarter of a second.'],
+    [item([IF + 'copper_furnace', IF + 'iron_furnace'])], [give('minecraft:coal', 16)], deps=['start'], icon=IF + 'iron_furnace', optional=True)
+ql.quest('furnace_upgrade', 'Upgrade in Place', 4, -5, [
+    TIP + 'Your furnace is already standing in the right spot? Craft an &eupgrade&7 instead of a new furnace: &esneak and right-click&7 the furnace with it.',
+    TIP + 'Every upgrade says from which furnace to which it goes, for example &eStone to Iron&7 or &eIron to Gold&7.'],
+    [item([IF + 'upgrade_' + u for u in ('copper', 'iron', 'iron2', 'silver', 'silver2', 'gold', 'gold2', 'diamond', 'emerald', 'crystal', 'obsidian', 'obsidian2', 'netherite')])],
+    [rxp(40)], deps=['furnace_iron'], icon=IF + 'upgrade_iron', optional=True)
+ql.quest('furnace_gold', 'Silver and Gold', 6, -5, [
+    TIP + 'An Iron Furnace becomes a &eGold Furnace&7 with seven gold ingots and a block of gold, or a &eSilver Furnace&7 with silver and glass (silver ore is from Tech Reborn).'],
+    [item([IF + 'silver_furnace', IF + 'gold_furnace'])], [give('minecraft:gold_ingot', 4)], deps=['furnace_upgrade'], icon=IF + 'gold_furnace', optional=True)
+ql.quest('furnace_diamond', 'Diamond Furnace', 8, -5, [
+    TIP + 'Six diamonds and two glass around a Gold Furnace: four seconds per item.'],
+    [item(IF + 'diamond_furnace')], [crate('common')], deps=['furnace_gold'], icon=IF + 'diamond_furnace', optional=True)
+ql.quest('furnace_emerald', 'Emerald or Crystal', 10, -5, [
+    TIP + 'Two ways lead on from the Diamond Furnace: eight emeralds make an &eEmerald Furnace&7, seven glass and an Eye of Ender make a &eCrystal Furnace&7. Both need two seconds per item.'],
+    [item([IF + 'emerald_furnace', IF + 'crystal_furnace'])], [crate('common')], deps=['furnace_diamond'], icon=IF + 'crystal_furnace', optional=True)
+ql.quest('furnace_obsidian', 'Obsidian Furnace', 12, -5, [
+    TIP + 'Four obsidian and four blaze rods around an Emerald or Crystal Furnace: one second per item.'],
+    [item(IF + 'obsidian_furnace')], [crate('rare')], deps=['furnace_emerald'], icon=IF + 'obsidian_furnace', optional=True)
+ql.quest('furnace_netherite', 'Netherite Furnace', 14, -5, [
+    TIP + 'The fastest of them all: four netherite ingots, three magma cream and soul sand or soul soil around an Obsidian Furnace. A whole stack takes 16 seconds.'],
+    [item(IF + 'netherite_furnace')], [crate('epic'), rxp(200)], deps=['furnace_obsidian'], icon=IF + 'netherite_furnace', shape='star', size=1.3, optional=True)
+ql.quest('furnace_rainbow', '&dThe Rainbow Furnace', 16, -5, [
+    TIP + 'The trophy for furnace collectors. One furnace of every kind from copper to obsidian makes eight &eRainbow Plating&7. Two Netherite Furnaces and seven colours of glass make a &eRainbow Core&7.',
+    '{grid:PPP/PCP/PPP P=' + IF + 'rainbow_plating C=' + IF + 'rainbow_core result:' + IF + 'million_furnace}'],
+    [item(IF + 'million_furnace')], [crate('epic', 2), rxp(300)], deps=['furnace_netherite'], icon=IF + 'million_furnace', optional=True)
+ql.quest('furnace_augment', 'Blast or Smoke', 4, -6.8, [
+    TIP + 'An &eaugment&7 changes what a furnace does. Right-click the furnace with it to put it in.',
+    TIP + '&eBlasting&7 smelts only ores and metal and &eSmoking&7 only food, both twice as fast - like a blast furnace and a smoker.'],
+    [item([IF + 'augment_blasting', IF + 'augment_smoking'])], [rxp(40)], deps=['furnace_iron'], icon=IF + 'augment_blasting', optional=True)
+ql.quest('furnace_speed', 'Speed or Thrift', 6, -6.8, [
+    TIP + 'The &eSpeed&7 augment halves the time but burns twice the fuel. &eFuel Efficiency&7 makes fuel last twice as long and slows the furnace down by a quarter.'],
+    [item([IF + 'augment_speed', IF + 'augment_fuel'])], [give('minecraft:coal', 16)], deps=['furnace_augment'], icon=IF + 'augment_speed', optional=True)
+ql.quest('furnace_generator', 'Power from Fuel', 8, -6.8, [
+    TIP + 'With the &eGenerator&7 augment a furnace no longer smelts: it burns fuel and makes energy, from 40 per tick (iron) up to 1,000 (netherite).',
+    TIP + 'This energy feeds the furnaces and the Wireless Heat Transmitter right next to it: open the side settings of the generator and set that side to &eoutput&7. Cables of other mods do not carry it.'],
+    [item(IF + 'augment_generator')], [give('minecraft:charcoal', 16)], deps=['furnace_speed'], icon=IF + 'augment_generator', optional=True)
+ql.quest('furnace_factory', 'Furnace Factory', 10, -6.8, [
+    TIP + 'The &eFactory&7 augment smelts several stacks side by side: two in copper and iron, four in silver and gold, six from diamond on.',
+    TIP + 'A factory runs on energy instead of fuel: put a furnace with the Generator augment next to it.'],
+    [item(IF + 'augment_factory')], [crate('common')], deps=['furnace_generator'], icon=IF + 'augment_factory', optional=True)
+ql.quest('furnace_heater', 'Heat Without Wires', 12, -6.8, [
+    TIP + 'Heat many furnaces from one place: a generator furnace next to a &eWireless Heat Transmitter&7 fills it with energy.',
+    TIP + 'Put a &eWireless Heat Receiver&7 into the transmitter to link it, then lay it into the fuel slot of any furnace from iron on. No more coal to carry.'],
+    [item(IF + 'heater'), item(IF + 'item_heater')], [crate('rare')], deps=['furnace_factory'], icon=IF + 'heater', optional=True)
 
 # =====================================================================================================
 # Side path - Energized Power (author 17.12.2026: "ob der Mod Energized Power ... ein eigenes Chapter verdient hätte";

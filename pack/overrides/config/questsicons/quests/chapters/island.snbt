@@ -387,6 +387,113 @@
 			]
 		}
 		{
+			id: "71A82A688D97B500"
+			title: "Starfish"
+			icon: "raft:starfish_orange"
+			x: 1.8d
+			y: -5.4d
+			dependencies: ["A15E448BDEE28FB1"]
+			description: [
+				"&7&eStarfish&7 lie on the sea floor of the Coral Shallows, the Kelp Forest and the Glowing Lagoon. Starfish from the oceans of the Overworld do the same job."
+				"&7One starfish makes one &edye&7 of its colour, in the crafting grid or in a furnace. Brewed into an &eAwkward Potion&7 it gives &eWater Breathing&7."
+			]
+			tasks: [
+				{
+					id: "8260AF1E98EC2FDB"
+					type: "item"
+					count: 3
+					item: "#c:starfish"
+				}
+			]
+			rewards: [
+				{
+					id: "82673B1E98F1896D"
+					type: "item"
+					count: 2
+					item: "minecraft:glow_ink_sac"
+				}
+				{ id: "82673A1E98F187BA", type: "xp", xp: 60 }
+			]
+		}
+		{
+			id: "D0138050AC35BAF8"
+			title: "Glowing Starfish"
+			icon: "raft:glowing_starfish_orange"
+			x: 0.0d
+			y: -5.4d
+			dependencies: ["71A82A688D97B500"]
+			optional: true
+			description: [
+				"&7A starfish and something that glows - a &eGlow Ink Sac&7, &eGlow Jelly&7 or &eGlow Goop&7 - make a &eGlowing Starfish&7. It lights up floors, walls and ceilings, also under water."
+				"&7There are five colours. A dye changes the colour."
+			]
+			tasks: [
+				{
+					id: "73D7111CB3ACC1E0"
+					type: "item"
+					count: 2
+					item: "#raft:glowing_starfish"
+				}
+			]
+			rewards: [
+				{ id: "73EB951CB3BE4B36", type: "xp", xp: 80 }
+			]
+		}
+		{
+			id: "2E10857141528CDE"
+			title: "A Lucky Meal"
+			icon: "raft:starfish_stew"
+			x: 3.6d
+			y: -5.4d
+			dependencies: ["71A82A688D97B500", "E801ED7ED758C409"]
+			description: [
+				"&7&eStarfish Stew&7: a starfish, a coconut, a chili pepper and kelp in the Cooking Pot make 3 bowls."
+				"&7It gives &eLuck II&7 for 5 minutes: more treasure and less junk when you fish. Eat it first, then cast your rod."
+			]
+			tasks: [
+				{ id: "34BA890A345F7445", type: "item", item: "raft:starfish_stew" }
+			]
+			rewards: [
+				{
+					id: "34B37D0A34594133"
+					type: "item"
+					count: 8
+					item: "raft:fish_bait"
+				}
+				{ id: "34B37C0A34593F80", type: "xp", xp: 100 }
+			]
+		}
+		{
+			id: "66FA129904050BED"
+			title: "Crack a Coconut"
+			icon: "ecologics:coconut_slice"
+			x: 5.4d
+			y: -5.4d
+			dependencies: ["E801ED7ED758C409"]
+			optional: true
+			description: [
+				"&7A whole &eCoconut&7 crafts into 2 &eCoconut Slices&7. With a knife on the &eCutting Board&7 you get 3."
+				"&7Every kind of palm works: coconuts from the Endless Sea and from the Overworld go into the same recipes, and so does cooked rice of any mod."
+			]
+			tasks: [
+				{
+					id: "B9A3D0993E218772"
+					type: "item"
+					count: 3
+					item: "ecologics:coconut_slice"
+				}
+			]
+			rewards: [
+				{
+					id: "B9AADC993E27BA84"
+					type: "item"
+					count: 2
+					item: "raft:coconut"
+				}
+				{ id: "B9AADD993E27BC37", type: "xp", xp: 60 }
+			]
+		}
+		{
 			id: "B100EE245FC4737A"
 			title: "Driftwood Boomerang"
 			x: -1.8d

@@ -82,6 +82,11 @@ public class NewMods {
         check(st.has("name") ? st.get("name").getAsString() : what, ok, all.length() > 300 ? all.substring(0, 300) + "…" : all);
     }
 
+    static net.minecraft.client.KeyMapping mapping(net.minecraft.client.Options o, String name) {
+        for (net.minecraft.client.KeyMapping k : o.keyMappings) if (k.getName().equals(name)) return k;
+        return null;
+    }
+
     static void step(ClientGameTestContext ctx, TestServerContext srv, JsonObject st) {
         int ticks = st.has("t") ? st.get("t").getAsInt() : 10;
         if (st.has("c")) {
@@ -121,6 +126,36 @@ public class NewMods {
             ctx.waitTicks(3);
             ctx.getInput().releaseKey(o -> o.keyShift);
             ctx.waitTicks(ticks);
+        } else if (st.has("keyattack")) {
+            // a mod's own hold key: the key mapping of that name is held while a block is broken (attack held "for" N ticks)
+            String name = st.get("keyattack").getAsString();
+            boolean there = ctx.computeOnClient(mc -> mapping(mc.options, name) != null);
+            if (!there) { check("key mapping " + name, false, "not in the Controls"); return; }
+            ctx.getInput().holdKey(o -> mapping(o, name));
+            ctx.waitTicks(3);
+            ctx.getInput().holdKey(o -> o.keyAttack);
+            ctx.waitTicks(st.get("for").getAsInt());
+            ctx.getInput().releaseKey(o -> o.keyAttack);
+            ctx.waitTicks(3);
+            ctx.getInput().releaseKey(o -> mapping(o, name));
+            ctx.waitTicks(ticks);
+        } else if (st.has("bindkey")) {
+            // like the Controls screen: "bindkey" is the key mapping's name, "to" the key's name ("key.keyboard.semicolon")
+            String name = st.get("bindkey").getAsString();
+            String now = ctx.computeOnClient(mc -> {
+                net.minecraft.client.KeyMapping k = mapping(mc.options, name);
+                if (k == null) return "missing";
+                if (st.has("to")) {
+                    k.setKey(InputConstants.getKey(st.get("to").getAsString()));
+                    net.minecraft.client.KeyMapping.resetMapping();
+                    mc.options.save();
+                }
+                return k.saveString() + " | " + k.getCategory().label().getString() + " | "
+                        + net.minecraft.network.chat.Component.translatable(k.getName()).getString();
+            });
+            ctx.waitTicks(ticks);
+            expect(st, "key " + name, List.of(now));
+            log("key {} -> {}", name, now);
         } else if (st.has("keyname")) {
             // a key by its InputConstants name (26.3 runs on SDL, so the numbers are not GLFW's): "KEY_M"
             String name = st.get("keyname").getAsString();
@@ -185,6 +220,41 @@ public class NewMods {
         } else if (st.has("inv")) {
             ctx.getInput().pressKey(o -> o.keyInventory);
             ctx.waitTicks(ticks);
+        } else if (st.has("book")) {
+            // the quest book: the chapters of "book" at every GUI scale of "scales", then single quests of "open" (hex ids)
+            try {
+                Class<?> sc = Class.forName("net.kasax.questsicons.client.gui.QuestBookScreen");
+                console(ctx, srv, "quests complete 69EBF5E4D7E44EE2 @a", 20);
+                ctx.getInput().pressKey(InputConstants.KEY_J);
+                ctx.waitTicks(30);
+                List<String> want = List.of(st.get("book").getAsString().split(","));
+                List<String> names = ctx.computeOnClient(mc -> PackTest.chapterNames());
+                for (String w : want) check("the book has the chapter " + w, names.contains(w), names.toString());
+                for (String g : st.get("scales").getAsString().split(",")) {
+                    int scale = Integer.parseInt(g);
+                    ctx.runOnClient(mc -> { mc.options.guiScale().set(scale); mc.resizeGui(); });
+                    ctx.waitTicks(10);
+                    for (String name : want) {
+                        ctx.runOnClient(mc -> PackTest.selectChapter(mc, sc, name));
+                        ctx.waitTicks(10);
+                        ctx.runOnClient(mc -> mc.gui.toastManager().clear());
+                        ctx.takeScreenshot("book_g" + scale + "_" + name);
+                    }
+                }
+                if (st.has("open")) for (String q : st.get("open").getAsString().split(",")) {
+                    String[] kv = q.split("=");
+                    long id = Long.parseUnsignedLong(kv[1], 16);
+                    ctx.runOnClient(mc -> {
+                        try { sc.getMethod("openQuest", long.class).invoke(mc.gui.screen(), id); } catch (Exception e) { PackTest.LOG.warn("[dctest] openQuest failed", e); }
+                    });
+                    ctx.waitTicks(10);
+                    ctx.takeScreenshot("quest_" + kv[0]);
+                }
+            } catch (ClassNotFoundException e) {
+                check("quest book screen", false, e.toString());
+            }
+            ctx.setScreen(() -> null);
+            ctx.waitTicks(ticks);
         } else if (st.has("esc")) {
             ctx.setScreen(() -> null);
             ctx.waitTicks(ticks);
@@ -242,6 +312,31 @@ public class NewMods {
             check(st.has("name") ? st.get("name").getAsString() : "distance", d >= a.get(2).getAsDouble() && d <= a.get(3).getAsDouble(),
                 String.format("at %.1f %.1f %.1f, %.0f blocks from %s %s%s", p[0], p[1], p[2], d, a.get(0), a.get(1),
                     square ? " (the larger of x and z)" : ""));
+        } else if (st.has("names")) {
+            // every item, block and creature has a name: a text its mod forgot shows as a raw key to the player
+            List<String> raw = ctx.computeOnClient(mc -> {
+                java.util.Set<String> out = new java.util.TreeSet<>();
+                java.util.function.BiConsumer<String, net.minecraft.network.chat.Component> look = (id, n) -> {
+                    if (n.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t && t.getFallback() == null
+                            && !net.minecraft.locale.Language.getInstance().has(t.getKey())) out.add(id + " = " + t.getKey());
+                };
+                for (var item : net.minecraft.core.registries.BuiltInRegistries.ITEM)
+                    look.accept("item " + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item), new net.minecraft.world.item.ItemStack(item).getHoverName());
+                for (var block : net.minecraft.core.registries.BuiltInRegistries.BLOCK)
+                    look.accept("block " + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block), block.getName());
+                for (var type : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE)
+                    look.accept("entity " + net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type), type.getDescription());
+                // the Controls screen: every key and every heading
+                for (var key : mc.options.keyMappings) {
+                    look.accept("key " + key.getName(), net.minecraft.network.chat.Component.translatable(key.getName()));
+                    look.accept("key heading " + key.getCategory().id(), key.getCategory().label());
+                }
+                return new ArrayList<>(out);
+            });
+            for (String r : raw) log("no name: {}", r);
+            Pattern watch = Pattern.compile(st.get("names").getAsString());
+            List<String> bad = raw.stream().filter(r -> watch.matcher(r).find()).toList();
+            check(st.has("name") ? st.get("name").getAsString() : "names", bad.isEmpty(), raw.size() + " without a name, of them watched: " + bad);
         } else if (st.has("log")) {
             log("{}", st.get("log").getAsString());
         }
@@ -283,6 +378,7 @@ public class NewMods {
         }
         String server = System.getProperty("dc.server", "");
         if (server.isEmpty()) {
+            net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave save;
             try (TestSingleplayerContext sp = ctx.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> {
                 s.setSeed(System.getProperty("dc.seed", "dreamcraft"));
                 s.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE);
@@ -291,6 +387,15 @@ public class NewMods {
             }).create()) {
                 waitDrawn(ctx);
                 tests(ctx, sp.getServer(), plan);
+                save = sp.getWorldSave();
+            }
+            // "reopen": further plans ({setup, tests}), each run after the world was saved, left and opened again
+            if (plan.has("reopen")) for (JsonElement again : plan.getAsJsonArray("reopen")) {
+                log("REOPEN");
+                try (TestSingleplayerContext sp = save.open()) {
+                    waitDrawn(ctx);
+                    tests(ctx, sp.getServer(), again.getAsJsonObject());
+                }
             }
         } else {
             // a dedicated server (the server pack): the plan's console commands are typed by the test player
