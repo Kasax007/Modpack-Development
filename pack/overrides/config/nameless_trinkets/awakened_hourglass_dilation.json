@@ -1,0 +1,10 @@
+{
+  "config": {
+    "isPermanent": true,
+    "effectDurationSeconds": 10.0,
+    "cooldownSeconds": 50.0,
+    "acceleratedTickRate": 50.0,
+    "dilatedTickRate": 5.0,
+    "isEnable": false
+  }
+}

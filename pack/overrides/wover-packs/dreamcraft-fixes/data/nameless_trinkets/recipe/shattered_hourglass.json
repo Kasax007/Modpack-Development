@@ -1,0 +1,24 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:not",
+      "value": {
+        "condition": "fabric:true"
+      }
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "#": "minecraft:amethyst_shard",
+    "B": "minecraft:clock",
+    "S": "nameless_trinkets:glowing_dust"
+  },
+  "pattern": [
+    "#B#",
+    "BSB",
+    "#B#"
+  ],
+  "result": {
+    "id": "nameless_trinkets:shattered_hourglass"
+  }
+}

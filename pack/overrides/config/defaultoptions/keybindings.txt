@@ -7,6 +7,9 @@ key_key.dungeonconfig.open:key.keyboard.unknown
 key_key.effortlessbuilding.undo.desc:key.keyboard.minus
 key_key.energizedpower.teleporter.use:key.keyboard.right.control
 key_key.loadToolbarActivator:key.keyboard.period
+key_key.nextDestination:key.keyboard.home
+key_key.openManual:key.keyboard.unknown
+key_key.prevDestination:key.keyboard.end
 key_key.travelersbackpack.cycle_tool:key.keyboard.grave.accent
 key_keybindings.spell_engine.spell_hotbar_1:key.keyboard.x
 key_keybindings.spell_engine.spell_hotbar_2:key.keyboard.z

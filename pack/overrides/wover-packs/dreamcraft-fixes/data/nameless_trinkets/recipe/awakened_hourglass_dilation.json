@@ -1,0 +1,25 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:not",
+      "value": {
+        "condition": "fabric:true"
+      }
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "H": "nameless_trinkets:shattered_hourglass",
+    "I": "minecraft:blue_ice",
+    "O": "minecraft:crying_obsidian",
+    "U": "nameless_trinkets:ultimate_dust"
+  },
+  "pattern": [
+    "IUI",
+    "UHU",
+    "OUO"
+  ],
+  "result": {
+    "id": "nameless_trinkets:awakened_hourglass_dilation"
+  }
+}

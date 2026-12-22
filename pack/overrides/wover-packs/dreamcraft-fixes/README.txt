@@ -23,3 +23,12 @@ server, 20.12.2026). This file is Incendium 5.5.4's dimension type with logical_
 below y 128 again (tools/dctest/nether_portal_check.py: without it the portal stood on the old roof, with it below).
 Incendium's terrain above y 128 stays as it is. When Incendium changes its dimension type, update this copy.
 
+
+nameless_trinkets (22.12.2026): the Shattered Hourglass and the three Awakened Hourglasses of Nameless Trinkets change the
+tick rate of the whole server (/tick rate) - the awakened ones for as long as somebody wears them. On a server one player
+would speed up, slow down or freeze the game for everybody, so these four trinkets are switched off:
+config/nameless_trinkets/<name>.json has isEnable false, the loot chance of the shattered one is 0
+(config/nameless_trinkets/trinket_loot_configs/shattered_hourglass.json), and this pack removes their recipes, their
+advancements and their place in the tag nameless_trinkets_tag. To bring them back: isEnable true, chance 0.0025 and delete
+data/nameless_trinkets here. (26.3 keeps recipes in a registry: a recipe that is switched off needs its "recipe unlocked"
+advancement switched off, too, or the world load reports "Unbound values in registry".)

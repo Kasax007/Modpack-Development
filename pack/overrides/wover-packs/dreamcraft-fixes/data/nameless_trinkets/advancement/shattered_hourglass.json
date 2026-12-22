@@ -1,0 +1,41 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:not",
+      "value": {
+        "condition": "fabric:true"
+      }
+    }
+  ],
+  "parent": "nameless_trinkets:root",
+  "criteria": {
+    "shattered_hourglass": {
+      "conditions": {
+        "items": [
+          {
+            "items": "nameless_trinkets:shattered_hourglass"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.nameless_trinkets.shattered_hourglass.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "nameless_trinkets:shattered_hourglass"
+    },
+    "title": {
+      "translate": "advancements.nameless_trinkets.shattered_hourglass.title"
+    }
+  },
+  "requirements": [
+    [
+      "shattered_hourglass"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

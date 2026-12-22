@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "overrides": {
+    "nameless_trinkets": {
+      "-depends": {
+        "trinkets": "*"
+      },
+      "+depends": {
+        "trinkets": ">=4.2.0+26.3"
+      }
+    }
+  }
+}

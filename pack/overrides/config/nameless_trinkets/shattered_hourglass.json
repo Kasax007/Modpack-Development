@@ -1,0 +1,11 @@
+{
+  "config": {
+    "minEffectDurationSeconds": 5.0,
+    "maxEffectDurationSeconds": 30.0,
+    "minCooldownSeconds": 30.0,
+    "maxCooldownSeconds": 60.0,
+    "acceleratedTickRate": 50.0,
+    "dilatedTickRate": 5.0,
+    "isEnable": false
+  }
+}
