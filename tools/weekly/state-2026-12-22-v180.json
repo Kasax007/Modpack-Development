@@ -5,7 +5,8 @@
  },
  "packs": {
   "Dreamcraft": {
-   "client": 10526378
+   "client": 10526378,
+   "server": 10527047
   }
  }
 }
