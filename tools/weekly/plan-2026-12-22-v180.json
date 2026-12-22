@@ -1,0 +1,139 @@
+{
+ "work_dir": "/tmp/claude-0/s/227496826151/scratchpad/weekly-2026-12-22-v180",
+ "versions": [
+  17045,
+  7499,
+  9638,
+  9639,
+  14454
+ ],
+ "pack_versions": [
+  17045,
+  7499
+ ],
+ "relations": [
+  {
+   "slug": "fabric-api",
+   "type": "requiredDependency"
+  }
+ ],
+ "mods": [
+  {
+   "name": "Quest Icons",
+   "project": 690531,
+   "jar": "/home/user/Kasax_Quests_Items_Mod-1.19.2/build/libs/QuestIcons-1.3.14+26.3.jar",
+   "changelog": "/home/user/Kasax_Quests_Items_Mod-1.19.2/docs/curseforge/changelog-1.3.14+26.3.md",
+   "display": "Quest Icons 1.3.14 (Minecraft 26.3)"
+  },
+  {
+   "name": "Beach Craft",
+   "project": 1010922,
+   "jar": "/home/user/Kasax_Raft_Mod/build/libs/raft-3.4.15+26.3.jar",
+   "changelog": "/home/user/Kasax_Raft_Mod/docs/curseforge/changelog-3.4.15+26.3.md",
+   "display": "Beach Craft 3.4.15 (Minecraft 26.3)"
+  }
+ ],
+ "packs": [
+  {
+   "name": "Dreamcraft",
+   "project": 545167,
+   "version": "V1.8.0",
+   "prev_client": 10503185,
+   "prev_server": 10503189,
+   "files": {
+    "690531": "Quest Icons",
+    "1010922": "Beach Craft"
+   },
+   "server_jars": [
+    "Quest Icons",
+    "Beach Craft"
+   ],
+   "extra_files": {
+    "233105": 10197027,
+    "326041": 10197137,
+    "290209": 10441770,
+    "347706": 10441962,
+    "250763": 10197340,
+    "342466": 10378805,
+    "240950": 10197169,
+    "350006": 10197290,
+    "541466": 9548453,
+    "844662": 10460906,
+    "274259": 10506473,
+    "402924": 10457850,
+    "411571": 10396056,
+    "348831": 10510832,
+    "511040": 10511138,
+    "551364": 10449542,
+    "967466": 10471703,
+    "1586874": 10395282,
+    "1087831": 10438641,
+    "1264423": 10406619,
+    "568563": 10460506,
+    "419699": 10516098,
+    "342584": 10507216,
+    "306612": 10406630,
+    "854949": 10397236,
+    "395620": 10418095,
+    "953036": 10420314,
+    "852665": 10498196,
+    "734339": 10508535,
+    "243190": 10421852,
+    "390717": 10504820,
+    "1709829": 10521844,
+    "501590": 10473522,
+    "322506": 10465630,
+    "454372": 10414216,
+    "510656": 10513001,
+    "1689768": 10459387,
+    "1219053": 10406998,
+    "915531": 10467128,
+    "895919": 10462302,
+    "79616": 10422230,
+    "915902": 10505940
+   },
+   "extra_server_jars": [
+    "/tmp/claude-0/s/227496826151/scratchpad/new1222/jars/mcjtylib-fabric-26.3-11.0.7-fabric.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/new1222/jars/rftoolsbase-fabric-26.3-9.0.5-fabric.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/new1222/jars/rftoolspower-fabric-26.3-10.0.6-fabric.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/new1222/jars/rftoolsbuilder-fabric-26.3-10.0.4-fabric.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/new1222/jars/rftoolscontrol-fabric-26.3-11.0.4-fabric.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/new1222/jars/rftoolsutility-fabric-26.3-10.0.5-fabric.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/new1222/jars/rftoolsdim-fabric-26.3-15.0.2-fabric.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/new1222/jars/rftoolsstorage-fabric-26.3-9.0.1-fabric.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/new1222/jars/Nameless-Trinkets-fabric-26.3-1.3.2.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/rel180/jars/carryon-fabric-26.3-2.12.4.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/rel180/jars/chunkloaders-1.3.0-fabric-mc26.3.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/rel180/jars/deathbackup-26.3.0-5.0.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/rel180/jars/doubledoors-26.3.0-7.6.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/rel180/jars/friendsandfoes-fabric-5.0.9-mc26.3.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/rel180/jars/MoogsNetherStructures-universal-1.21-3.2.2.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/rel180/jars/polymorph_plus-fabric-1.6.2-26.3.0.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/rel180/jars/structure_layout_optimizer-1.1.7-26.3-fabric.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/rel180/jars/baguettelib-26.3-Fabric-2.0.9.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/rel180/jars/architectury-fabric-22.1.8.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/rel180/jars/collective-26.3.0-9.7.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/rel180/jars/fabric-api-0.170.0-26.3.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/rel180/jars/fusion-1.3.18-fabric-mc26.3.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/rel180/jars/itemcollectors-1.1.13-fabric-mc26.3.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/rel180/jars/lost-relics-fabric-26.3-r3.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/rel180/jars/mutantmonsters-v26.3.4-mc26.3.x-fabric.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/rel180/jars/Ping-Wheel-1.13.1-fabric-26.3.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/rel180/jars/starterkit-26.3.0-9.3.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/rel180/jars/veinminer-2.3.24-26.3-fabric.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/rel180/jars/additionallanterns-1.2.0-fabric-mc26.3.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/rel180/jars/supermartijn642corelib-1.1.29-fabric-mc26.3.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/rel180/jars/wirelesschargers-1.1.0-fabric-mc26.3.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/rel180/jars/mezz_config-26.3-fabric-0.7.6.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/rel180/jars/villagesandpillages-fabric-2.0.1-mc26.3.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/rel180/jars/tiab-fabric-8.0.1.jar",
+    "/tmp/claude-0/s/227496826151/scratchpad/rel180/jars/decocraft-4.0.6-26.3-fabric.jar"
+   ],
+   "overlay": "/tmp/claude-0/s/227496826151/scratchpad/ovl180",
+   "readme_add": "/tmp/claude-0/s/227496826151/scratchpad/rel180/readme180.txt",
+   "changelog": "/tmp/claude-0/s/227496826151/scratchpad/p1/wt/docs/curseforge/changelog-26.3-V1.8.0.md",
+   "display": "Dreamcraft 26.3 V1.8.0",
+   "server_display": "Dreamcraft 26.3 V1.8.0 Server Pack"
+  }
+ ]
+}
