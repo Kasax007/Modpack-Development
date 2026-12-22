@@ -138,10 +138,12 @@ final class Crafting {
             // Traveler's Backpack) have getWidth/getHeight/getIngredients; the others are laid out shapeless.
             List<List<ItemStack>> cells = new ArrayList<>();
             int w, hh;
-            int[] shape = shape(r);
+            // RFTools wraps a shaped recipe (copy_components, syringe, dimlet cycle): the grid is that of the recipe inside.
+            Object grid = inner(r);
+            int[] shape = shape(grid);
             if (shape != null) {
                 w = shape[0]; hh = shape[1];
-                for (var oi : shapedIngredients(r)) cells.add(oi.map(Crafting::candidates).orElse(List.of(ItemStack.EMPTY)));
+                for (var oi : shapedIngredients(grid)) cells.add(oi.map(Crafting::candidates).orElse(List.of(ItemStack.EMPTY)));
             } else {
                 var ings = r.placementInfo().ingredients();
                 if (ings.isEmpty() || ings.size() > 9) { odd++; continue; }
@@ -154,7 +156,7 @@ final class Crafting {
             java.util.Optional<? extends net.minecraft.world.item.crafting.RecipeHolder<?>> got = java.util.Optional.empty();
             net.minecraft.world.item.crafting.CraftingInput in = null;
             for (List<ItemStack> combo : combos(cells, 64)) {
-                in = net.minecraft.world.item.crafting.CraftingInput.of(w, hh, combo);
+                in = net.minecraft.world.item.crafting.CraftingInput.of(w, hh, combo.stream().map(s -> filled(r, s)).toList());
                 got = rm.getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, in, level);
                 if (got.isPresent()) break;
             }
@@ -194,6 +196,41 @@ final class Crafting {
         } catch (ReflectiveOperationException | ClassCastException e) {
             return null;
         }
+    }
+
+    /** The shaped recipe inside a recipe that only wraps one, or the recipe itself. */
+    private static Object inner(Object r) {
+        try {
+            Object v = r.getClass().getMethod("getRecipe").invoke(r);
+            return v instanceof net.minecraft.world.item.crafting.ShapedRecipe ? v : r;
+        } catch (ReflectiveOperationException e) {
+            return r;
+        }
+    }
+
+    /** RFTools: the syringe has to be full of the mob the recipe names, the digit dimlet has to show the digit it names. */
+    private static ItemStack filled(Object r, ItemStack s) {
+        try {
+            String id = BuiltInRegistries.ITEM.getKey(s.getItem()).toString();
+            if (id.equals("rftoolsutility:syringe")) {
+                Object mob = r.getClass().getMethod("getMobId").invoke(r);
+                Object data = Class.forName("mcjty.rftoolsutility.modules.spawner.data.SyringeData").getConstructor(mob.getClass(), int.class).newInstance(mob, 10);
+                @SuppressWarnings("unchecked")
+                var type = (net.minecraft.core.component.DataComponentType<Object>) BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(net.minecraft.resources.Identifier.parse("rftoolsutility:syringe_data"));
+                ItemStack full = s.copy();
+                full.set(type, data);
+                return full;
+            }
+            if (id.equals("rftoolsdim:digit_dimlet")) {
+                String digit = (String) r.getClass().getMethod("getInput").invoke(r);
+                Class<?> key = Class.forName("mcjty.rftoolsdim.modules.dimlets.data.DimletKey"), type = Class.forName("mcjty.rftoolsdim.modules.dimlets.data.DimletType");
+                Object k = key.getConstructor(type, String.class).newInstance(type.getField("DIGIT").get(null), digit);
+                return (ItemStack) Class.forName("mcjty.rftoolsdim.modules.dimlets.data.DimletTools").getMethod("getDimletStack", key).invoke(null, k);
+            }
+        } catch (ReflectiveOperationException e) {
+            return s;
+        }
+        return s;
     }
 
     @SuppressWarnings("unchecked")
