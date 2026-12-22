@@ -40,7 +40,7 @@ stay.**
 - Chapter maps no longer open with their top row of quests under the title.
 
 ### Mod updates
-- 33 updates. Carry On, Friends & Foes, BaguetteLib and DecoCraft fix crashes. Chunk loaders hold on to their chunks more
+- 32 updates. Carry On, Friends & Foes and BaguetteLib fix crashes. Chunk loaders hold on to their chunks more
   reliably, wireless chargers also fit on walls and ceilings, and vein mining now takes tall trees and long veins whole.
 
 ### For servers
