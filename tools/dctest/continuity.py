@@ -862,15 +862,31 @@ def plant_quest_progress(world_dir, user, uuid, done):
     return path
 
 
+TICKETS = 'chunk_tickets.dat'   # the forced chunks of a world, one file per dimension
+
+
+def forget_forced_chunks(world_dir):
+    """Takes the forced chunks out of a stopped world. The canary's area must not load before the ticks are frozen:
+    in the seconds between the server's "Done" and the freeze, plants and leaves without support broke and were
+    reported as blocks lost by the update (V1.8.0 check, 22.12.2026). Returns how many files were removed."""
+    n = 0
+    for dp, _, fns in os.walk(world_dir):
+        if TICKETS in fns:
+            os.remove(os.path.join(dp, TICKETS))
+            n += 1
+    return n
+
+
 def pack_world(world_dir, out_tgz, keep_regions):
-    """A small copy of a stopped world: everything but the region, entity and poi files outside the canary."""
+    """A small copy of a stopped world: everything but the region, entity and poi files outside the canary, and
+    without its forced chunks (see forget_forced_chunks)."""
     import tarfile
     base = os.path.basename(world_dir.rstrip('/'))
     with tarfile.open(out_tgz, 'w:gz') as t:
         for dp, dns, fns in os.walk(world_dir):
             rel = os.path.relpath(dp, world_dir)
             for fn in fns:
-                if fn == 'session.lock':
+                if fn in ('session.lock', TICKETS):
                     continue
                 if fn.endswith('.mca') and fn not in keep_regions:
                     continue

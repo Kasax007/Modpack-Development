@@ -1,7 +1,9 @@
 """release_check.py - the Dreamcraft release check. Run it on the finished zips before every upload.
 
     python3 tools/dctest/release_check.py --client-zip C.zip --server-zip S.zip --jars DIR [--out DIR]
-            [--baseline DIR | --no-baseline] [--only static,world,crafting,cooking,crates,keys,rejoin,server] (rejoin_server: only the server part of rejoin) [--lock FILE]
+            [--baseline DIR | --no-baseline] [--only static,world,crafting,cooking,crates,keys,rejoin,server] [--lock FILE]
+        more groups for --only: rejoin_server = only the server part of rejoin; update = only start 3 of the server
+        pack (the last release's world); update_world = the same without the test client
     python3 tools/dctest/release_check.py --promote OUT      after the upload: OUT/baseline becomes the last release
 
 What is checked (one FAIL = no upload):
@@ -520,7 +522,7 @@ def main():
         keys_phase(a, base, prev, base_out, user, add, log, info)
 
     # ------------------------------------------------------------ 4. server pack
-    if 'server' in only:
+    if {'server', 'update', 'update_world'} & only:
         server_phase(a, facts, prev, base, reg, user, qexpect, add, log)
 
     failed = [r for r in results if not r['ok']]
@@ -724,11 +726,17 @@ def server_phase(a, facts, prev, base, reg, user, qexpect, add, log):
         srv.stop()
         shutil.copy(srv.out, os.path.join(a.out, f'server_{save_as}.log'))
 
+    groups = set(a.only.split(','))
+    full = 'server' in groups      # otherwise only start 3 (groups update and update_world)
+    if not full:
+        reg = None
     # start 1: a new world, with the probe: which blocks and items of the registry dump does the server know?
     probe = continuity.canary_probe(world, reg) if reg else None
-    up = boot('server pack starts and creates its world', 'releasecheck', '1_new_world')
-    boot_log = srv.text()
-    stop('1_new_world')
+    up, boot_log = True, ''
+    if full:
+        up = boot('server pack starts and creates its world', 'releasecheck', '1_new_world')
+        boot_log = srv.text()
+        stop('1_new_world')
     shutil.rmtree(os.path.join(world, 'datapacks', continuity.PROBE), ignore_errors=True)
     manifest = None
     if up and reg:
@@ -747,9 +755,9 @@ def server_phase(a, facts, prev, base, reg, user, qexpect, add, log):
         log(f"canary: {manifest['blocks']} blocks, {manifest['items']} items in {manifest['chests']} chests"
             f" ({len(unknown)} ids left out: unknown to the server)")
     # start 2: the same world again
-    if up:
+    if up and full:
         up = boot('server starts again on its world', 'releasecheck', '2_restart')
-    if up:
+    if up and full:
         m = srv.ask('datapack list enabled', re.compile(r'enabled: ([^\n]*)'), 30)
         enabled = m.group(1) if m else ''
         add('server', [{'check': "the pack's data pack is active", 'ok': 'dreamcraft' in enabled.lower(),
@@ -786,7 +794,8 @@ def server_phase(a, facts, prev, base, reg, user, qexpect, add, log):
             if {'rejoin', 'rejoin_server'} & set(a.only.split(',')):
                 add('rejoin (server)', parse('rejoin', scene('rc_rejoin_server', a.out,
                                                              ['-Pscene=rejoin', f'-Pserver=127.0.0.1:{PORT}'] + user, log)))
-    stop('2_restart')
+    if full:
+        stop('2_restart')
     if up and manifest and os.path.exists(os.path.join(world, 'level.dat')):
         done = canary_quests(facts)
         continuity.plant_quest_progress(world, USER, USER_UUID, done)
@@ -805,6 +814,7 @@ def server_phase(a, facts, prev, base, reg, user, qexpect, add, log):
             top = t.getnames()[0].split('/')[0]
             t.extractall(root, filter='data')
         os.rename(os.path.join(root, top), dest)
+        continuity.forget_forced_chunks(dest)   # nothing of the canary loads before the freeze below
         pman = read_json(os.path.join(dest, 'dc_canary.json'))
         # blocks that broke while the last release built its canary (plants without soil, falling blocks, leaves) were
         # already air in its save: read from the region files, they do not count against this release
@@ -833,10 +843,11 @@ def server_phase(a, facts, prev, base, reg, user, qexpect, add, log):
                 {'check': f"every item in {prev['version']}'s canary chests is still there", 'ok': checked and not lost_items,
                  'details': gone(pman['items'], 'items', lost_items)}])
             srv.command('tick unfreeze')
-            add('server crafting', parse('craft', scene('rc_crafting_server', a.out,
-                                                         ['-Pscene=crafting', f'-Pserver=127.0.0.1:{PORT}',
-                                                          f'-Pqexpect={qexpect}',
-                                                          '-Pqkept=' + ','.join(pman.get('quests_done', []))] + user, log)))
+            if {'server', 'update'} & groups:
+                add('server crafting', parse('craft', scene('rc_crafting_server', a.out,
+                                                             ['-Pscene=crafting', f'-Pserver=127.0.0.1:{PORT}',
+                                                              f'-Pqexpect={qexpect}',
+                                                              '-Pqkept=' + ','.join(pman.get('quests_done', []))] + user, log)))
             if {'rejoin', 'rejoin_server'} & set(a.only.split(',')):
                 # on the last release's world: an existing world, as on a real server after an update
                 add('rejoin (server)', parse('rejoin', scene('rc_rejoin_server', a.out,
