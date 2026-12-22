@@ -80,7 +80,7 @@
 			dependencies: ["78CDB9AA37532CCF"]
 			description: [
 				"&7The &eText Module&7 writes a line on the screen."
-				"&7Right-click the screen with an empty hand to open it: eleven slots for modules, one below the other as on the screen. The button next to a module opens its settings - text, colour, position and &elarge&7 letters."
+				"&7&eSneak + right-click&7 the screen with &eempty hands&7 to open it: eleven slots for modules, one below the other as on the screen. The button next to a module opens its settings - text, colour, position and &elarge&7 letters."
 				""
 				"&7The &eClock Module&7 shows the time in the same way."
 			]
@@ -100,7 +100,7 @@
 			description: [
 				"&7Open doors and switch lamps from your screen:"
 				"&e1. &7Place a &eRedstone Receiver&7 at the lamp or door."
-				"&e2. &7&eSneak + right-click&7 the receiver with a &eButton Module&7."
+				"&e2. &7&eRight-click&7 the receiver with a &eButton Module&7. The chat says \"Channel set\"."
 				"&e3. &7Put the module into a screen and give the button a name."
 				""
 				"&7Switch on &etoggle&7 in the settings of the module and the button stays pressed until the next click."
@@ -125,7 +125,7 @@
 			dependencies: ["E582C29A0EC3DFBB"]
 			optional: true
 			description: [
-				"&7Right-click a screen with a &eScreen Link&7 and put the link into your &eTablet&7 (sneak + right-click opens its slots). Now you carry the whole screen with you, buttons included."
+				"&7&eSneak + right-click&7 a screen with a &eScreen Link&7 and put the link into your &eTablet&7 (sneak + right-click into the air opens its slots). Now you carry the whole screen with you, buttons included."
 				"&7The screen has to be in a loaded chunk."
 			]
 			tasks: [

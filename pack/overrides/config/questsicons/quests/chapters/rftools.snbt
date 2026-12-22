@@ -55,7 +55,7 @@
 				"&7One iron ingot and two blue dye. You will need this tool all the time:"
 				"&8• &7&eRight-click&7 a machine to turn it. On power cells it switches the side you click."
 				"&8• &7&eSneak + right-click&7 picks the machine up. It keeps its energy, its items and its settings."
-				"&8• &7&eRight-click into the air&7 switches between &ewrench mode&7 and &eselect mode&7. Select mode links two machines - the quests tell you when you need it."
+				"&8• &7&eRight-click into the air&7 switches between &ewrench mode&7 and &eselect mode&7. Stay in wrench mode: it also links two machines - right-click the first, then the second. Select mode is only for adding single blocks to a shield."
 			]
 			tasks: [
 				{

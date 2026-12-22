@@ -32,3 +32,18 @@ config/nameless_trinkets/<name>.json has isEnable false, the loot chance of the 
 advancements and their place in the tag nameless_trinkets_tag. To bring them back: isEnable true, chance 0.0025 and delete
 data/nameless_trinkets here. (26.3 keeps recipes in a registry: a recipe that is switched off needs its "recipe unlocked"
 advancement switched off, too, or the world load reports "Unbound values in registry".)
+
+
+dreamcraft/link_button_module (22.12.2026): RFTools Utility 10.0.5 for Fabric cannot link its Button Module. The mod links it on
+sneak + right-click on a Redstone Receiver, but asks the game for that click with doesSneakBypassUse, which only NeoForge knows;
+a plain right-click says "Channel set to N!" and writes N into rftoolsutility:redstonechannel_data, where the button never looks.
+The advancement (hidden, given and taken back on every such click) runs a function that copies N to the button's own data
+(rftoolsutility:module_button_data) and keeps its label and colours. When the mod links the module itself, delete
+data/dreamcraft.
+
+c/tags/block/relocation_not_supported (22.12.2026): sneak + right-click with empty hands opens the settings of an RFTools screen,
+but the same click makes Carry On pick the screen up. Carry On leaves blocks with this tag alone (its own block list still has
+the old id rftools:screen).
+
+When this pack counts: WorldWeaver loads it on a server from the first start on, in singleplayer from the second time a new world
+is opened (tested 22.12.2026).

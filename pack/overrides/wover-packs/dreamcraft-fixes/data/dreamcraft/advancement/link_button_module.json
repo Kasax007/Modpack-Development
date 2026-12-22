@@ -1,0 +1,17 @@
+{
+  "criteria": {
+    "linked": {
+      "trigger": "minecraft:item_used_on_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:all_of",
+          "terms": [
+            {"type": "minecraft:location_check", "predicate": {"block": {"blocks": ["rftoolsutility:redstone_receiver", "rftoolsutility:redstone_transmitter"]}}},
+            {"type": "minecraft:match_tool", "predicate": {"items": "rftoolsutility:button_module"}}
+          ]
+        }
+      }
+    }
+  },
+  "rewards": {"function": "dreamcraft:link_button_module"}
+}

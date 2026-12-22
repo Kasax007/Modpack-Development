@@ -31,7 +31,7 @@ rf.quest('wrench', 'The Smart Wrench', 2, 0, [
     TIP + 'One iron ingot and two blue dye. You will need this tool all the time:',
     DOT + '&eRight-click&7 a machine to turn it. On power cells it switches the side you click.',
     DOT + '&eSneak + right-click&7 picks the machine up. It keeps its energy, its items and its settings.',
-    DOT + '&eRight-click into the air&7 switches between &ewrench mode&7 and &eselect mode&7. Select mode links two machines - the quests tell you when you need it.'],
+    DOT + '&eRight-click into the air&7 switches between &ewrench mode&7 and &eselect mode&7. Stay in wrench mode: it also links two machines - right-click the first, then the second. Select mode is only for adding single blocks to a shield.'],
     [item([RB + 'smartwrench', RB + 'smartwrench_select'])], [rxp(30), give('minecraft:redstone', 16)], icon=RB + 'smartwrench', deps=['start'])
 rf.quest('coal', 'First Power', 4, 0, [
     TIP + 'The &eCoal Generator&7 burns coal, charcoal or coal blocks - nothing else. It makes &e60 RF per tick&7 and one coal lasts 30 seconds.',
@@ -233,20 +233,20 @@ ru.quest('screen', 'Your First Screen', 3, -5.5, [
     [item(RU + 'screen'), item(RU + 'screen_controller')], [crate('common'), rxp(60)], deps=['start'])
 ru.quest('text', 'Say Something', 5, -6.2, [
     TIP + 'The &eText Module&7 writes a line on the screen.',
-    TIP + 'Right-click the screen with an empty hand to open it: eleven slots for modules, one below the other as on the screen. The button next to a module opens its settings - text, colour, position and &elarge&7 letters.',
+    TIP + '&eSneak + right-click&7 the screen with &eempty hands&7 to open it: eleven slots for modules, one below the other as on the screen. The button next to a module opens its settings - text, colour, position and &elarge&7 letters.',
     '',
     TIP + 'The &eClock Module&7 shows the time in the same way.'],
     [item(RU + 'text_module')], [give(RU + 'clock_module')], deps=['screen'])
 ru.quest('button', 'Press the Button', 7, -6.2, [
     TIP + 'Open doors and switch lamps from your screen:',
     step(1, 'Place a &eRedstone Receiver&7 at the lamp or door.'),
-    step(2, '&eSneak + right-click&7 the receiver with a &eButton Module&7.'),
+    step(2, '&eRight-click&7 the receiver with a &eButton Module&7. The chat says "Channel set".'),
     step(3, 'Put the module into a screen and give the button a name.'),
     '',
     TIP + 'Switch on &etoggle&7 in the settings of the module and the button stays pressed until the next click.'],
     [item(RU + 'button_module')], [give('minecraft:redstone_lamp', 4)], deps=['text'])
 ru.quest('link', 'The Screen in Your Hand', 9, -6.2, [
-    TIP + 'Right-click a screen with a &eScreen Link&7 and put the link into your &eTablet&7 (sneak + right-click opens its slots). Now you carry the whole screen with you, buttons included.',
+    TIP + '&eSneak + right-click&7 a screen with a &eScreen Link&7 and put the link into your &eTablet&7 (sneak + right-click into the air opens its slots). Now you carry the whole screen with you, buttons included.',
     TIP + 'The screen has to be in a loaded chunk.'],
     [item(RU + 'screen_link')], [rxp(60)], deps=['button'], optional=True)
 ru.quest('energy', 'Machines on the Wall', 5, -4.8, [
