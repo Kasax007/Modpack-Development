@@ -242,7 +242,8 @@ def cards():
          f"{C['biomes']} new biomes, castles and villages, a new Nether and a new End.", 'left', focus=(0.0, 0.53),
          zoom=1.4, width=820)
     card('card_tech_v16.jpg', still('tech'), 'TECHNOLOGY', 'Build Machines',
-         'Generate power, process your ores and let quarries dig for you.', 'right', focus=(1.0, 0.55), zoom=1.2)
+         'Tech Reborn, Energized Power and all of RFTools: power, ores, quarries and teleporters.', 'right',
+         focus=(1.0, 0.55), zoom=1.2)
     card('card_sea_v16.jpg', footage('bc3v2/r_setsail@2.0'), 'FROM MY MOD BEACH CRAFT', 'Sail the Endless Sea',
          'Build your own raft and explore a whole ocean dimension.', 'left', focus=(0.5, 0.5))
     card('card_pets_v16.jpg', still(PETS), 'FROM MY MOD TAMACRAFT', 'Find Rare Pets',
@@ -332,18 +333,32 @@ def esc(s):
 
 
 def modlist():
-    """The mod list from pack/mods.json plus the two own mods tools/mkpack.py adds (Quest Icons, Beach Craft)."""
+    """The mod list from pack/mods.json plus the two own mods tools/mkpack.py adds (Quest Icons, Beach Craft). "(client)" =
+    not in the server pack: client mods and what tools/slim_server.py and the newest upload plan leave out there."""
+    import glob
     import json
+    sys.path.insert(0, os.path.join(v15.REPO, 'tools'))
+    import slim_server
+    plan = json.load(open(max(glob.glob(os.path.join(v15.REPO, 'tools', 'weekly', 'plan-*.json')), key=os.path.basename)))
+    # Drippy says it runs on both sides, but mkpack.py keeps it out of the server pack (client_only.json)
+    out_ids = set(slim_server.DROP) | {i for p in plan.get('packs', []) for i in p.get('server_nojar', {})} | {'drippyloadingscreen'}
     mods = json.load(open(os.path.join(v15.REPO, 'pack', 'mods.json')))
     own = [{'title': 'Quest Icons', 'slug': 'quest-icons', 'file': 'QuestIcons.jar', 'env': '*'},
            {'title': 'Beach Craft', 'slug': 'beach-craft', 'file': 'raft.jar', 'env': '*'}]
-    jars = sorted((m for m in mods + own if m['file'].endswith('.jar')), key=lambda m: m['title'].lower())
+    jars = sorted((m for m in mods + own if m['file'].endswith('.jar') and not v15.server_only(m)), key=lambda m: m['title'].lower())
+    server = sorted((m for m in mods if v15.server_only(m)), key=lambda m: m['title'].lower())
     shaders = sorted((m for m in mods if not m['file'].endswith('.jar')), key=lambda m: m['title'].lower())
     out = ['<ul>']
     for m in jars:
-        side = ' <em>(client)</em>' if m.get('env') == 'client' else ''
+        side = ' <em>(client)</em>' if m.get('env') == 'client' or m.get('modid') in out_ids else ''
         out.append(f'<li><a href="https://www.curseforge.com/minecraft/mc-mods/{m["slug"]}" rel="nofollow">{esc(m["title"])}</a>{side}</li>')
     out.append('</ul>')
+    if server:
+        out.append('<p><strong>Only in the server pack</strong></p>')
+        out.append('<ul>')
+        for m in server:
+            out.append(f'<li><a href="https://www.curseforge.com/minecraft/mc-mods/{m["slug"]}" rel="nofollow">{esc(m["title"])}</a></li>')
+        out.append('</ul>')
     out.append('<p><strong>Shader packs</strong> (off by default)</p>')
     out.append('<ul>')
     for m in shaders:

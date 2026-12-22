@@ -145,10 +145,15 @@ def jar(pattern):
     return hits[-1]
 
 
+def server_only(m):
+    """Only in the server pack. Ledger is a server mod by its author's label, but the client pack has it as well."""
+    return m.get('env') == 'server' and m.get('modid') != 'ledger'
+
+
 def counts():
     """Every number of the pictures, counted from the repository and the pack's jars."""
     mods = json.load(open(os.path.join(REPO, 'pack', 'mods.json')))
-    jars = [m for m in mods if m['file'].endswith('.jar')]
+    jars = [m for m in mods if m['file'].endswith('.jar') and not server_only(m)]   # what players get
     shaders = [m for m in mods if not m['file'].endswith('.jar')]
     own = 2                                   # Quest Icons and Beach Craft, added to the manifest by tools/mkpack.py
     ch = chapters()
