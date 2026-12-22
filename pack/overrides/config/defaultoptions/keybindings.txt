@@ -1,3 +1,4 @@
+key_chunkloaders.keys.open_screen:key.keyboard.f10
 key_crafting_on_a_stick.key.open_curios:key.keyboard.unknown
 key_gui.xaero_enlarge_map:key.keyboard.left.bracket
 key_gui.xaero_pac_key_open_party_screen:key.keyboard.unknown
