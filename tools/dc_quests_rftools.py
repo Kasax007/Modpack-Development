@@ -239,7 +239,7 @@ ru.quest('text', 'Say Something', 5, -6.2, [
     [item(RU + 'text_module')], [give(RU + 'clock_module')], deps=['screen'])
 ru.quest('button', 'Press the Button', 7, -6.2, [
     TIP + 'Open doors and switch lamps from your screen:',
-    step(1, 'Place a &eRedstone Receiver&7 at the lamp or door.'),
+    step(1, 'Place a &eRedstone Receiver&7 next to the lamp or door, with its &eorange arrow&7 pointing at it.'),
     step(2, '&eRight-click&7 the receiver with a &eButton Module&7. The chat says "Channel set".'),
     step(3, 'Put the module into a screen and give the button a name.'),
     '',
@@ -279,6 +279,7 @@ ru.quest('wireless', 'Wireless Redstone', 3, -1.5, [
     step(2, 'Right-click the transmitter with a &eRedstone Receiver&7 in your hand: now the receiver knows the channel.'),
     step(3, 'Place the receiver wherever you want.'),
     '',
+    TIP + 'All flat redstone blocks have arrows: the signal goes in at the &eblue&7 arrow and comes out only at the &eorange&7 one. Click near an edge when you place the block and the orange arrow points there. The Smart Wrench turns it.',
     TIP + 'Any distance, any dimension, as many receivers as you like. In &eanalog mode&7 the strength of the signal arrives, too.'],
     [item(RU + 'redstone_transmitter'), item(RU + 'redstone_receiver')], [crate('common')], deps=['start'])
 ru.quest('thin', 'Thin Circuits', 5, -2.2, [
@@ -294,8 +295,8 @@ ru.quest('timing', 'Everything in Time', 7, -2.2, [
     TIP + 'Farms, light shows, doors that close by themselves: these three do it.'],
     [item([RU + 'timer', RU + 'sequencer', RU + 'counter'], 2)], [rxp(60)], deps=['thin'])
 ru.quest('sensor', 'Sensors', 5, -0.8, [
-    DOT + 'The &eSensor&7 looks 1, 3 or 5 blocks ahead: is a block there, is the crop ripe, how many animals or players stand in front of it?',
-    DOT + 'The &eInventory Checker&7 watches a slot of the chest behind it and gives a signal when there are more items than you typed in. The first slot is number 0.'],
+    DOT + 'The &eSensor&7 looks 1, 3 or 5 blocks ahead, where its &epurple arrow&7 points: is a block there, is the crop ripe, how many animals or players stand in front of it?',
+    DOT + 'The &eInventory Checker&7 watches a slot of the chest at its purple arrow and gives a signal when there are more items than you typed in. The first slot is number 0.'],
     [item(RU + 'sensor'), item(RU + 'invchecker')], [rxp(60)], deps=['wireless'])
 ru.quest('analog', 'Signal Strength', 7, -0.8, [
     DOT + 'The &eDigit&7 shows the strength of a signal, 0 to F (F = 15).',
