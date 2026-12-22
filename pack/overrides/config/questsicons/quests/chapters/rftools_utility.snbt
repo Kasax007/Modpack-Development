@@ -1,0 +1,756 @@
+{
+	id: "EE6A2A8752C74185"
+	filename: "rftools_utility"
+	title: "&9RFTools: Utility"
+	subtitle: [
+		"&7Screens, wireless redstone, teleporters and machines that change the world around them."
+	]
+	icon: "rftoolsutility:screen"
+	group: "1C49159F2FE9E643"
+	order_index: 13
+	default_quest_shape: "octagon"
+	quests: [
+		{
+			id: "77F18972CB3D2141"
+			title: "&9The Smart Home"
+			icon: "rftoolsutility:screen"
+			x: 0.0d
+			y: 0.0d
+			shape: "star"
+			size: 1.3d
+			dependencies: ["7FDA229500DBAE22"]
+			description: [
+				"&7&eRFTools Utility&7 turns a base into a smart home: walls full of screens, lamps without redstone dust, beams that carry you across the world and machines that give everybody night vision."
+				""
+				"&7The small blocks here are built on &eMachine Bases&7 (stone and gold nuggets). They are flat and stick to floors, walls and ceilings. The edge you aim at while placing is the redstone &eoutput&7. Wrong way round? The Smart Wrench turns them."
+			]
+			tasks: [
+				{
+					id: "2C689076FF0AB155"
+					type: "item"
+					count: 4
+					item: "rftoolsbase:machine_base"
+				}
+			]
+			rewards: [
+				{
+					id: "2C620476FF0557C3"
+					type: "item"
+					count: 32
+					item: "minecraft:gold_nugget"
+				}
+				{
+					id: "2C620376FF055610"
+					type: "item"
+					count: 32
+					item: "minecraft:redstone"
+				}
+			]
+		}
+		{
+			id: "78CDB9AA37532CCF"
+			title: "Your First Screen"
+			x: 3.0d
+			y: -5.5d
+			dependencies: ["77F18972CB3D2141"]
+			description: [
+				"&7A &eScreen&7 shows everything you want to know - it only needs a controller."
+				""
+				"&e1. &7Hang up the screen. Right-click it with a module to put the module in."
+				"&e2. &7Place a &eScreen Controller&7 within 32 blocks and give it power."
+				"&e3. &7Open the controller and press &eScan&7. Do that again after every new screen."
+				""
+				"&7&cWatch out:&7 a screen never takes power itself. If it stays dark, the controller is empty or has not scanned."
+				"&7The Smart Wrench makes screens bigger (up to 3x3 blocks) and transparent."
+			]
+			tasks: [
+				{ id: "F4CE884541613F9F", type: "item", item: "rftoolsutility:screen" }
+				{ id: "F4CE874541613DEC", type: "item", item: "rftoolsutility:screen_controller" }
+			]
+			rewards: [
+				{ id: "F4BA0445414FB649", type: "item", item: "questsicons:common_crate" }
+				{ id: "F4BA0345414FB496", type: "xp", xp: 60 }
+			]
+		}
+		{
+			id: "6B862F3DB9423634"
+			title: "Say Something"
+			x: 5.0d
+			y: -6.2d
+			dependencies: ["78CDB9AA37532CCF"]
+			description: [
+				"&7The &eText Module&7 writes a line on the screen."
+				"&7Right-click the screen with an empty hand to open it: eleven slots for modules, one below the other as on the screen. The button next to a module opens its settings - text, colour, position and &elarge&7 letters."
+				""
+				"&7The &eClock Module&7 shows the time in the same way."
+			]
+			tasks: [
+				{ id: "658956AB76CBEE06", type: "item", item: "rftoolsutility:text_module" }
+			]
+			rewards: [
+				{ id: "6574D2AB76BA64B0", type: "item", item: "rftoolsutility:clock_module" }
+			]
+		}
+		{
+			id: "E582C29A0EC3DFBB"
+			title: "Press the Button"
+			x: 7.0d
+			y: -6.2d
+			dependencies: ["6B862F3DB9423634"]
+			description: [
+				"&7Open doors and switch lamps from your screen:"
+				"&e1. &7Place a &eRedstone Receiver&7 at the lamp or door."
+				"&e2. &7&eSneak + right-click&7 the receiver with a &eButton Module&7."
+				"&e3. &7Put the module into a screen and give the button a name."
+				""
+				"&7Switch on &etoggle&7 in the settings of the module and the button stays pressed until the next click."
+			]
+			tasks: [
+				{ id: "82DADC6640AE4C4E", type: "item", item: "rftoolsutility:button_module" }
+			]
+			rewards: [
+				{
+					id: "82C65866409CC2F8"
+					type: "item"
+					count: 4
+					item: "minecraft:redstone_lamp"
+				}
+			]
+		}
+		{
+			id: "F32F0B034649E557"
+			title: "The Screen in Your Hand"
+			x: 9.0d
+			y: -6.2d
+			dependencies: ["E582C29A0EC3DFBB"]
+			optional: true
+			description: [
+				"&7Right-click a screen with a &eScreen Link&7 and put the link into your &eTablet&7 (sneak + right-click opens its slots). Now you carry the whole screen with you, buttons included."
+				"&7The screen has to be in a loaded chunk."
+			]
+			tasks: [
+				{ id: "0E9CF3ED91D935A7", type: "item", item: "rftoolsutility:screen_link" }
+			]
+			rewards: [
+				{ id: "0E886FED91C7AC51", type: "xp", xp: 60 }
+			]
+		}
+		{
+			id: "C4BFAF575F52501F"
+			title: "Machines on the Wall"
+			x: 5.0d
+			y: -4.8d
+			dependencies: ["78CDB9AA37532CCF"]
+			description: [
+				"&7&eSneak + right-click&7 a power cell or any machine with an &eEnergy Module&7, then put the module into a screen. In its settings you choose between a bar, the number or the change per tick."
+				""
+				"&7The modules for &efluids&7, &ecounters&7, &emachine information&7 and &eredstone&7 work the same way."
+				"&7&cWatch out:&7 normal modules reach 64 blocks in the same dimension. The &ePlus&7 modules have no limit - the other end just has to be loaded."
+			]
+			tasks: [
+				{
+					id: "DA506CBC58F4D39C"
+					type: "item"
+					item: [
+						"rftoolsutility:energy_module"
+						"rftoolsutility:energyplus_module"
+					]
+				}
+			]
+			rewards: [
+				{
+					id: "DA4980BC58EED6EA"
+					type: "item"
+					count: 4
+					item: "minecraft:ender_pearl"
+				}
+				{ id: "DA4981BC58EED89D", type: "xp", xp: 50 }
+			]
+		}
+		{
+			id: "A551086866EAE42D"
+			title: "What Is in the Chest?"
+			x: 7.0d
+			y: -4.8d
+			dependencies: ["C4BFAF575F52501F"]
+			description: [
+				"&7The &eInventory Module&7 shows up to four slots of a chest or machine: the coal in your generator, the ingots of your furnace."
+				"&7Sneak + right-click the chest with it and pick the slots in the settings of the module (the first slot is number 0)."
+			]
+			tasks: [
+				{
+					id: "21B53448070FD6AB"
+					type: "item"
+					item: [
+						"rftoolsutility:inventory_module"
+						"rftoolsutility:inventoryplus_module"
+					]
+				}
+			]
+			rewards: [
+				{ id: "21BBC0480715303D", type: "xp", xp: 50 }
+			]
+		}
+		{
+			id: "AB2E0E5BF0417149"
+			title: "A Storage Wall"
+			icon: "rftoolsstorage:storage_control_module"
+			x: 9.0d
+			y: -4.8d
+			dependencies: ["A551086866EAE42D"]
+			description: [
+				"&7The &eStorage Control Module&7 also works on a screen. Sneak + right-click your Storage Scanner with it first."
+				"&8• &7Click one of its nine fields with an item in your hand: now it shows how many you own."
+				"&8• &7Click the item: you get a stack. &eShift + click&7: a single one."
+				"&8• &7The two buttons below put away what you hold - or everything that fits."
+				""
+				"&7A &eDump Module&7 is one big button that puts all chosen items from your inventory into the scanner."
+			]
+			tasks: [
+				{ id: "BC78F9DAF27C3366", type: "item", item: "rftoolsstorage:dump_module" }
+			]
+			rewards: [
+				{ id: "BC64F5DAF26B8390", type: "item", item: "questsicons:rare_crate" }
+			]
+		}
+		{
+			id: "8C04C23DCB0D1497"
+			title: "The Tank"
+			x: 11.0d
+			y: -4.8d
+			dependencies: ["AB2E0E5BF0417149"]
+			optional: true
+			description: [
+				"&7An RFTools &eTank&7 holds 32 buckets. Fill it with buckets or pipes. A filled bucket in its filter slot locks it to that fluid."
+				"&7Show it on your screen with a &eFluid Module&7."
+			]
+			tasks: [
+				{ id: "3C9269F29223E1EF", type: "item", item: "rftoolsutility:tank" }
+			]
+			rewards: [
+				{
+					id: "3C7DE5F292125899"
+					type: "item"
+					count: 4
+					item: "minecraft:bucket"
+				}
+			]
+		}
+		{
+			id: "FE8538D21678A36F"
+			title: "Wireless Redstone"
+			x: 3.0d
+			y: -1.5d
+			dependencies: ["77F18972CB3D2141"]
+			description: [
+				"&7No more redstone dust through the whole base:"
+				"&e1. &7Place a &eRedstone Transmitter&7 - it opens its own channel."
+				"&e2. &7Right-click the transmitter with a &eRedstone Receiver&7 in your hand: now the receiver knows the channel."
+				"&e3. &7Place the receiver wherever you want."
+				""
+				"&7Any distance, any dimension, as many receivers as you like. In &eanalog mode&7 the strength of the signal arrives, too."
+			]
+			tasks: [
+				{ id: "483C156F882DAB13", type: "item", item: "rftoolsutility:redstone_transmitter" }
+				{ id: "483C146F882DA960", type: "item", item: "rftoolsutility:redstone_receiver" }
+			]
+			rewards: [
+				{ id: "4842A16F883304A5", type: "item", item: "questsicons:common_crate" }
+			]
+		}
+		{
+			id: "DBE74E3DF8D8763C"
+			title: "Thin Circuits"
+			x: 5.0d
+			y: -2.2d
+			dependencies: ["FE8538D21678A36F"]
+			description: [
+				"&7Two of the flat redstone blocks:"
+				"&8• &7The &eWire&7 carries a signal straight on - also along walls and ceilings, without any lag."
+				"&8• &7The &eLogic&7 block has three inputs and one output. In its screen you decide for every combination: output &eoff&7, &eon&7 or &ekeep&7 (stay as it was). That replaces a whole table of redstone circuits."
+			]
+			tasks: [
+				{
+					id: "3AAFF34DDAAA8DCB"
+					type: "item"
+					count: 4
+					item: "rftoolsutility:wire"
+				}
+				{ id: "3AAFF24DDAAA8C18", type: "item", item: "rftoolsutility:logic" }
+			]
+			rewards: [
+				{
+					id: "3AB6FF4DDAB0C0DD"
+					type: "item"
+					count: 32
+					item: "minecraft:redstone"
+				}
+			]
+		}
+		{
+			id: "D2C61E1D97E858CD"
+			title: "Everything in Time"
+			x: 7.0d
+			y: -2.2d
+			dependencies: ["DBE74E3DF8D8763C"]
+			description: [
+				"&8• &7The &eTimer&7 sends a pulse again and again; you type in the ticks (20 = one second). A pulse at its input starts the time from the beginning."
+				"&8• &7The &eSequencer&7 plays a pattern of 64 steps, once or in a loop."
+				"&8• &7The &eCounter&7 counts pulses and fires at the number you choose."
+				""
+				"&7Farms, light shows, doors that close by themselves: these three do it."
+			]
+			tasks: [
+				{
+					id: "5492A2404AAC1ADB"
+					type: "item"
+					count: 2
+					item: ["rftoolsutility:timer", "rftoolsutility:sequencer", "rftoolsutility:counter"]
+				}
+			]
+			rewards: [
+				{ id: "54992E404AB1746D", type: "xp", xp: 60 }
+			]
+		}
+		{
+			id: "BAC71413B47AC3ED"
+			title: "Sensors"
+			x: 5.0d
+			y: -0.8d
+			dependencies: ["FE8538D21678A36F"]
+			description: [
+				"&8• &7The &eSensor&7 looks 1, 3 or 5 blocks ahead: is a block there, is the crop ripe, how many animals or players stand in front of it?"
+				"&8• &7The &eInventory Checker&7 watches a slot of the chest behind it and gives a signal when there are more items than you typed in. The first slot is number 0."
+			]
+			tasks: [
+				{ id: "5C9ABA78806A9AF7", type: "item", item: "rftoolsutility:sensor" }
+				{ id: "5C9AB978806A9944", type: "item", item: "rftoolsutility:invchecker" }
+			]
+			rewards: [
+				{ id: "5C863678805911A1", type: "xp", xp: 60 }
+			]
+		}
+		{
+			id: "8D874EB8CA9C867B"
+			title: "Signal Strength"
+			x: 7.0d
+			y: -0.8d
+			dependencies: ["BAC71413B47AC3ED"]
+			optional: true
+			description: [
+				"&8• &7The &eDigit&7 shows the strength of a signal, 0 to F (F = 15)."
+				"&8• &7The &eAnalog&7 block compares its two sides A and B and multiplies or adds to the signal - a comparator that can calculate."
+			]
+			tasks: [
+				{
+					id: "F8F7673E31BD54CF"
+					type: "item"
+					item: ["rftoolsutility:digit", "rftoolsutility:analog"]
+				}
+			]
+			rewards: [
+				{ id: "F8E2E33E31ABCB79", type: "xp", xp: 40 }
+			]
+		}
+		{
+			id: "6FF3EB3A00037DEA"
+			title: "Redstone Remote Control"
+			x: 9.0d
+			y: -1.5d
+			dependencies: ["D2C61E1D97E858CD", "8D874EB8CA9C867B"]
+			dependency_requirement: "one_completed"
+			optional: true
+			description: [
+				"&7Right-click your transmitters and receivers with the &eRedstone Information&7 to collect their channels. In the Tablet it becomes a remote control: see and switch every signal from anywhere."
+			]
+			tasks: [
+				{ id: "D79A4E375BECB8D2", type: "item", item: "rftoolsutility:redstone_information" }
+			]
+			rewards: [
+				{ id: "D7A0DA375BF21264", type: "xp", xp: 60 }
+			]
+		}
+		{
+			id: "F9DA7E1593C2C6AC"
+			title: "Beam Me Up"
+			x: 3.0d
+			y: 2.1d
+			dependencies: ["77F18972CB3D2141"]
+			description: [
+				"&7You leave from a &eMatter Transmitter&7 and arrive at a &eMatter Receiver&7 - in the next room or in another dimension."
+				""
+				"&e1. &7Give both of them power."
+				"&e2. &7Open them and type in a name, for example \"Home\" and \"Nether base\"."
+				"&e3. &7Keep the two blocks above the receiver free."
+				""
+				"&7The next quest connects them."
+			]
+			tasks: [
+				{ id: "BF1F10A9A7609152", type: "item", item: "rftoolsutility:matter_transmitter" }
+				{ id: "BF1F11A9A7609305", type: "item", item: "rftoolsutility:matter_receiver" }
+			]
+			rewards: [
+				{
+					id: "BF259CA9A765EAE4"
+					type: "item"
+					count: 8
+					item: "minecraft:ender_pearl"
+				}
+			]
+		}
+		{
+			id: "A79C29C21C82DB39"
+			title: "The Dialing Device"
+			x: 5.0d
+			y: 2.1d
+			shape: "hexagon"
+			size: 1.2d
+			dependencies: ["F9DA7E1593C2C6AC"]
+			description: [
+				"&7The &eDialing Device&7 connects a transmitter with a receiver. Place it within 10 blocks of the transmitter and give it power."
+				""
+				"&e1. &7Choose your transmitter in the upper list."
+				"&e2. &7Choose the receiver in the lower list."
+				"&e3. &7Click &eDial&7 - or &eDial Once&7 to hang up after one trip."
+				"&e4. &7Step into the beam and wait a moment."
+				""
+				"&7A trip costs 5,000 RF plus 10 RF per block, never more than 100,000. Another dimension always costs 100,000."
+				"&7&cWatch out:&7 too little energy on the way makes you sick, or worse. Fill the transmitter &eand&7 the receiver before you go."
+			]
+			tasks: [
+				{ id: "92D7AAA355BDE7AE", type: "item", item: "rftoolsutility:dialing_device" }
+			]
+			rewards: [
+				{ id: "92C326A355AC5E58", type: "item", item: "questsicons:rare_crate" }
+				{ id: "92C327A355AC600B", type: "xp", xp: 100 }
+			]
+		}
+		{
+			id: "E8CE3C14031D63FD"
+			title: "Is It Safe?"
+			x: 7.0d
+			y: 1.4d
+			dependencies: ["A79C29C21C82DB39"]
+			description: [
+				"&7With a &eDestination Analyzer&7 next to the Dialing Device the button &eCheck&7 tells you whether a receiver is ready."
+				"&7Next to a transmitter it colours the beam: green is safe, yellow is unknown and red means: stay here."
+			]
+			tasks: [
+				{ id: "28AC75EAEBA0B933", type: "item", item: "rftoolsutility:destination_analyzer" }
+			]
+			rewards: [
+				{ id: "28B381EAEBA6EC45", type: "xp", xp: 60 }
+			]
+		}
+		{
+			id: "671FC91C775C25C1"
+			title: "Quick Dial"
+			x: 9.0d
+			y: 1.4d
+			dependencies: ["E8CE3C14031D63FD"]
+			description: [
+				"&7The &eSimple Dialer&7 connects one fixed pair with a redstone signal - a lever, a button on your screen, a pressure plate."
+				"&7Before you place it, sneak + right-click the transmitter with it and then the receiver."
+			]
+			tasks: [
+				{ id: "3160D5CF0696D053", type: "item", item: "rftoolsutility:simple_dialer" }
+			]
+			rewards: [
+				{
+					id: "316761CF069C29E5"
+					type: "item"
+					count: 4
+					item: "minecraft:ender_pearl"
+				}
+			]
+		}
+		{
+			id: "53DB5950198C8241"
+			title: "The Matter Booster"
+			x: 7.0d
+			y: 2.8d
+			dependencies: ["A79C29C21C82DB39"]
+			description: [
+				"&7The receiver at the other end has run dry? You still arrive, but the trip hurts. With a &eMatter Booster&7 right next to your transmitter you arrive safe and sound - it takes 20,000 RF from the transmitter instead."
+				"&7Good for receivers far away, where nobody looks after the power."
+			]
+			tasks: [
+				{ id: "08CE07E2123954FB", type: "item", item: "rftoolsutility:matter_booster" }
+			]
+			rewards: [
+				{ id: "08D513E2123F880D", type: "xp", xp: 60 }
+			]
+		}
+		{
+			id: "3DCFC53F1392F9BB"
+			title: "The Charged Porter"
+			x: 9.0d
+			y: 2.8d
+			dependencies: ["53DB5950198C8241"]
+			description: [
+				"&7A &eCharged Porter&7 is a transmitter for your pocket."
+				"&e1. &7Charge it, for example in the second slot of a coal generator or in a dimensional cell."
+				"&e2. &7&eSneak + right-click&7 a Matter Receiver: this is your target."
+				"&e3. &7&eRight-click&7 into the air, stand still - and you are home."
+				""
+				"&7It pays half more than a transmitter does."
+			]
+			tasks: [
+				{ id: "0AB339E5600C53D5", type: "item", item: "rftoolsutility:charged_porter" }
+			]
+			rewards: [
+				{ id: "0AACADE56006FA43", type: "item", item: "questsicons:rare_crate" }
+			]
+		}
+		{
+			id: "9B05B32E42BE03CB"
+			title: "Many Homes"
+			x: 11.0d
+			y: 2.8d
+			dependencies: ["3DCFC53F1392F9BB"]
+			description: [
+				"&7The &eAdvanced Charged Porter&7 stores 1 million RF and remembers several receivers. Press &eHome&7 or &eEnd&7 to switch between them."
+				"&7The porter in the middle of the recipe keeps its charge and its target."
+			]
+			tasks: [
+				{ id: "5F668693F2959025", type: "item", item: "rftoolsutility:advanced_charged_porter" }
+			]
+			rewards: [
+				{ id: "5F5FFA93F2903693", type: "item", item: "questsicons:rare_crate" }
+				{ id: "5F5FF993F29034E0", type: "xp", xp: 100 }
+			]
+		}
+		{
+			id: "318AC52DE1285198"
+			title: "A Little Sting"
+			x: 3.0d
+			y: 5.9d
+			dependencies: ["77F18972CB3D2141"]
+			description: [
+				"&7Hit the same kind of mob &eten times&7 with a &eSyringe&7 and it is full of its essence. Right-click to see how full it is."
+				"&7Another kind of mob starts again at zero, so keep one syringe per mob."
+				""
+				"&7Full syringes make two things possible: &eeffects&7 for your whole base and mobs from the &eSpawner&7."
+			]
+			tasks: [
+				{
+					id: "414B9A1496718780"
+					type: "item"
+					count: 2
+					item: "rftoolsutility:syringe"
+				}
+			]
+			rewards: [
+				{
+					id: "41601E14968310D6"
+					type: "item"
+					count: 16
+					item: "minecraft:iron_ingot"
+				}
+			]
+		}
+		{
+			id: "1CF5F8D57817E5B6"
+			title: "The Environmental Controller"
+			x: 5.0d
+			y: 5.2d
+			dependencies: ["318AC52DE1285198"]
+			description: [
+				"&7One machine gives everybody around it an effect - speed, haste, night vision, regeneration ..."
+				""
+				"&e1. &7Craft a &eModule Template&7 (infused diamond, iron, shards)."
+				"&e2. &7Add a &efull&7 syringe of the right mob and the material that JEI shows: that is your module. Speed needs a wolf, haste a pillager, luck a cat."
+				"&e3. &7Put it into the &eEnvironmental Controller&7 and give it power."
+				"&e4. &7Set the radius and the lowest and highest height (Y)."
+				""
+				"&7&cWatch out:&7 it starts with the heights 30 to 70. If your base is higher or lower, nothing happens until you change them. The effect itself needs up to ten seconds to appear."
+			]
+			tasks: [
+				{ id: "BB9386E1C4BD2071", type: "item", item: "rftoolsutility:environmental_controller" }
+				{
+					id: "BB9385E1C4BD1EBE"
+					type: "item"
+					item: [
+						"rftoolsutility:featherfalling_module"
+						"rftoolsutility:glowing_module"
+						"rftoolsutility:haste_module"
+						"rftoolsutility:luck_module"
+						"rftoolsutility:nightvision_module"
+						"rftoolsutility:noteleport_module"
+						"rftoolsutility:peaceful_module"
+						"rftoolsutility:regeneration_module"
+						"rftoolsutility:saturation_module"
+						"rftoolsutility:speed_module"
+						"rftoolsutility:waterbreathing_module"
+					]
+				}
+			]
+			rewards: [
+				{ id: "BBA80AE1C4CEA9C7", type: "item", item: "questsicons:rare_crate" }
+				{ id: "BBA809E1C4CEA814", type: "xp", xp: 100 }
+			]
+		}
+		{
+			id: "28AC058FDB02B11F"
+			title: "More Effects"
+			icon: "rftoolsutility:nightvision_module"
+			x: 7.0d
+			y: 5.2d
+			dependencies: ["1CF5F8D57817E5B6"]
+			description: [
+				"&7Up to seven modules work at the same time. A few good ones:"
+				"&8• &7&eNight Vision&7 (drowned), &eFeather Falling&7 (chicken), &eSaturation&7 (zombie) and &eRegeneration&7 (witch)"
+				"&8• &7&ePeaceful&7 (iron golem): no monsters appear in the whole area"
+				"&8• &7&eNo Teleport&7 (enderman): Endermen stay where they are"
+				""
+				"&7The power depends on the size of the area - make it only as big as your base. The list in the screen decides who gets the effects: everybody, only the named players or only mobs."
+			]
+			tasks: [
+				{
+					id: "D8AF3F5E271EEE11"
+					type: "item"
+					count: 3
+					item: [
+						"rftoolsutility:featherfalling_module"
+						"rftoolsutility:glowing_module"
+						"rftoolsutility:haste_module"
+						"rftoolsutility:luck_module"
+						"rftoolsutility:nightvision_module"
+						"rftoolsutility:noteleport_module"
+						"rftoolsutility:peaceful_module"
+						"rftoolsutility:regeneration_module"
+						"rftoolsutility:saturation_module"
+						"rftoolsutility:speed_module"
+						"rftoolsutility:waterbreathing_module"
+					]
+				}
+			]
+			rewards: [
+				{ id: "D8C3C35E27307767", type: "item", item: "questsicons:rare_crate" }
+			]
+		}
+		{
+			id: "BF1F91CE0A925589"
+			title: "&9Free Flight"
+			x: 9.0d
+			y: 5.2d
+			dependencies: ["28AC058FDB02B11F"]
+			description: [
+				"&7The &eFlight Module&7: everybody around the controller can fly like in creative mode. Perfect for building."
+				"&7It needs the &eAdvanced Module Template&7 (infused gems), ghast tears and a syringe full of ghast."
+				""
+				"&7&cWatch out:&7 the effect ends at the edge of the area and when the power runs out. Do not be far above the ground then."
+			]
+			tasks: [
+				{ id: "9741326D6E28DD4E", type: "item", item: "rftoolsutility:flight_module" }
+			]
+			rewards: [
+				{ id: "972CAE6D6E1753F8", type: "item", item: "questsicons:epic_crate" }
+				{ id: "972CAF6D6E1755AB", type: "xp", xp: 150 }
+			]
+		}
+		{
+			id: "66E88FE059BCE8E1"
+			title: "The Spawner"
+			x: 5.0d
+			y: 6.6d
+			dependencies: ["318AC52DE1285198"]
+			description: [
+				"&7The &eSpawner&7 makes any mob whose full syringe you put in - no monster dungeon needed. It works for animals, monsters and even for iron golems."
+				"&7Every mob costs power and three kinds of matter. A cow, for example: a little &eleather&7, some &edirt&7 and a lot of &eliving matter&7 (food and plants)."
+				"&7Put the syringe in and its screen shows what it wants."
+			]
+			tasks: [
+				{ id: "3DA23811B7104A62", type: "item", item: "rftoolsutility:spawner" }
+			]
+			rewards: [
+				{
+					id: "3DA94411B7167D74"
+					type: "item"
+					count: 32
+					item: "minecraft:rotten_flesh"
+				}
+			]
+		}
+		{
+			id: "3A87FC270421377B"
+			title: "The Matter Beamer"
+			x: 7.0d
+			y: 6.6d
+			dependencies: ["66E88FE059BCE8E1"]
+			description: [
+				"&7&eMatter Beamers&7 feed the spawner. You need &ethree&7 of them, one for each kind of matter."
+				""
+				"&e1. &7Place them within 8 blocks of the spawner and give them power."
+				"&e2. &7Right-click a beamer with the Smart Wrench, then the spawner. Repeat it for every beamer."
+				"&e3. &7Fill in the matter, by hand or with hoppers."
+				"&e4. &7Give every beamer a redstone signal: without it, it does nothing."
+			]
+			tasks: [
+				{
+					id: "3785AB04D110B3AB"
+					type: "item"
+					count: 3
+					item: "rftoolsutility:matter_beamer"
+				}
+			]
+			rewards: [
+				{
+					id: "378C3704D1160D3D"
+					type: "item"
+					count: 8
+					item: "minecraft:glowstone"
+				}
+			]
+		}
+		{
+			id: "02811C38B746FD7A"
+			title: "It Lives!"
+			icon: "rftoolsutility:spawner"
+			x: 9.0d
+			y: 6.6d
+			dependencies: ["3A87FC270421377B"]
+			description: [
+				"&7As soon as all three buffers are full enough, the mob appears in front of the spawner. Turn the spawner with the wrench if a wall is in the way."
+				"&7A lever on the beamers is your off switch. Build a farm around it and you never run out of bones, leather or blaze rods."
+			]
+			tasks: [
+				{
+					id: "3F009BA25A0611D1"
+					type: "checkmark"
+					title: "My spawner made a mob"
+					icon: "rftoolsutility:spawner"
+				}
+			]
+			rewards: [
+				{ id: "3F151FA25A179B27", type: "item", item: "questsicons:epic_crate" }
+			]
+		}
+		{
+			id: "953CCAC211CEE11F"
+			title: "&9The Smart Home Is Ready"
+			icon: "questsicons:quest_crown"
+			x: 14.0d
+			y: 0.0d
+			shape: "star"
+			size: 1.4d
+			dependencies: ["C4BFAF575F52501F", "FE8538D21678A36F", "A79C29C21C82DB39", "1CF5F8D57817E5B6"]
+			hide_dependency_lines: true
+			description: [
+				"&7Screens on the walls, beams between your bases and effects for everybody. Your base now works for you."
+			]
+			tasks: [
+				{
+					id: "468AC7BE285434DC"
+					type: "checkmark"
+					title: "My base is a smart home"
+					icon: "rftoolsutility:screen"
+				}
+			]
+			rewards: [
+				{ id: "4683DBBE284E382A", type: "item", item: "questsicons:epic_crate" }
+				{ id: "4683DCBE284E39DD", type: "xp", xp: 300 }
+			]
+		}
+	]
+}

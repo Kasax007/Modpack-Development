@@ -935,6 +935,8 @@ q.quest('done', '&eLife Made Easy', 10, 0, [TIP + 'Big chests, sorted inventorie
 # Dreamcraft 1.7: the Croptopia side path and the new quests in the other chapters
 if os.path.exists(os.path.join(HERE, 'dc_quests_v17.py')):
     exec(open(os.path.join(HERE, 'dc_quests_v17.py')).read())
+if os.path.exists(os.path.join(HERE, 'dc_quests_rftools.py')):
+    exec(open(os.path.join(HERE, 'dc_quests_rftools.py')).read())
 
 
 def task_icons():
@@ -951,7 +953,8 @@ def task_icons():
 task_icons()
 
 # Story chapters first, then side paths (sidebar order).
-order = ['prologue', 'settler', 'deep', 'industry', 'power', 'nether', 'sea', 'end', 'epilogue', 'kitchen', 'croptopia', 'energized', 'builder', 'atlas', 'creatures', 'pets', 'qol']
+order = ['prologue', 'settler', 'deep', 'industry', 'power', 'nether', 'sea', 'end', 'epilogue', 'kitchen', 'croptopia', 'energized', 'rftools', 'rftools_utility', 'rftools_builder', 'rftools_dimensions',
+         'builder', 'atlas', 'creatures', 'pets', 'qol']
 B.chapters.sort(key=lambda ch: order.index(ch.key) if ch.key in order else 99)
 
 DATA = {'title': '&dDreamcraft &7- Quest Book', 'icon': 'questsicons:quest_book', 'default_quest_shape': 'circle',

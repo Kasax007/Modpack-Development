@@ -1,0 +1,703 @@
+{
+	id: "9B42A997A853D422"
+	filename: "rftools"
+	title: "&9RFTools"
+	subtitle: [
+		"&7Seven mods, one toolbox. Start here: power, crafting and storage."
+	]
+	icon: "rftoolsbase:smartwrench"
+	group: "1C49159F2FE9E643"
+	order_index: 12
+	default_quest_shape: "octagon"
+	quests: [
+		{
+			id: "7E97FB366F3B696A"
+			title: "&9RFTools"
+			icon: "rftoolsbase:machine_frame"
+			x: 0.0d
+			y: 0.0d
+			shape: "star"
+			size: 1.3d
+			dependencies: ["9F65E335AE3362D9"]
+			description: [
+				"&7&eRFTools&7 is a family of seven mods: compact machines for &epower, crafting, storage, teleporting, building, programming&7 and even &eyour own dimensions&7. Four chapters explain them step by step."
+				"&7&eRF&7 is the same energy as in Tech Reborn and Energized Power (1 RF = 1 E). Cables and machines of all three work together."
+				""
+				"&7Almost every machine starts with a &eMachine Frame&7: iron ingots, gold nuggets and blue dye."
+				"&7Hold &eShift&7 over any RFTools item to read what it does. You do not need the RFTools Manual that JEI shows: its book mod does not exist for this version. Everything is in these quests."
+			]
+			tasks: [
+				{ id: "3EA0975C623C5B4E", type: "item", item: "rftoolsbase:machine_frame" }
+			]
+			rewards: [
+				{
+					id: "3E8C135C622AD1F8"
+					type: "item"
+					count: 16
+					item: "minecraft:iron_ingot"
+				}
+				{
+					id: "3E8C145C622AD3AB"
+					type: "item"
+					count: 8
+					item: "minecraft:blue_dye"
+				}
+			]
+		}
+		{
+			id: "F074B3FFCE6D4B5B"
+			title: "The Smart Wrench"
+			icon: "rftoolsbase:smartwrench"
+			x: 2.0d
+			y: 0.0d
+			dependencies: ["7E97FB366F3B696A"]
+			description: [
+				"&7One iron ingot and two blue dye. You will need this tool all the time:"
+				"&8• &7&eRight-click&7 a machine to turn it. On power cells it switches the side you click."
+				"&8• &7&eSneak + right-click&7 picks the machine up. It keeps its energy, its items and its settings."
+				"&8• &7&eRight-click into the air&7 switches between &ewrench mode&7 and &eselect mode&7. Select mode links two machines - the quests tell you when you need it."
+			]
+			tasks: [
+				{
+					id: "4EADD3B0589F954D"
+					type: "item"
+					item: [
+						"rftoolsbase:smartwrench"
+						"rftoolsbase:smartwrench_select"
+					]
+				}
+			]
+			rewards: [
+				{ id: "4EA6C7B05899623B", type: "xp", xp: 30 }
+				{
+					id: "4EA6C6B058996088"
+					type: "item"
+					count: 16
+					item: "minecraft:redstone"
+				}
+			]
+		}
+		{
+			id: "B1FA1A951CB967C9"
+			title: "First Power"
+			x: 4.0d
+			y: 0.0d
+			dependencies: ["F074B3FFCE6D4B5B"]
+			description: [
+				"&7The &eCoal Generator&7 burns coal, charcoal or coal blocks - nothing else. It makes &e60 RF per tick&7 and one coal lasts 30 seconds."
+				""
+				"&7Put the coal in by hand or with a hopper. The generator pushes its energy into every machine and every cable that touches it. The second slot charges items."
+			]
+			tasks: [
+				{ id: "A3725444A6988AA0", type: "item", item: "rftoolspower:coalgenerator" }
+			]
+			rewards: [
+				{
+					id: "A386D844A6AA13F6"
+					type: "item"
+					count: 32
+					item: "minecraft:coal"
+				}
+			]
+		}
+		{
+			id: "1D0A20E893523FCA"
+			title: "How Much Is Left?"
+			x: 4.0d
+			y: -2.0d
+			dependencies: ["B1FA1A951CB967C9"]
+			optional: true
+			description: [
+				"&7Place an &eInformation Screen&7 on a generator, a power cell or any other machine with energy. It shows how full the machine is and how much flows in and out."
+				"&7On power cells a right-click with the Smart Wrench changes what it shows."
+			]
+			tasks: [
+				{ id: "F6BDDE2ECCF90DE7", type: "item", item: "rftoolsbase:information_screen" }
+			]
+			rewards: [
+				{ id: "F6A95A2ECCE78491", type: "xp", xp: 30 }
+			]
+		}
+		{
+			id: "7FDA229500DBAE22"
+			title: "&9Power Cells"
+			x: 6.0d
+			y: 0.0d
+			shape: "hexagon"
+			size: 1.2d
+			dependencies: ["B1FA1A951CB967C9"]
+			description: [
+				"&7A &ePower Cell&7 is your battery: 500,000 RF in tier 1. Cells that touch each other join into one big battery."
+				""
+				"&7&cWatch out:&7 all six sides start &eclosed&7. Right-click a side with the Smart Wrench:"
+				"&8• &7once: &9blue&7 - energy goes &ein&7 (towards your generator)"
+				"&8• &7twice: &eyellow&7 - energy comes &eout&7 (towards your machines)"
+				"&8• &7a third time: closed again"
+				""
+				"&7No screen, no setup - just the wrench. From here the path splits into power, crafting and storage."
+			]
+			tasks: [
+				{ id: "381B7D3864E8BEF6", type: "item", item: "rftoolspower:cell1" }
+			]
+			rewards: [
+				{ id: "3806F93864D735A0", type: "item", item: "questsicons:common_crate" }
+				{ id: "3806FA3864D73753", type: "xp", xp: 60 }
+			]
+		}
+		{
+			id: "FE2485CE56165A1F"
+			title: "Dimensional Shards"
+			x: 4.0d
+			y: 2.0d
+			dependencies: ["F074B3FFCE6D4B5B"]
+			description: [
+				"&7The better machines need &eDimensional Shards&7. Their ore lies underground:"
+				"&8• &7Overworld: a few small veins between y -15 and y 40"
+				"&8• &7&eMining World&7: about three times as much, at the same height"
+				"&8• &7Nether: y 2 to 40 - many more veins"
+				"&8• &7The End: inside the islands, the biggest veins"
+				""
+				"&7You need an iron pickaxe or better. &eFortune&7 works. In a hurry? JEI (&eR&7) shows how to craft a shard from nine other materials."
+			]
+			tasks: [
+				{
+					id: "5DBBA00CE88373FD"
+					type: "item"
+					count: 16
+					item: "rftoolsbase:dimensionalshard"
+				}
+			]
+			rewards: [
+				{ id: "5DB5140CE87E1A6B", type: "xp", xp: 60 }
+				{
+					id: "5DB5130CE87E18B8"
+					type: "item"
+					count: 8
+					item: "rftoolsbase:dimensionalshard"
+				}
+			]
+		}
+		{
+			id: "C5F460ECA7D84D8E"
+			title: "The Machine Infuser"
+			x: 6.0d
+			y: 2.0d
+			dependencies: ["FE2485CE56165A1F", "7FDA229500DBAE22"]
+			description: [
+				"&7The &eMachine Infuser&7 makes other machines better. An infused machine needs less power, works faster or reaches further."
+				""
+				"&e1. &7Give the infuser power."
+				"&e2. &7Put shards into one slot and the machine into the other."
+				"&e3. &7Wait. 256 shards infuse a machine completely, but every shard helps."
+				""
+				"&7Hover over a machine to see how far it is infused. Good first choices: the coal generator (up to twice the power) and the crafter (half the cost)."
+			]
+			tasks: [
+				{ id: "F7CA41A521183177", type: "item", item: "rftoolsbase:machine_infuser" }
+			]
+			rewards: [
+				{
+					id: "F7B5BDA52106A821"
+					type: "item"
+					count: 16
+					item: "rftoolsbase:dimensionalshard"
+				}
+			]
+		}
+		{
+			id: "C5F452ECA7D835C4"
+			title: "Infused Gems"
+			x: 4.0d
+			y: 3.6d
+			dependencies: ["FE2485CE56165A1F"]
+			optional: true
+			description: [
+				"&7Eight shards around a diamond or an ender pearl make an &eInfused Diamond&7 or an &eInfused Ender Pearl&7."
+				"&7The big machines are built from them: blazing generators, advanced cells and the modules for flying."
+			]
+			tasks: [
+				{ id: "F56EB02E17B903E8", type: "item", item: "rftoolsbase:infused_diamond" }
+				{ id: "F56EB12E17B9059B", type: "item", item: "rftoolsbase:infused_enderpearl" }
+			]
+			rewards: [
+				{
+					id: "F582B42E17C9B3BE"
+					type: "item"
+					count: 2
+					item: "minecraft:diamond"
+				}
+			]
+		}
+		{
+			id: "1B571430754933A3"
+			title: "Bigger Cells"
+			x: 10.0d
+			y: -4.5d
+			dependencies: ["7FDA229500DBAE22"]
+			description: [
+				"&7Craft four &ePower Cores&7 around a cell to upgrade it. The energy inside is kept."
+				"&8• &7Tier 1: 500,000 RF, 250 RF per tick and side"
+				"&8• &7Tier 2: 4 million RF, 1,000 RF per tick and side"
+				"&8• &7Tier 3: 20 million RF, 4,000 RF per tick and side"
+				""
+				"&7All tiers can stand in the same battery (up to 729 blocks), and every further cell makes it faster."
+			]
+			tasks: [
+				{ id: "3E75EF77AB23A3BA", type: "item", item: "rftoolspower:cell2" }
+			]
+			rewards: [
+				{ id: "3E7CDB77AB29A06C", type: "item", item: "questsicons:common_crate" }
+			]
+		}
+		{
+			id: "DEF3F231C0AFCBA8"
+			title: "Power Without Cables"
+			x: 12.0d
+			y: -5.9d
+			dependencies: ["1B571430754933A3"]
+			description: [
+				"&7&eDimensional Cells&7 share one store of energy over any distance - even between dimensions. One stands at your generators, the next one at your far-away machines."
+				""
+				"&e1. &7Put a &ePowercell Card&7 into the left slot of the first cell. This starts a network. Leave the card inside."
+				"&e2. &7Put a second card into the slot &eLink&7. Now it carries the same network."
+				"&e3. &7Put that card into the left slot of the second cell."
+				"&e4. &7Set the sides with the buttons &eIn&7 and &eOut&7, or side by side with the wrench."
+				""
+				"&7Energy from far away costs a few percent. Infusing the cells makes that cheaper."
+			]
+			tasks: [
+				{
+					id: "CF33E53542713252"
+					type: "item"
+					count: 2
+					item: [
+						"rftoolspower:dimensionalcell_simple"
+						"rftoolspower:dimensionalcell"
+						"rftoolspower:dimensionalcell_advanced"
+					]
+				}
+				{
+					id: "CF33E63542713405"
+					type: "item"
+					count: 2
+					item: "rftoolspower:powercell_card"
+				}
+			]
+			rewards: [
+				{ id: "CF3A713542768BE4", type: "item", item: "questsicons:rare_crate" }
+			]
+		}
+		{
+			id: "999A16E7705AF21F"
+			title: "Blazing Rods"
+			x: 14.0d
+			y: -5.9d
+			dependencies: ["DEF3F231C0AFCBA8"]
+			description: [
+				"&7The &eBlazing Agitator&7 stirs normal blaze rods until they become &eBlazing Rods&7, the fuel of the Blazing Generator. It needs only a little power."
+				""
+				"&7The first rod takes about eleven minutes and is still weak. The trick: a &efinished rod&7 makes the fresh rods right beside it &emuch&7 better, and faster too."
+				"&7So keep your best rod in the middle - switch on its &elock button&7 - and put fresh blaze rods around it. Swap it for a better one after every round."
+			]
+			tasks: [
+				{ id: "0B3DED4D25891299", type: "item", item: "rftoolspower:blazing_agitator" }
+				{
+					id: "0B3DEC4D258910E6"
+					type: "item"
+					count: 4
+					item: "rftoolspower:blazing_rod"
+				}
+			]
+			rewards: [
+				{
+					id: "0B52714D259A9BEF"
+					type: "item"
+					count: 8
+					item: "minecraft:blaze_rod"
+				}
+			]
+		}
+		{
+			id: "5B3E7400A40F1F89"
+			title: "The Blazing Generator"
+			x: 16.0d
+			y: -5.9d
+			dependencies: ["999A16E7705AF21F"]
+			description: [
+				"&7Up to four Blazing Rods burn in the &eBlazing Generator&7. Every rod has a &epower&7 and a &eduration&7 - hold Shift over it to see both."
+				"&7It needs about half a minute to reach full power."
+				""
+				"&7&cWatch out:&7 the rods burn down even when nobody takes the energy. Connect big power cells before you start it. And a rod that was not agitated to the end is gone after a second."
+			]
+			tasks: [
+				{ id: "0F80565663C948A3", type: "item", item: "rftoolspower:blazing_generator" }
+			]
+			rewards: [
+				{ id: "0F87625663CF7BB5", type: "item", item: "questsicons:rare_crate" }
+				{ id: "0F87615663CF7A02", type: "xp", xp: 100 }
+			]
+		}
+		{
+			id: "C7E60B0B30B403B8"
+			title: "Better Rods"
+			x: 18.0d
+			y: -5.9d
+			dependencies: ["5B3E7400A40F1F89"]
+			description: [
+				"&7The &eBlazing Infuser&7 improves finished rods with a catalyst, up to 64 steps per rod:"
+				"&8• &7&eRedstone&7: more power"
+				"&8• &7&eNether quartz&7: burns longer"
+				"&8• &7&eGlowstone dust&7: mostly longer, a little stronger"
+				"&8• &7&eDimensional Shards&7: both"
+				"&8• &7&eGhast tears&7 and &enether stars&7: a big jump"
+				""
+				"&7&cWatch out:&7 an infused rod no longer helps others in the agitator. Keep your booster rods plain."
+			]
+			tasks: [
+				{ id: "5A6F01271719EAFF", type: "item", item: "rftoolspower:blazing_infuser" }
+			]
+			rewards: [
+				{
+					id: "5A5AFD2717093B29"
+					type: "item"
+					count: 32
+					item: "minecraft:quartz"
+				}
+			]
+		}
+		{
+			id: "2D7D1DBAF05FF6D4"
+			title: "Watch the Power"
+			x: 12.0d
+			y: -3.1d
+			dependencies: ["1B571430754933A3"]
+			description: [
+				"&7Two flat blocks for the side of a power cell or any other machine with energy. Their input side has to face it - turn them with the wrench."
+				"&8• &7&ePower Level&7 shows a digit from 0 to 9 and gives a redstone signal of the same strength."
+				"&8• &7&ePower Monitor&7 gives a signal while the energy is between two percentages that you set in its screen."
+				""
+				"&7Use it to start a generator only when the battery runs low: most RFTools machines have a &eredstone button&7 in their screen."
+			]
+			tasks: [
+				{
+					id: "7B693F6AF16DE70E"
+					type: "item"
+					item: [
+						"rftoolspower:power_level"
+						"rftoolspower:power_monitor"
+					]
+				}
+			]
+			rewards: [
+				{ id: "7B54BB6AF15C5DB8", type: "xp", xp: 50 }
+			]
+		}
+		{
+			id: "CB492640D4CEB4E2"
+			title: "Endergenic Power"
+			x: 14.0d
+			y: -3.1d
+			dependencies: ["2D7D1DBAF05FF6D4"]
+			description: [
+				"&7The strongest generator of RFTools - and a puzzle for redstone fans. Two &eEndergenic Generators&7 throw an ender pearl back and forth, and every good catch makes a lot of energy."
+				""
+				"&e1. &7Place two generators, &eA&7 and &eB&7. Side by side is easiest, up to 11 blocks apart is possible."
+				"&e2. &7Right-click A with the wrench, then B: now A throws to B. Do the same the other way round. The chat tells you how many ticks a pearl flies (1 to 4)."
+				"&e3. &7Place a &ePearl Injector&7 directly below A and fill it with ender pearls."
+			]
+			tasks: [
+				{
+					id: "D01D1CEAEA57F247"
+					type: "item"
+					count: 2
+					item: "rftoolspower:endergenic"
+				}
+				{ id: "D01D1BEAEA57F094", type: "item", item: "rftoolspower:pearl_injector" }
+			]
+			rewards: [
+				{
+					id: "D00898EAEA4668F1"
+					type: "item"
+					count: 16
+					item: "minecraft:ender_pearl"
+				}
+			]
+		}
+		{
+			id: "47923F0CA933CBC5"
+			title: "Catch the Pearl"
+			icon: "rftoolsbase:infused_enderpearl"
+			x: 16.0d
+			y: -3.1d
+			dependencies: ["CB492640D4CEB4E2"]
+			optional: true
+			description: [
+				"&e1. &7A redstone pulse on B makes it &echarge&7 for 15 ticks. Only now can it catch a pearl."
+				"&e2. &7A pulse on the injector throws a pearl from A to B. A catch &eat tick 10&7 is worth the most: 25,600 RF."
+				"&e3. &7B holds the pearl now, and that costs energy. Let A charge, then throw the pearl back with another pulse on B - same timing."
+				""
+				"&7With generators side by side the throw belongs 8 ticks after the charge: exactly &eone repeater on its longest setting&7. Every further catch of the same pearl brings 5% more, up to double."
+				"&7&cWatch out:&7 a pearl that meets an idle generator is lost, and sometimes one simply disappears. Keep the injector filled."
+				"&7Tick the box when your pearl flies."
+			]
+			tasks: [
+				{
+					id: "267B6909C97F5C7F"
+					type: "checkmark"
+					title: "My generators catch their pearls"
+					icon: "rftoolspower:endergenic"
+				}
+			]
+			rewards: [
+				{ id: "26676509C96EACA9", type: "item", item: "questsicons:epic_crate" }
+				{ id: "26676409C96EAAF6", type: "xp", xp: 150 }
+			]
+		}
+		{
+			id: "C8605C0279768565"
+			title: "The Ender Monitor"
+			x: 18.0d
+			y: -3.1d
+			dependencies: ["47923F0CA933CBC5"]
+			optional: true
+			description: [
+				"&7An &eEnder Monitor&7 next to an Endergenic Generator gives a redstone pulse when something happens there: a pearl was thrown, a pearl arrived or a pearl got lost. Choose the event in its screen."
+				"&7With it the generators can start each other, and a lost pearl can call the injector."
+			]
+			tasks: [
+				{ id: "1D5FE8D812FC5716", type: "item", item: "rftoolspower:ender_monitor" }
+			]
+			rewards: [
+				{
+					id: "1D4B64D812EACDC0"
+					type: "item"
+					count: 8
+					item: "minecraft:ender_pearl"
+				}
+			]
+		}
+		{
+			id: "1D7866E3D9B9A6EB"
+			title: "The Crafter"
+			x: 10.0d
+			y: 0.0d
+			dependencies: ["7FDA229500DBAE22"]
+			description: [
+				"&7The &eCrafter&7 crafts on its own as long as it has ingredients and power (100 RF per craft)."
+				""
+				"&e1. &7Click a line in the list on the left."
+				"&e2. &7Lay the recipe into the grid. JEI's &e+&7 button does it for you."
+				"&e3. &7Press &eApply&7. Nothing happens before that!"
+				"&e4. &7Fill in the ingredients by hand, hopper or pipe. The results wait in the output slots."
+				""
+				"&7&eExt&7 sends the result to the output, &eInt&7 keeps it inside as an ingredient for the next recipe. &eKeep&7 leaves one item in every slot, so nothing gets mixed up."
+			]
+			tasks: [
+				{ id: "A17AE6C387373AC6", type: "item", item: "rftoolsutility:crafter1" }
+			]
+			rewards: [
+				{
+					id: "A16662C38725B170"
+					type: "item"
+					count: 4
+					item: "minecraft:crafting_table"
+				}
+				{ id: "A16663C38725B323", type: "xp", xp: 60 }
+			]
+		}
+		{
+			id: "CD3DAE2AF67682BB"
+			title: "More Recipes"
+			x: 12.0d
+			y: 0.0d
+			dependencies: ["1D7866E3D9B9A6EB"]
+			description: [
+				"&7Tier 1 knows two recipes, &etier 2 four&7 and &etier 3 eight&7. Two crafting tables and two redstone torches upgrade a crafter - it keeps everything inside."
+				""
+				"&7Example: logs to planks (&eInt&7), planks to sticks (&eInt&7), sticks and coal to torches (&eExt&7) - all in one block. Switch to &eFast&7 when it cannot keep up."
+			]
+			tasks: [
+				{
+					id: "0E6A54A28D7CF7A6"
+					type: "item"
+					item: ["rftoolsutility:crafter2", "rftoolsutility:crafter3"]
+				}
+			]
+			rewards: [
+				{ id: "0E5650A28D6C47D0", type: "item", item: "questsicons:common_crate" }
+			]
+		}
+		{
+			id: "63F7DB7DB829CBEC"
+			title: "The Filter Module"
+			x: 14.0d
+			y: 0.0d
+			dependencies: ["CD3DAE2AF67682BB"]
+			description: [
+				"&7A &eFilter Module&7 tells a machine which items it may use. Put it into the filter slot of a crafter, a modular storage or a builder."
+				"&8• &7&eSneak + right-click&7 a chest: all its items go on the list."
+				"&8• &7&eSneak + right-click&7 any block: this block goes on the list."
+				"&8• &7&eRight-click&7 into the air: change the list. &eExpand&7 turns an item into its tag, so one entry can mean \"all ores\". Black- or whitelist: your choice."
+			]
+			tasks: [
+				{ id: "ED7B152FE025543F", type: "item", item: "rftoolsbase:filter_module" }
+			]
+			rewards: [
+				{ id: "ED67112FE014A469", type: "xp", xp: 50 }
+			]
+		}
+		{
+			id: "5B878294EBCF0BC8"
+			title: "The Crafting Card"
+			x: 16.0d
+			y: 0.0d
+			dependencies: ["63F7DB7DB829CBEC"]
+			optional: true
+			description: [
+				"&7A &eCrafting Card&7 remembers one recipe. Right-click with it, lay the recipe in and press &eUpdate&7 to fill in the result."
+				"&7You need these cards later for the crafting programs of RFTools Control."
+			]
+			tasks: [
+				{ id: "B8BAD4540224C860", type: "item", item: "rftoolsbase:crafting_card" }
+			]
+			rewards: [
+				{ id: "B8CF5854023651B6", type: "xp", xp: 40 }
+			]
+		}
+		{
+			id: "E6F6717A4A7E0FB8"
+			title: "Modular Storage"
+			x: 10.0d
+			y: 4.5d
+			dependencies: ["7FDA229500DBAE22"]
+			description: [
+				"&7One block instead of a wall of chests. A &eModular Storage&7 needs a &eStorage Module&7 in its slot: tier 1 holds 100 stacks."
+				"&7Search, sort and group everything in its screen."
+				""
+				"&7The items live &einside the module&7. Take it out and your whole storage fits into one slot of your backpack - so do not throw it into lava."
+			]
+			tasks: [
+				{ id: "9A361E14FE44E9E2", type: "item", item: "rftoolsstorage:modular_storage" }
+				{ id: "9A361F14FE44EB95", type: "item", item: "rftoolsstorage:storage_module0" }
+			]
+			rewards: [
+				{
+					id: "9A3D2A14FE4B1CF4"
+					type: "item"
+					count: 8
+					item: "minecraft:chest"
+				}
+				{ id: "9A3D2B14FE4B1EA7", type: "xp", xp: 60 }
+			]
+		}
+		{
+			id: "E6E87A7A4A71E1A7"
+			title: "Bigger Modules"
+			x: 12.0d
+			y: 5.9d
+			dependencies: ["E6F6717A4A7E0FB8"]
+			description: [
+				"&7Upgrade a &eStorage Module&7 with a chest, gold and quartz: tier 2 holds 200 stacks, tier 3 holds 300 and tier 4 holds &e500 stacks&7."
+				"&7Your items stay inside while you upgrade."
+			]
+			tasks: [
+				{
+					id: "CFD7ED93B9BA4CB7"
+					type: "item"
+					item: [
+						"rftoolsstorage:storage_module1"
+						"rftoolsstorage:storage_module2"
+						"rftoolsstorage:storage_module3"
+					]
+				}
+			]
+			rewards: [
+				{ id: "CFC36993B9A8C361", type: "item", item: "questsicons:common_crate" }
+			]
+		}
+		{
+			id: "EAB8652DEE0D74B8"
+			title: "The Storage Scanner"
+			x: 12.0d
+			y: 3.1d
+			dependencies: ["E6F6717A4A7E0FB8"]
+			description: [
+				"&7One screen for all your chests. The &eStorage Scanner&7 finds every chest, barrel and drawer up to 20 blocks away."
+				""
+				"&e1. &7Give it power and move the &eradius slider&7. The list on the left fills with your storages."
+				"&e2. &7Click a storage, then an item: a whole stack flies into your inventory. &eShift + click&7 takes a single one."
+				"&e3. &7Click the &estar&7 next to a storage. New items that you or a hopper put into the scanner go to the starred ones."
+				""
+				"&7The first line shows all starred storages together. Type into the search bar (&e@minecraft&7 searches by mod) and double-click a storage to see it glow."
+			]
+			tasks: [
+				{ id: "C0D498BC08F1D9D6", type: "item", item: "rftoolsstorage:storage_scanner" }
+			]
+			rewards: [
+				{ id: "C0C014BC08E05080", type: "item", item: "questsicons:rare_crate" }
+				{ id: "C0C015BC08E05233", type: "xp", xp: 80 }
+			]
+		}
+		{
+			id: "502D5B6DB8BD1C88"
+			title: "Storage in Your Pocket"
+			icon: "rftoolsbase:tablet"
+			x: 14.0d
+			y: 3.1d
+			dependencies: ["EAB8652DEE0D74B8"]
+			description: [
+				"&7Open the scanner from far away:"
+				"&e1. &7&eSneak + right-click&7 the scanner with a &eStorage Control Module&7."
+				"&e2. &7&eSneak + right-click&7 with a &eTablet&7 opens its six slots. Put the module in."
+				"&e3. &7&eRight-click&7 with the tablet: there is your storage."
+				""
+				"&7The scanner has to be in a loaded chunk (a chunk loader helps) - then it works from every dimension. With several modules in the tablet, &eHome&7 and &eEnd&7 switch between them."
+			]
+			tasks: [
+				{ id: "8AF27A3DB28414B8", type: "item", item: "rftoolsstorage:storage_control_module" }
+				{
+					id: "8AF27B3DB284166B"
+					type: "item"
+					item: [
+						"rftoolsbase:tablet"
+						"rftoolsbase:tablet_filled"
+						"rftoolsstorage:tablet_scanner"
+						"rftoolsutility:tablet_screen"
+						"rftoolsutility:tablet_redstone"
+					]
+				}
+			]
+			rewards: [
+				{ id: "8B06FE3DB2959E0E", type: "item", item: "questsicons:rare_crate" }
+			]
+		}
+		{
+			id: "E5C321BED7C4B59A"
+			title: "&9The Toolbox Is Full"
+			icon: "questsicons:quest_crown"
+			x: 20.0d
+			y: 0.0d
+			shape: "star"
+			size: 1.4d
+			dependencies: ["1B571430754933A3", "CD3DAE2AF67682BB", "EAB8652DEE0D74B8"]
+			hide_dependency_lines: true
+			description: [
+				"&7Your own power, machines that craft for you and one screen for all your chests. That is the heart of RFTools."
+				""
+				"&7Go on with the next chapters: &eUtility&7 (screens, teleporters, spawners), &eBuilder & Control&7 (quarries, shields, programs) and &eDimensions&7."
+			]
+			tasks: [
+				{
+					id: "5F8F5C8BAD9E1C81"
+					type: "checkmark"
+					title: "My RFTools base is running"
+					icon: "rftoolsbase:machine_frame"
+				}
+			]
+			rewards: [
+				{ id: "5FA3608BADAECC57", type: "item", item: "questsicons:epic_crate" }
+				{ id: "5FA35F8BADAECAA4", type: "xp", xp: 300 }
+			]
+		}
+	]
+}

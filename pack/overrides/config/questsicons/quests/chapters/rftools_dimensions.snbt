@@ -1,0 +1,517 @@
+{
+	id: "2F9E96243EAF9426"
+	filename: "rftools_dimensions"
+	title: "&9RFTools: Dimensions"
+	subtitle: [
+		"&7Write your own worlds - and never let them run out of power."
+	]
+	icon: "rftoolsdim:dimension_builder"
+	group: "1C49159F2FE9E643"
+	order_index: 15
+	default_quest_shape: "octagon"
+	quests: [
+		{
+			id: "F05D4B78AF150472"
+			title: "&9Worlds of Your Own"
+			icon: "rftoolsdim:dimension_builder"
+			x: 0.0d
+			y: 0.0d
+			shape: "star"
+			size: 1.3d
+			dependencies: ["A79C29C21C82DB39"]
+			description: [
+				"&7With &eRFTools Dimensions&7 you make new worlds while you play: floating islands, endless caves, a land of glass under a purple sky."
+				"&7What a world looks like is written on a &eDimension Tab&7. An empty one is only paper and redstone."
+				""
+				"&7Before you start you need a working teleporter (&eRFTools: Utility&7) and plenty of power."
+			]
+			tasks: [
+				{ id: "5E99F573EE7D53F4", type: "item", item: "rftoolsdim:empty_dimension_tab" }
+			]
+			rewards: [
+				{
+					id: "5E92E973EE7720E2"
+					type: "item"
+					count: 16
+					item: "minecraft:paper"
+				}
+				{
+					id: "5E92EA73EE772295"
+					type: "item"
+					count: 32
+					item: "minecraft:redstone"
+				}
+			]
+		}
+		{
+			id: "E070301CE2926E57"
+			title: "The Enscriber"
+			x: 2.0d
+			y: 0.0d
+			dependencies: ["F05D4B78AF150472"]
+			description: [
+				"&7The &eEnscriber&7 writes &edimlets&7 onto a tab. A dimlet is one property of a world: the shape of the land, a biome, the colour of the sky ..."
+				"&7You do not own a single one? Good news: for your first world you do not need any."
+			]
+			tasks: [
+				{ id: "216BB2BE3793BF0E", type: "item", item: "rftoolsdim:enscriber" }
+			]
+			rewards: [
+				{
+					id: "21572EBE378235B8"
+					type: "item"
+					count: 8
+					item: "rftoolsbase:dimensionalshard"
+				}
+			]
+		}
+		{
+			id: "2BE968AB8F88A4E5"
+			title: "Roll the Dice"
+			x: 4.0d
+			y: 0.0d
+			dependencies: ["E070301CE2926E57"]
+			description: [
+				"&e1. &7Put an empty tab into the Enscriber and leave all dimlet slots empty."
+				"&e2. &7Type in a name: only small letters, numbers and &e_&7."
+				"&e3. &7Press &eStore&7. You get a &eRealized Dimension Tab&7."
+				""
+				"&7Everything you leave out is rolled by chance, so nobody knows what waits there. Hold Shift over the tab to see what your world will cost."
+			]
+			tasks: [
+				{ id: "E809875C3CF0307C", type: "item", item: "rftoolsdim:realized_dimension_tab" }
+			]
+			rewards: [
+				{ id: "E8029B5C3CEA33CA", type: "xp", xp: 80 }
+			]
+		}
+		{
+			id: "86BBB42DD96A37E5"
+			title: "The Dimension Builder"
+			x: 6.0d
+			y: 0.0d
+			shape: "hexagon"
+			size: 1.2d
+			dependencies: ["2BE968AB8F88A4E5"]
+			description: [
+				"&7Put the tab into the &eDimension Builder&7 and give it power. Hold Shift over the tab to watch the progress. At 100% your world exists."
+				"&7From now on the builder feeds it, because every dimension eats power, day and night. Bigger wishes, bigger hunger."
+				""
+				"&7&cWatch out:&7 a dimension without power &ckills everybody inside&7. Leave the tab in the builder, keep the builder loaded (chunk loader!) and connect it to big power cells."
+			]
+			tasks: [
+				{ id: "4D2A295864C7884E", type: "item", item: "rftoolsdim:dimension_builder" }
+			]
+			rewards: [
+				{ id: "4D15A55864B5FEF8", type: "item", item: "questsicons:rare_crate" }
+				{ id: "4D15A65864B600AB", type: "xp", xp: 150 }
+			]
+		}
+		{
+			id: "E53E793F076A488C"
+			title: "How Much Is Left?"
+			x: 6.0d
+			y: -1.6d
+			dependencies: ["86BBB42DD96A37E5"]
+			description: [
+				"&7Take a &eDimension Monitor&7 with you. In one of your dimensions its tooltip shows the power that is left."
+				"&7Below 9% you get slow and weak, below 2% it gets much worse. At zero it is over. When you feel it: leave!"
+			]
+			tasks: [
+				{ id: "11CB239856A215CC", type: "item", item: "rftoolsdim:dimension_monitor" }
+			]
+			rewards: [
+				{ id: "11C4B798569CF29A", type: "xp", xp: 60 }
+			]
+		}
+		{
+			id: "AB6B72A86B96F1F4"
+			title: "Sleep Mode"
+			x: 6.0d
+			y: 1.6d
+			dependencies: ["86BBB42DD96A37E5"]
+			description: [
+				"&7Place an &eActivity Probe&7 in your dimension on your first visit. From then on it uses no power while nobody is there and nothing in it is loaded."
+				"&7The cheapest way to own many worlds."
+			]
+			tasks: [
+				{ id: "8EC7B3BFB9301DA7", type: "item", item: "rftoolsdim:activity_probe" }
+			]
+			rewards: [
+				{ id: "8EB32FBFB91E9451", type: "xp", xp: 60 }
+			]
+		}
+		{
+			id: "C89E160C565C80EE"
+			title: "The First Step"
+			icon: "rftoolsutility:matter_receiver"
+			x: 8.0d
+			y: 0.0d
+			dependencies: ["86BBB42DD96A37E5"]
+			description: [
+				"&7On the arrival platform a charged &eMatter Receiver&7 is already waiting. It has the name of your dimension: choose it in your Dialing Device and step into the beam. The trip costs 100,000 RF."
+				""
+				"&7&cWatch out:&7 nobody built a way back! Take a charged &eCharged Porter&7 with your home as its target - or a transmitter, a dialing device and power."
+				"&7Tick the box when you are back home."
+			]
+			tasks: [
+				{
+					id: "8EDB4575427F2C9C"
+					type: "checkmark"
+					title: "I visited my own dimension"
+					icon: "rftoolsutility:matter_receiver"
+				}
+			]
+			rewards: [
+				{ id: "8ED4597542792FEA", type: "item", item: "questsicons:rare_crate" }
+				{ id: "8ED45A754279319D", type: "xp", xp: 200 }
+			]
+		}
+		{
+			id: "89F3AD40C2C6796F"
+			title: "Life Insurance"
+			x: 8.0d
+			y: -1.6d
+			dependencies: ["E53E793F076A488C"]
+			description: [
+				"&7A charged &ePhased Field Generator&7 keeps you alive when the power of a dimension runs out. One million RF last for about eight minutes - time to run."
+				"&7It only works in your &ehotbar&7, not in the rest of your inventory."
+			]
+			tasks: [
+				{ id: "998EC440E3A65005", type: "item", item: "rftoolsdim:phased_field_generator" }
+			]
+			rewards: [
+				{ id: "9987B840E3A01CF3", type: "item", item: "questsicons:rare_crate" }
+			]
+		}
+		{
+			id: "B1E5871E4B064B1C"
+			title: "Lost Knowledge"
+			x: 10.0d
+			y: 0.0d
+			dependencies: ["C89E160C565C80EE"]
+			description: [
+				"&7To choose your dimlets yourself you need &eLost Knowledge&7 first."
+				"&8• &7In RFTools dimensions there are small huts with a chest full of it, sometimes with a finished dimlet. They are rare - fly over the land and look for them."
+				"&8• &7Every tenth &eEnderman&7 drops one, in any dimension."
+				"&8• &7Loot chests hold some, too - best are strongholds, bastions, ancient cities and end cities."
+			]
+			tasks: [
+				{
+					id: "0D51D8A5C445D660"
+					type: "item"
+					count: 2
+					item: [
+						"rftoolsdim:common_lost_knowledge"
+						"rftoolsdim:uncommon_lost_knowledge"
+						"rftoolsdim:rare_lost_knowledge"
+						"rftoolsdim:legendary_lost_knowledge"
+					]
+				}
+			]
+			rewards: [
+				{ id: "0D665CA5C4575FB6", type: "xp", xp: 100 }
+			]
+		}
+		{
+			id: "AB5018D220B57886"
+			title: "Dimensional Blobs"
+			icon: "rftoolsdim:common_essence"
+			x: 10.0d
+			y: 1.6d
+			dependencies: ["C89E160C565C80EE"]
+			description: [
+				"&7&eDimensional Blobs&7 live only in RFTools dimensions and drop &eessences&7. The small ones have 30 health, the rare ones 250 and the legendary ones 5,000."
+				"&7&cWatch out:&7 near them you get hungry and weak, the big ones poison you. They heal as long as the dimension has power."
+				""
+				"&7No blobs far and wide? A few random worlds have none. Make another one."
+			]
+			tasks: [
+				{
+					id: "29C3E128FE894707"
+					type: "kill"
+					icon: "rftoolsdim:common_essence"
+					entity: "rftoolsdim:dimensional_blob_common"
+					value: 3
+				}
+			]
+			rewards: [
+				{ id: "29AF5D28FE77BDB1", type: "item", item: "questsicons:rare_crate" }
+				{ id: "29AF5C28FE77BBFE", type: "xp", xp: 120 }
+			]
+		}
+		{
+			id: "E994DBAFD66A6B2C"
+			title: "The Researcher"
+			x: 12.0d
+			y: 0.0d
+			dependencies: ["B1E5871E4B064B1C"]
+			description: [
+				"&7Put Lost Knowledge into the &eResearcher&7 and give it power. After a moment you know &ewhich&7 dimlet it belongs to. It is a matter of luck, and the same one can come twice."
+				"&7If you put in a finished dimlet or a full absorber instead, you learn exactly this one."
+			]
+			tasks: [
+				{ id: "D3A0193F42A8F998", type: "item", item: "rftoolsdim:researcher" }
+			]
+			rewards: [
+				{ id: "D3B49D3F42BA82EE", type: "xp", xp: 100 }
+			]
+		}
+		{
+			id: "A6838BC9A00036BF"
+			title: "Empty Dimlets"
+			x: 12.0d
+			y: -1.6d
+			dependencies: ["B1E5871E4B064B1C"]
+			description: [
+				"&7Four paper and a Dimensional Shard make an &eEmpty Dimlet&7. Every kind has its own one: with cobblestone and dirt it becomes an empty &eterrain&7 dimlet, with clay and redstone an empty &ebiome&7 dimlet, and so on. JEI shows them all."
+			]
+			tasks: [
+				{
+					id: "CCE10FBECB2AAB6A"
+					type: "item"
+					count: 4
+					item: "rftoolsdim:empty_dimlet"
+				}
+			]
+			rewards: [
+				{
+					id: "CCE7FBBECB30A81C"
+					type: "item"
+					count: 16
+					item: "rftoolsbase:dimensionalshard"
+				}
+			]
+		}
+		{
+			id: "38DEF2FAA63B60B0"
+			title: "The Dimlet Workbench"
+			x: 14.0d
+			y: 0.0d
+			dependencies: ["E994DBAFD66A6B2C"]
+			description: [
+				"&7Place a &eKnowledge Holder&7 right next to a &eDimlet Workbench&7 and put your researched knowledge into the holder."
+				"&7The workbench now lists every dimlet that you can make. The button &eAll&7 shows the others, too."
+			]
+			tasks: [
+				{ id: "CE361533823048CF", type: "item", item: "rftoolsdim:knowledge_holder" }
+				{ id: "CE3614338230471C", type: "item", item: "rftoolsdim:dimlet_workbench" }
+			]
+			rewards: [
+				{ id: "CE219133821EBF79", type: "item", item: "questsicons:rare_crate" }
+			]
+		}
+		{
+			id: "00B6E53CDE4D0E48"
+			title: "Memory and Energy"
+			x: 14.0d
+			y: 1.6d
+			dependencies: ["E994DBAFD66A6B2C", "AB5018D220B57886"]
+			description: [
+				"&7Every dimlet needs a &eMemory Module&7 and an &eEnergy Module&7. The common ones are made of redstone, glowstone, a shard and lapis or redstone blocks."
+				"&7Rarer dimlets want better modules. You upgrade them with the essences of the blobs."
+			]
+			tasks: [
+				{
+					id: "F96CBBFCA7C68116"
+					type: "item"
+					count: 2
+					item: "rftoolsdim:part_memory_0"
+				}
+				{
+					id: "F96CBCFCA7C682C9"
+					type: "item"
+					count: 2
+					item: "rftoolsdim:part_energy_0"
+				}
+			]
+			rewards: [
+				{ id: "F95837FCA7B4F7C0", type: "xp", xp: 100 }
+			]
+		}
+		{
+			id: "3112D434F99D29C1"
+			title: "Your First Dimlet"
+			icon: "rftoolsdim:terrain_dimlet"
+			x: 16.0d
+			y: 0.0d
+			dependencies: ["38DEF2FAA63B60B0", "00B6E53CDE4D0E48", "A6838BC9A00036BF"]
+			description: [
+				"&7Click a dimlet in the list of the workbench: the grid lights up and shows where everything belongs - the empty dimlet of the right kind, the modules and an essence. Then press &eCreate&7."
+			]
+			tasks: [
+				{
+					id: "22052A41EB9BBCA9"
+					type: "item"
+					item: [
+						"rftoolsdim:terrain_dimlet"
+						"rftoolsdim:attribute_dimlet"
+						"rftoolsdim:feature_dimlet"
+						"rftoolsdim:structure_dimlet"
+						"rftoolsdim:biome_dimlet"
+						"rftoolsdim:biome_category_dimlet"
+						"rftoolsdim:biome_controller_dimlet"
+						"rftoolsdim:block_dimlet"
+						"rftoolsdim:fluid_dimlet"
+						"rftoolsdim:tag_dimlet"
+						"rftoolsdim:time_dimlet"
+						"rftoolsdim:sky_dimlet"
+						"rftoolsdim:mob_dimlet"
+						"rftoolsdim:weather_dimlet"
+						"rftoolsdim:effect_dimlet"
+					]
+				}
+			]
+			rewards: [
+				{ id: "22192E41EBAC6C7F", type: "item", item: "questsicons:epic_crate" }
+				{ id: "22192D41EBAC6ACC", type: "xp", xp: 200 }
+			]
+		}
+		{
+			id: "7E7B367D39C06A80"
+			title: "Absorbers"
+			x: 16.0d
+			y: 1.6d
+			dependencies: ["00B6E53CDE4D0E48"]
+			description: [
+				"&7Some dimlets want a sample of the real thing. The absorbers collect it:"
+				"&8• &7the &eBlock Absorber&7 eats 256 blocks of the kind below it"
+				"&8• &7the &eFluid Absorber&7 does the same with a lake"
+				"&8• &7the &eBiome Absorber&7 has to stand in the biome for about four minutes"
+				"&8• &7the &eStructure Absorber&7 has to stand inside the structure"
+				""
+				"&7A full one goes into the Dimlet Workbench - or into the Researcher first."
+			]
+			tasks: [
+				{
+					id: "9551A72B8D030AF5"
+					type: "item"
+					item: [
+						"rftoolsdim:block_absorber"
+						"rftoolsdim:fluid_absorber"
+						"rftoolsdim:biome_absorber"
+						"rftoolsdim:structure_absorber"
+					]
+				}
+			]
+			rewards: [
+				{ id: "954A9B2B8CFCD7E3", type: "xp", xp: 100 }
+			]
+		}
+		{
+			id: "F1816366B622C28E"
+			title: "Rare Knowledge"
+			icon: "rftoolsdim:legendary_lost_knowledge"
+			x: 16.0d
+			y: -1.6d
+			dependencies: ["A6838BC9A00036BF"]
+			optional: true
+			description: [
+				"&7Nine common Lost Knowledge make an &euncommon&7 one, nine uncommon a &erare&7 one and nine rare a &elegendary&7 one. The rarest dimlets hide there."
+			]
+			tasks: [
+				{
+					id: "B6FDF073DAE897AF"
+					type: "item"
+					item: [
+						"rftoolsdim:uncommon_lost_knowledge"
+						"rftoolsdim:rare_lost_knowledge"
+						"rftoolsdim:legendary_lost_knowledge"
+					]
+				}
+			]
+			rewards: [
+				{ id: "B6E96C73DAD70E59", type: "item", item: "questsicons:rare_crate" }
+			]
+		}
+		{
+			id: "075958F7947ABFBC"
+			title: "Made to Order"
+			icon: "rftoolsdim:realized_dimension_tab"
+			x: 18.0d
+			y: 0.0d
+			dependencies: ["3112D434F99D29C1"]
+			description: [
+				"&7Now write a world the way &eyou&7 want it. Put your dimlets into the Enscriber, from left to right:"
+				"&8• &7one &eterrain&7, one &etime&7 and one &ebiome controller&7 at most"
+				"&8• &7a &eblock&7, &efluid&7 or &eattribute&7 dimlet goes right &ebefore&7 the terrain or feature that it changes: glass before islands makes islands of glass"
+				"&8• &7&eEfficiency&7 makes the world cheaper to run"
+				""
+				"&7The word below the slots says &aOk&7 or &cError&7 - hover over it to read why. What you leave out is still rolled by chance."
+			]
+			tasks: [
+				{
+					id: "E73150223C8C2E43"
+					type: "checkmark"
+					title: "I designed a dimension"
+					icon: "rftoolsdim:realized_dimension_tab"
+				}
+			]
+			rewards: [
+				{ id: "E737DC223C9187D5", type: "item", item: "questsicons:epic_crate" }
+				{ id: "E737DB223C918622", type: "xp", xp: 250 }
+			]
+		}
+		{
+			id: "15D485254F5BE25B"
+			title: "The Dimension Editor"
+			x: 18.0d
+			y: -1.6d
+			dependencies: ["075958F7947ABFBC"]
+			optional: true
+			description: [
+				"&7The &eDimension Editor&7 changes a finished world: a new sky, other weather, effects, peaceful or cheaper. Put in the tab, a dimlet and power."
+				"&8• &7A &eMatter Receiver&7 instead of the dimlet brings back a lost arrival receiver."
+				"&8• &7&eTNT&7 deletes the dimension. Everybody has to be out of it."
+			]
+			tasks: [
+				{ id: "4D83868024BBF6A1", type: "item", item: "rftoolsdim:dimension_editor" }
+			]
+			rewards: [
+				{ id: "4D980A8024CD7FF7", type: "xp", xp: 120 }
+			]
+		}
+		{
+			id: "9B86EE886FB1E11C"
+			title: "Twins"
+			x: 18.0d
+			y: 1.6d
+			dependencies: ["075958F7947ABFBC"]
+			optional: true
+			description: [
+				"&7The same dimlets always belong to the same world. Want a second one with the same properties? Add a &eDigit Dimlet&7: it does nothing, but it makes the row of dimlets a new one."
+			]
+			tasks: [
+				{ id: "A6D138A311FCF44E", type: "item", item: "rftoolsdim:digit_dimlet" }
+			]
+			rewards: [
+				{ id: "A6BCB4A311EB6AF8", type: "xp", xp: 60 }
+			]
+		}
+		{
+			id: "BFA5DB8336D83B72"
+			title: "&9Maker of Worlds"
+			icon: "questsicons:quest_crown"
+			x: 20.5d
+			y: 0.0d
+			shape: "star"
+			size: 1.4d
+			dependencies: ["075958F7947ABFBC"]
+			description: [
+				"&7From a lump of coal to your own universe. You know the whole RFTools collection now - and somewhere out there is a world that nobody but you has ever seen."
+			]
+			tasks: [
+				{
+					id: "D97614E09C7DF366"
+					type: "checkmark"
+					title: "This world is mine"
+					icon: "rftoolsdim:dimension_builder"
+				}
+			]
+			rewards: [
+				{ id: "D96210E09C6D4390", type: "item", item: "questsicons:legendary_crate" }
+				{ id: "D96211E09C6D4543", type: "xp", xp: 500 }
+			]
+		}
+	]
+}

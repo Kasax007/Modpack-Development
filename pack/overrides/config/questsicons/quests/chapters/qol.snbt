@@ -7,7 +7,7 @@
 	]
 	icon: "upgraded-iron-chests:diamond_chest"
 	group: "1C49159F2FE9E643"
-	order_index: 16
+	order_index: 20
 	default_quest_shape: "hexagon"
 	quests: [
 		{
@@ -546,6 +546,151 @@
 			]
 			rewards: [
 				{ id: "487184CA6023A849", type: "xp", xp: 40 }
+			]
+		}
+		{
+			id: "A35C0F44BCF27557"
+			title: "Nameless Trinkets"
+			icon: "nameless_trinkets:mysterious_trinket"
+			x: 0.0d
+			y: 9.2d
+			dependencies: ["144D318D3F34CE6B"]
+			optional: true
+			hide_dependency_lines: true
+			description: [
+				"&7More than 50 strange little things hide in the chests of the world: about every third loot chest holds one. Each of them can do something special - hover over it to read what."
+				""
+				"&7Wear them in the accessory slots of your inventory. Four &eTrinket&7 slots take all of them, some also fit as a charm, belt, ring or shoes."
+			]
+			tasks: [
+				{
+					id: "A0EBBD1C400C0435"
+					type: "item"
+					title: "Any Nameless Trinket"
+					item: "#nameless_trinkets:nameless_trinkets_tag"
+				}
+			]
+			rewards: [
+				{ id: "A0E4B11C4005D123", type: "item", item: "questsicons:common_crate" }
+				{ id: "A0E4B01C4005CF70", type: "xp", xp: 40 }
+			]
+		}
+		{
+			id: "5BC00E6CB81B3047"
+			title: "Magic Dust"
+			x: 2.0d
+			y: 9.2d
+			dependencies: ["A35C0F44BCF27557"]
+			optional: true
+			description: [
+				"&7Many trinkets can be crafted, and all of them start with &eDubious Dust&7: an iron pickaxe, gunpowder, a redstone block, gold and iron."
+				"&7Four of it with blaze rods, glowstone and quartz make &eGlowing Dust&7. With eyes of ender and netherite scrap you get &eUltimate Dust&7."
+			]
+			tasks: [
+				{ id: "85BF08C83108C25B", type: "item", item: "nameless_trinkets:dubious_dust" }
+			]
+			rewards: [
+				{
+					id: "85C594C8310E1BED"
+					type: "item"
+					count: 8
+					item: "minecraft:gunpowder"
+				}
+				{ id: "85C593C8310E1A3A", type: "xp", xp: 40 }
+			]
+		}
+		{
+			id: "382945EE3E766255"
+			title: "It Kinda Works!"
+			x: 4.0d
+			y: 9.2d
+			dependencies: ["5BC00E6CB81B3047"]
+			optional: true
+			description: [
+				"&7The &eBroken Magnet&7 pulls items to you, the &eExperience Magnet&7 pulls experience. Together with Glowing Dust they become the &eSuper Magnet&7: more range, both at once."
+			]
+			tasks: [
+				{
+					id: "A168D32B0AD8EF5E"
+					type: "item"
+					item: [
+						"nameless_trinkets:broken_magnet"
+						"nameless_trinkets:experience_magnet"
+						"nameless_trinkets:super_magnet"
+					]
+				}
+			]
+			rewards: [
+				{ id: "A1544F2B0AC76608", type: "xp", xp: 60 }
+			]
+		}
+		{
+			id: "A3AFFE7AB98FCA7C"
+			title: "One More Try"
+			x: 6.0d
+			y: 9.2d
+			dependencies: ["382945EE3E766255"]
+			optional: true
+			description: [
+				"&7You found a trinket that you do not need? Right-click an &eamethyst block&7 with it: it breaks into an &eUnknown Fragment&7."
+				"&7Nine fragments make a &eMysterious Trinket&7. Use it and get a random one - with a little luck even one more trinket slot."
+			]
+			tasks: [
+				{ id: "488942FA6C001CF7", type: "item", item: "nameless_trinkets:unknown_fragment" }
+			]
+			rewards: [
+				{
+					id: "4874BEFA6BEE93A1"
+					type: "item"
+					count: 3
+					item: "nameless_trinkets:unknown_fragment"
+				}
+			]
+		}
+		{
+			id: "87D4A0338070B8CD"
+			title: "&bEthereal Wings"
+			x: 8.0d
+			y: 9.2d
+			dependencies: ["A3AFFE7AB98FCA7C"]
+			optional: true
+			description: [
+				"&7Feathers, glass panes, a phantom membrane and Glowing Dust: with the &eEthereal Wings&7 you fly like in creative mode, without fireworks."
+				"&7&cWatch out:&7 take them off in the air and you fall."
+			]
+			tasks: [
+				{ id: "C31EA5534F898E1A", type: "item", item: "nameless_trinkets:ethereal_wings" }
+			]
+			rewards: [
+				{ id: "C32511534F8EB14C", type: "item", item: "questsicons:rare_crate" }
+				{ id: "C32512534F8EB2FF", type: "xp", xp: 80 }
+			]
+		}
+		{
+			id: "7AFAD20E1E44CDCE"
+			title: "&6The Crown of the Gods"
+			x: 10.0d
+			y: 9.2d
+			dependencies: ["87D4A0338070B8CD"]
+			optional: true
+			description: [
+				"&7For collectors: the &eCracked Crown&7 raises all your stats by half. In the smithing table, with a nether star, it becomes &eGod's Crown&7."
+				"&7And if you have too many trinkets, build a &eDying Star&7: feed it with them, and each one can make you stronger forever."
+			]
+			tasks: [
+				{
+					id: "21545796E2161685"
+					type: "item"
+					item: [
+						"nameless_trinkets:cracked_crown"
+						"nameless_trinkets:gods_crown"
+						"nameless_trinkets:dying_star"
+					]
+				}
+			]
+			rewards: [
+				{ id: "214D4B96E20FE373", type: "item", item: "questsicons:epic_crate" }
+				{ id: "214D4A96E20FE1C0", type: "xp", xp: 150 }
 			]
 		}
 	]

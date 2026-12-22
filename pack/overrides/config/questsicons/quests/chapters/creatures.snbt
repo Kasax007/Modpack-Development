@@ -7,7 +7,7 @@
 	]
 	icon: "questsicons:icon_heart"
 	group: "1C49159F2FE9E643"
-	order_index: 14
+	order_index: 18
 	default_quest_shape: "heart"
 	quests: [
 		{

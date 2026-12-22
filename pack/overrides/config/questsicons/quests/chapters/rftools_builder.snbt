@@ -1,0 +1,780 @@
+{
+	id: "31ED5A1B4A94FBFE"
+	filename: "rftools_builder"
+	title: "&9RFTools: Builder & Control"
+	subtitle: [
+		"&7Machines that dig, build, copy and protect - and a computer that runs your base."
+	]
+	icon: "rftoolsbuilder:builder"
+	group: "1C49159F2FE9E643"
+	order_index: 14
+	default_quest_shape: "octagon"
+	quests: [
+		{
+			id: "092E4D4CE4EE95AA"
+			title: "&9The Builder"
+			x: 0.0d
+			y: 0.0d
+			shape: "star"
+			size: 1.3d
+			dependencies: ["7FDA229500DBAE22"]
+			description: [
+				"&7One block that digs quarries, builds castles, pumps lakes empty and copies whole houses: the &eBuilder&7."
+				"&7What it does depends on the &ecard&7 you put in. It holds 1 million RF and is always hungry, so connect it to your power cells."
+				""
+				"&7It loads the chunks it digs in by itself. Only its own chunk has to stay loaded: stay near or put a chunk loader beside it."
+			]
+			tasks: [
+				{ id: "DEA34866BCA0D64E", type: "item", item: "rftoolsbuilder:builder" }
+			]
+			rewards: [
+				{
+					id: "DE8EC466BC8F4CF8"
+					type: "item"
+					count: 16
+					item: "minecraft:brick"
+				}
+				{ id: "DE8EC566BC8F4EAB", type: "xp", xp: 80 }
+			]
+		}
+		{
+			id: "C3ACA511F20A1608"
+			title: "The Shape Card"
+			x: 2.0d
+			y: 0.0d
+			dependencies: ["092E4D4CE4EE95AA"]
+			description: [
+				"&7Right-click the &eShape Card&7 in the air to open it:"
+				"&8• &7the &eshape&7: box, sphere, dome, cylinder, prism, torus, cone, arch, roof, heart ..."
+				"&8• &7&esolid&7 or hollow"
+				"&8• &7&eDim&7: the size, up to 512 blocks"
+				"&8• &7&eOffset&7: where it stands, counted from the Builder"
+				""
+				"&7&eQuick way:&7 sneak + right-click the Builder with the card, then right-click two opposite corners of the area. The card fills in the rest."
+			]
+			tasks: [
+				{ id: "14A6171889F656E4", type: "item", item: "rftoolsbuilder:shape_card_def" }
+			]
+			rewards: [
+				{
+					id: "149F8B1889F0FD52"
+					type: "item"
+					count: 16
+					item: "minecraft:paper"
+				}
+			]
+		}
+		{
+			id: "212E9CD26AC196AA"
+			title: "Let It Build"
+			icon: "rftoolsbuilder:builder"
+			x: 4.0d
+			y: 0.0d
+			shape: "hexagon"
+			size: 1.2d
+			dependencies: ["C3ACA511F20A1608"]
+			description: [
+				"&e1. &7Put the card into the Builder."
+				"&e2. &7Place a &echest&7 with building blocks &edirectly above or below&7 the Builder."
+				"&e3. &7Give it power and flip a &elever&7 beside it."
+				""
+				"&7&cWatch out:&7 the Builder starts at the moment the redstone signal switches on. Changed the card or ran out of blocks? Switch the lever off and on again, or press the button with the height (&eY&7) in its screen."
+				"&7The &ehighlight&7 button shows you where it is working. Tick the box when your first shape stands."
+			]
+			tasks: [
+				{
+					id: "839FD95084EFA5F0"
+					type: "checkmark"
+					title: "The Builder built my first shape"
+					icon: "rftoolsbuilder:builder"
+				}
+			]
+			rewards: [
+				{ id: "83B45D5085012F46", type: "item", item: "questsicons:rare_crate" }
+				{ id: "83B45E50850130F9", type: "xp", xp: 100 }
+			]
+		}
+		{
+			id: "665664A93C46ED32"
+			title: "The Quarry Card"
+			x: 7.0d
+			y: -5.5d
+			dependencies: ["212E9CD26AC196AA"]
+			description: [
+				"&7With a &eQuarry Card&7 the Builder digs the area instead. Everything goes into the chest above or below it."
+				"&7Set the area like before: a size of 32 x 60 x 32, for example, with an offset of -31 in Y, starts just below the Builder."
+				""
+				"&7In the screen of the card you choose what to &evoid&7 - cobblestone, dirt, gravel ... - so the chest does not fill up with it."
+				"&7This card puts dirt where the blocks were. No open hole, no monsters in the dark."
+			]
+			tasks: [
+				{ id: "CB3B0D94369B69CF", type: "item", item: "rftoolsbuilder:shape_card_quarry" }
+			]
+			rewards: [
+				{
+					id: "CB2689943689E079"
+					type: "item"
+					count: 4
+					item: "minecraft:chest"
+				}
+				{ id: "CB2688943689DEC6", type: "xp", xp: 80 }
+			]
+		}
+		{
+			id: "04834CEA4B6CCAFB"
+			title: "Leave Nothing Behind"
+			x: 9.0d
+			y: -6.2d
+			dependencies: ["665664A93C46ED32"]
+			description: [
+				"&7The &eClearing&7 Quarry Card leaves air: perfect for a cellar or an underground hall. Eight glass around a Quarry Card, and with eight dirt you get the normal one back."
+				""
+				"&7&cWatch out:&7 the Builder does not know what you built. Check the area before you flip the lever, or a wall of your base is in the chest."
+			]
+			tasks: [
+				{ id: "50B7AF15F2805FC3", type: "item", item: "rftoolsbuilder:shape_card_quarry_clear" }
+			]
+			rewards: [
+				{ id: "50BE3B15F285B955", type: "xp", xp: 60 }
+			]
+		}
+		{
+			id: "88B62EA6A3CC037C"
+			title: "The Void Card"
+			x: 11.0d
+			y: -6.2d
+			dependencies: ["04834CEA4B6CCAFB"]
+			optional: true
+			description: [
+				"&7The &eVoid Card&7 removes everything and keeps nothing. It is the fastest and cheapest way to flatten a hill."
+				"&7Gone is gone - check the area twice."
+			]
+			tasks: [
+				{ id: "4DBFBB957A0B5367", type: "item", item: "rftoolsbuilder:shape_card_void" }
+			]
+			rewards: [
+				{ id: "4DAB379579F9CA11", type: "xp", xp: 60 }
+			]
+		}
+		{
+			id: "F204FDC2BB34203F"
+			title: "Fortune or Silk Touch"
+			x: 9.0d
+			y: -4.8d
+			dependencies: ["665664A93C46ED32"]
+			description: [
+				"&8• &7&eFortune&7 Quarry Card: more diamonds, coal, redstone and shards, at twice the power"
+				"&8• &7&eSilk Touch&7 Quarry Card: the ore blocks themselves, at three times the power"
+				""
+				"&7Both exist as clearing cards, too. A Fortune quarry in the &eMining World&7 also digs up plenty of &eDimensional Shards&7."
+			]
+			tasks: [
+				{
+					id: "44B299B0E306525B"
+					type: "item"
+					item: [
+						"rftoolsbuilder:shape_card_quarry_fortune"
+						"rftoolsbuilder:shape_card_quarry_silk"
+						"rftoolsbuilder:shape_card_quarry_clear_fortune"
+						"rftoolsbuilder:shape_card_quarry_clear_silk"
+					]
+				}
+			]
+			rewards: [
+				{ id: "44B925B0E30BABED", type: "item", item: "questsicons:rare_crate" }
+				{ id: "44B924B0E30BAA3A", type: "xp", xp: 120 }
+			]
+		}
+		{
+			id: "DDD9CC952A152D94"
+			title: "Pump and Pour"
+			x: 11.0d
+			y: -4.8d
+			dependencies: ["F204FDC2BB34203F"]
+			description: [
+				"&7The &ePump Card&7 sucks up water, lava or oil from the area, the &eLiquid Card&7 fills an area with it."
+				"&7The fluid goes into - or comes from - a &etank&7 directly above or below the Builder. The RFTools Tank is a good one."
+				""
+				"&7A lake of lava in the Nether plus a pump: fuel for a long time."
+			]
+			tasks: [
+				{
+					id: "94D4AA37D86905A7"
+					type: "item"
+					item: [
+						"rftoolsbuilder:shape_card_pump"
+						"rftoolsbuilder:shape_card_pump_clear"
+						"rftoolsbuilder:shape_card_liquid"
+					]
+				}
+			]
+			rewards: [
+				{
+					id: "94C02637D8577C51"
+					type: "item"
+					count: 4
+					item: "minecraft:bucket"
+				}
+				{ id: "94C02537D8577A9E", type: "xp", xp: 60 }
+			]
+		}
+		{
+			id: "2127E8BFD8CDF598"
+			title: "New Shapes"
+			x: 7.0d
+			y: -2.2d
+			dependencies: ["212E9CD26AC196AA"]
+			description: [
+				"&7The &eComposer&7 makes one card out of several: &eadd&7 a second shape, &esubtract&7 it or keep only where both &eintersect&7."
+				"&7Sphere minus a smaller sphere minus a box: your first dome with a door. The big preview in its screen can be turned with the mouse."
+			]
+			tasks: [
+				{ id: "51AAF7BB9C04FA86", type: "item", item: "rftoolsbuilder:composer" }
+			]
+			rewards: [
+				{
+					id: "519673BB9BF37130"
+					type: "item"
+					count: 2
+					item: "rftoolsbuilder:shape_card_def"
+				}
+			]
+		}
+		{
+			id: "5DC54E8A10B988D7"
+			title: "The Scanner"
+			x: 9.0d
+			y: -2.2d
+			dependencies: ["2127E8BFD8CDF598"]
+			description: [
+				"&7The &eScanner&7 reads a real building into a card."
+				"&e1. &7Put a Shape Card into the slot at the top: its size and offset are the area. The letters N, E, S, W, U and D move it."
+				"&e2. &7Put a second card into the slot at the bottom."
+				"&e3. &7Give it power and press &eScan&7."
+				""
+				"&7In a Builder with a chest full of the right blocks the second card builds your house again."
+			]
+			tasks: [
+				{ id: "509BC06DB50E1DA6", type: "item", item: "rftoolsbuilder:scanner" }
+			]
+			rewards: [
+				{ id: "5087BC6DB4FD6DD0", type: "xp", xp: 80 }
+			]
+		}
+		{
+			id: "6C336926D610AF12"
+			title: "Holograms"
+			x: 11.0d
+			y: -2.2d
+			dependencies: ["5DC54E8A10B988D7"]
+			description: [
+				"&7The &eProjector&7 shows a card as a hologram above itself: a model of your base, a turning globe, a plan for your next building."
+				"&7Set angle, offset and size in its screen. The &eM&7 button shows real block textures, &eAuto&7 lets it turn."
+			]
+			tasks: [
+				{ id: "F097A05C0116BF7B", type: "item", item: "rftoolsbuilder:projector" }
+			]
+			rewards: [
+				{ id: "F09EAC5C011CF28D", type: "item", item: "questsicons:rare_crate" }
+			]
+		}
+		{
+			id: "599FE03295BBDB74"
+			title: "The Space Chamber"
+			x: 7.0d
+			y: -0.8d
+			dependencies: ["212E9CD26AC196AA"]
+			description: [
+				"&7A &eSpace Chamber&7 marks a box in the world that you want to copy or move, with everything in it."
+				""
+				"&e1. &7Mark the eight corners of the box: seven &eSpace Chamber&7 blocks and one &eSpace Chamber Controller&7."
+				"&e2. &7Right-click the controller with the Smart Wrench. The chat tells you whether it worked."
+				"&e3. &7&eSneak + right-click&7 the controller with a &eSpace Card&7."
+			]
+			tasks: [
+				{ id: "2AD935A2EE7BBE94", type: "item", item: "rftoolsbuilder:space_chamber_controller" }
+				{
+					id: "2AD936A2EE7BC047"
+					type: "item"
+					count: 7
+					item: "rftoolsbuilder:space_chamber"
+				}
+				{ id: "2AD937A2EE7BC1FA", type: "item", item: "rftoolsbuilder:space_chamber_card" }
+			]
+			rewards: [
+				{ id: "2AD2A9A2EE766502", type: "xp", xp: 100 }
+			]
+		}
+		{
+			id: "1A522C12231FAEBF"
+			title: "Copy, Move, Swap"
+			icon: "rftoolsbuilder:space_chamber_card"
+			x: 9.0d
+			y: -0.8d
+			dependencies: ["599FE03295BBDB74"]
+			description: [
+				"&7Put the Space Card into a Builder and choose what happens:"
+				"&8• &7&eCopy&7: builds the same again, with blocks from the chest"
+				"&8• &7&eMove&7: the whole room moves here - chests and machines included"
+				"&8• &7&eBack&7: and back again"
+				"&8• &7&eSwap&7: both places change"
+				"&8• &7&eCollect&7: only picks up the items that lie in the chamber"
+				""
+				"&7With &eentities&7 switched on, animals and players come along. It even works between dimensions. Try it with something small first."
+			]
+			tasks: [
+				{
+					id: "0C1FC1F5BAB08AEB"
+					type: "checkmark"
+					title: "I copied or moved a room"
+					icon: "rftoolsbuilder:space_chamber_card"
+				}
+			]
+			rewards: [
+				{ id: "0C264DF5BAB5E47D", type: "item", item: "questsicons:rare_crate" }
+				{ id: "0C264CF5BAB5E2CA", type: "xp", xp: 100 }
+			]
+		}
+		{
+			id: "859D0D5020FDBBC7"
+			title: "Build a Vehicle"
+			x: 11.0d
+			y: -0.8d
+			dependencies: ["1A522C12231FAEBF"]
+			description: [
+				"&7An elevator, a train, a flying ship: everything in a space chamber can become a &evehicle&7."
+				""
+				"&e1. &7Build it in a chamber. Put a &eMover Control&7 block inside: these are the buttons for the driver."
+				"&e2. &7Put the Space Card and a &eVehicle Card&7 into the &eVehicle Builder&7, give it a name and press &eCreate&7."
+			]
+			tasks: [
+				{ id: "61FD1D39927986D1", type: "item", item: "rftoolsbuilder:vehicle_builder" }
+				{ id: "61FD1C399279851E", type: "item", item: "rftoolsbuilder:vehicle_card" }
+				{ id: "61FD1B399279836B", type: "item", item: "rftoolsbuilder:mover_control" }
+			]
+			rewards: [
+				{ id: "6211A139928B1027", type: "xp", xp: 100 }
+			]
+		}
+		{
+			id: "502549832F6BF708"
+			title: "All Aboard!"
+			x: 13.0d
+			y: -0.8d
+			dependencies: ["859D0D5020FDBBC7"]
+			description: [
+				"&7&eMovers&7 are the stops. Place them in a straight line, up to 128 blocks apart, and give every one a name."
+				""
+				"&e1. &7Place a &eMover Controller&7 next to one of the movers, give it power and press &eScan&7."
+				"&e2. &7Put the Vehicle Card into a mover: your vehicle appears."
+				"&e3. &7Choose the vehicle and a stop in the controller and press &eMove&7 - or get in and use the control block."
+				""
+				"&7The space around the stops has to be free."
+			]
+			tasks: [
+				{
+					id: "B40FA6F5AF525AAD"
+					type: "item"
+					count: 2
+					item: "rftoolsbuilder:mover"
+				}
+				{ id: "B40FA5F5AF5258FA", type: "item", item: "rftoolsbuilder:mover_controller" }
+			]
+			rewards: [
+				{ id: "B4091AF5AF4D011B", type: "item", item: "questsicons:epic_crate" }
+				{ id: "B40919F5AF4CFF68", type: "xp", xp: 150 }
+			]
+		}
+		{
+			id: "6941683FB0F7906F"
+			title: "Raise the Shield"
+			x: 7.0d
+			y: 2.1d
+			dependencies: ["212E9CD26AC196AA"]
+			description: [
+				"&7The &eShield Projector&7 makes walls out of energy."
+				""
+				"&e1. &7Put a Shape Card into it - a hollow dome or box works well. Or place &eShield Template&7 blocks (all of one colour) beside it as the wall."
+				"&e2. &7Give it power."
+				"&e3. &7Right-click it with the Smart Wrench: the shield is up. Do it again and it is gone."
+				""
+				"&7&cWatch out:&7 a new shield lets everybody through. It needs a filter - that is the next quest."
+				"&7Changed the shape? Take the shield down and raise it again."
+			]
+			tasks: [
+				{ id: "349AE13CF896863D", type: "item", item: "rftoolsbuilder:shield_block1" }
+			]
+			rewards: [
+				{
+					id: "3494553CF8912CAB"
+					type: "item"
+					count: 8
+					item: "minecraft:obsidian"
+				}
+				{ id: "3494543CF8912AF8", type: "xp", xp: 100 }
+			]
+		}
+		{
+			id: "4A39CC460F848F6D"
+			title: "Friend or Foe"
+			icon: "rftoolsbuilder:shield_block1"
+			x: 9.0d
+			y: 1.4d
+			dependencies: ["6941683FB0F7906F"]
+			description: [
+				"&7&eFilters&7 decide who gets through. Choose a kind - hostile, passive, item, player or everything - and what happens: &ePass&7, &eSolid&7, &eDamage&7 or both (&eSolDmg&7). Then press &eAdd&7."
+				""
+				"&7The list works from top to bottom and the first match counts: put \"player: Pass\" above \"all: Solid\". With a name the filter is only for this one player."
+				"&7With &edamage&7 the shield becomes a monster farm. Dimensional Shards in its slot give you looting."
+			]
+			tasks: [
+				{
+					id: "54B27AC71AFDF2C1"
+					type: "checkmark"
+					title: "My shield knows friend and foe"
+					icon: "rftoolsbuilder:shield_block1"
+				}
+			]
+			rewards: [
+				{ id: "54C67EC71B0EA297", type: "item", item: "questsicons:rare_crate" }
+			]
+		}
+		{
+			id: "8ACEC0D07D8413AB"
+			title: "Bigger Shields"
+			x: 11.0d
+			y: 1.4d
+			dependencies: ["4A39CC460F848F6D"]
+			description: [
+				"&7Tier 1 can hold 256 blocks of shield, tier 2 already 1,024, tier 3 4,096 and tier 4 32,768 - enough for a dome over your whole base."
+				"&7You upgrade the projector in the crafting grid. The bigger the shield, the more power it needs."
+			]
+			tasks: [
+				{
+					id: "1B55019916952F4A"
+					type: "item"
+					item: [
+						"rftoolsbuilder:shield_block2"
+						"rftoolsbuilder:shield_block3"
+						"rftoolsbuilder:shield_block4"
+					]
+				}
+			]
+			rewards: [
+				{ id: "1B5BED99169B2BFC", type: "item", item: "questsicons:epic_crate" }
+			]
+		}
+		{
+			id: "3AEA8B61A11FDF77"
+			title: "Now You See It ..."
+			icon: "rftoolsbuilder:blue_shield_template_block"
+			x: 9.0d
+			y: 2.8d
+			dependencies: ["6941683FB0F7906F"]
+			optional: true
+			description: [
+				"&7Choose the look of your shield: &einvisible&7, a glowing &eshield&7, &etransparent&7, &esolid&7 or &emimic&7."
+				"&7In mimic mode it looks like the block you put into the projector. A stone wall that only you can walk through is a very good secret door."
+			]
+			tasks: [
+				{
+					id: "705AE475A540ED86"
+					type: "checkmark"
+					title: "I changed the look of my shield"
+					icon: "rftoolsbuilder:blue_shield_template_block"
+				}
+			]
+			rewards: [
+				{ id: "70466075A52F6430", type: "xp", xp: 60 }
+			]
+		}
+		{
+			id: "917878B8F28B4347"
+			title: "&9RFTools Control"
+			icon: "rftoolscontrol:processor"
+			x: 0.0d
+			y: 5.9d
+			shape: "star"
+			size: 1.3d
+			dependencies: ["7FDA229500DBAE22"]
+			description: [
+				"&7A computer for your base! With &eRFTools Control&7 you write small programs that move items, switch redstone or craft - without a single line of code: you only connect picture tiles."
+				""
+				"&7Almost everything starts with a &eCard Base&7: gold nuggets, green dye and redstone."
+			]
+			tasks: [
+				{
+					id: "A9BF7C8F7FD5840C"
+					type: "item"
+					count: 4
+					item: "rftoolscontrol:card_base"
+				}
+			]
+			rewards: [
+				{
+					id: "A9B9108F7FD060DA"
+					type: "item"
+					count: 32
+					item: "minecraft:gold_nugget"
+				}
+				{
+					id: "A9B9118F7FD0628D"
+					type: "item"
+					count: 32
+					item: "minecraft:redstone"
+				}
+			]
+		}
+		{
+			id: "A862E8F950CC90DE"
+			title: "The Programmer"
+			x: 2.0d
+			y: 5.9d
+			dependencies: ["917878B8F28B4347"]
+			description: [
+				"&7In the &eProgrammer&7 you put a program together."
+				"&8• &7On the left are the tiles, called &eopcodes&7. Drag one onto the grid. Tiles next to each other connect."
+				"&8• &7Double-click the little arrow between two tiles to change the way."
+				"&8• &7Click a tile and set its values at the bottom."
+				"&8• &7Drop a tile on the trash can to delete it. &eCtrl + Z&7 undoes &eClear&7 and pasting."
+				""
+				"&7Put a &eProgram Card&7 in and press &eSave&7. &eVal&7 looks for mistakes."
+			]
+			tasks: [
+				{ id: "ACAA39B272CEE22E", type: "item", item: "rftoolscontrol:programmer" }
+				{ id: "ACAA3AB272CEE3E1", type: "item", item: "rftoolscontrol:program_card" }
+			]
+			rewards: [
+				{
+					id: "AC95B5B272BD58D8"
+					type: "item"
+					count: 2
+					item: "rftoolscontrol:card_base"
+				}
+			]
+		}
+		{
+			id: "7F632BCE0FEB6666"
+			title: "The Processor"
+			x: 4.0d
+			y: 5.9d
+			dependencies: ["A862E8F950CC90DE"]
+			description: [
+				"&7The &eProcessor&7 runs the program. It needs:"
+				"&8• &7power"
+				"&8• &7at least one &eCPU core&7 in the expansion slots. Better cores run faster and use more power"
+				"&8• &7your &eProgram Card&7 in one of the slots at the top"
+				""
+				"&7The console in its screen shows messages and errors."
+			]
+			tasks: [
+				{ id: "A1493C9C61BF1B3B", type: "item", item: "rftoolscontrol:processor" }
+				{
+					id: "A1493B9C61BF1988"
+					type: "item"
+					item: [
+						"rftoolscontrol:cpu_core_500"
+						"rftoolscontrol:cpu_core_1000"
+						"rftoolscontrol:cpu_core_2000"
+					]
+				}
+			]
+			rewards: [
+				{ id: "A150489C61C54E4D", type: "item", item: "questsicons:rare_crate" }
+			]
+		}
+		{
+			id: "9941B8C94547E0F8"
+			title: "Hello World"
+			icon: "rftoolscontrol:program_card"
+			x: 6.0d
+			y: 5.9d
+			shape: "hexagon"
+			size: 1.2d
+			dependencies: ["7F632BCE0FEB6666"]
+			description: [
+				"&7Every program starts with an &eevent&7. Try this one:"
+				"&e1. &7Place the tile &eEvent: redstone on&7 and right beside it &eOperation: log message&7."
+				"&e2. &7Click the second tile and type in a message."
+				"&e3. &7Save it on the card, put the card into the processor and press a button next to it."
+				""
+				"&7The message appears in the console. Next idea: &eEvent: repeat&7 with &eOperation: set redstone&7 makes a blinking lamp."
+				"&7Tick the box when your program runs."
+			]
+			tasks: [
+				{
+					id: "CA08CE28698FA6C0"
+					type: "checkmark"
+					title: "My first program runs"
+					icon: "rftoolscontrol:program_card"
+				}
+			]
+			rewards: [
+				{ id: "CA1D522869A13016", type: "item", item: "questsicons:rare_crate" }
+				{ id: "CA1D532869A131C9", type: "xp", xp: 120 }
+			]
+		}
+		{
+			id: "586A97F9AA81FE9D"
+			title: "Memory and Network"
+			x: 8.0d
+			y: 5.2d
+			dependencies: ["9941B8C94547E0F8"]
+			description: [
+				"&8• &7A &eRAM chip&7 gives your programs eight variables, up to 32 in total. Press the &e...&7 button beside the card to allow it to use them - and the item slots."
+				"&8• &7With a &eNetwork Card&7 the processor reaches &enodes&7 up to 8 blocks away, with the advanced card 16. Give the network a name: type &enet setup myname&7 into the console."
+			]
+			tasks: [
+				{ id: "FC7A483F87C33C1A", type: "item", item: "rftoolscontrol:ram_chip" }
+				{
+					id: "FC7A493F87C33DCD"
+					type: "item"
+					item: [
+						"rftoolscontrol:network_card"
+						"rftoolscontrol:advanced_network_card"
+					]
+				}
+			]
+			rewards: [
+				{ id: "FC80B43F87C85F4C", type: "xp", xp: 80 }
+			]
+		}
+		{
+			id: "BD63646C92C3628E"
+			title: "Nodes"
+			x: 10.0d
+			y: 5.2d
+			dependencies: ["586A97F9AA81FE9D"]
+			description: [
+				"&7A &eNode&7 is an arm of your processor. Place it next to a chest, a tank or a door."
+				"&7Open it and type in the &echannel&7 (the name of your network) and a &enode name&7 like \"ores\". In your programs you can now choose this node together with one of its sides."
+			]
+			tasks: [
+				{ id: "A99B86AB0F43EB98", type: "item", item: "rftoolscontrol:node" }
+			]
+			rewards: [
+				{
+					id: "A9B00AAB0F5574EE"
+					type: "item"
+					count: 4
+					item: "rftoolscontrol:card_base"
+				}
+			]
+		}
+		{
+			id: "31E942EFB3527829"
+			title: "Crafting on Request"
+			x: 12.0d
+			y: 5.2d
+			dependencies: ["BD63646C92C3628E"]
+			description: [
+				"&7The &eCrafting Station&7 shows everything your processor can craft. Choose an item, and your program makes it in the &eWorkbench&7."
+				""
+				"&e1. &7Place both next to the processor, and a chest with &eCrafting Cards&7: your recipes."
+				"&e2. &7Start the program with &eEvent: craft&7 and choose this chest as its inventory."
+				"&e3. &7Get the ingredients from your storage, push them to the workbench and take out the result."
+				"&e4. &7End with &eOperation: mark craft ok&7."
+				""
+				"&7The hardest program of all. If you only want one thing without end, a Crafter is easier."
+			]
+			tasks: [
+				{ id: "79CF3669CA962EB1", type: "item", item: "rftoolscontrol:workbench" }
+				{ id: "79CF3569CA962CFE", type: "item", item: "rftoolscontrol:craftingstation" }
+			]
+			rewards: [
+				{ id: "79E3BA69CAA7B807", type: "item", item: "questsicons:epic_crate" }
+				{ id: "79E3B969CAA7B654", type: "xp", xp: 200 }
+			]
+		}
+		{
+			id: "EEA175D75B6FFCE7"
+			title: "Programs on Your Screens"
+			x: 8.0d
+			y: 6.6d
+			dependencies: ["9941B8C94547E0F8"]
+			description: [
+				"&7Four modules bring the processor to an RFTools screen. Sneak + right-click the processor with one, then put it into the screen."
+				"&8• &7&eVariable&7: shows a value"
+				"&8• &7&eInteraction&7: a button that sends a signal to your program"
+				"&8• &7&eConsole&7: the messages"
+				"&8• &7&eVector Art&7: pictures that your program draws (needs a &eGraphics Card&7)"
+			]
+			tasks: [
+				{
+					id: "5F7B0E4CD4B45E35"
+					type: "item"
+					item: [
+						"rftoolscontrol:variable_module"
+						"rftoolscontrol:interaction_module"
+						"rftoolscontrol:console_module"
+						"rftoolscontrol:vectorart_module"
+					]
+				}
+			]
+			rewards: [
+				{ id: "5F74024CD4AE2B23", type: "xp", xp: 80 }
+			]
+		}
+		{
+			id: "062F0BE26D8399E7"
+			title: "Tokens"
+			x: 10.0d
+			y: 6.6d
+			dependencies: ["EEA175D75B6FFCE7"]
+			optional: true
+			description: [
+				"&7A &eToken&7 is a piece of paper for programs: they can write a number, a text or an item on it and read it again later. Use it as a ticket, a key or a lottery number."
+				"&7And if two processors want to talk to each other, link them with a &eNetwork Identifier&7."
+			]
+			tasks: [
+				{ id: "335848FBC3F430A8", type: "item", item: "rftoolscontrol:token" }
+			]
+			rewards: [
+				{ id: "336C4CFBC404E07E", type: "xp", xp: 60 }
+			]
+		}
+		{
+			id: "43C93B936E8413D7"
+			title: "Four Fluids, One Tank"
+			x: 12.0d
+			y: 6.6d
+			dependencies: ["062F0BE26D8399E7"]
+			optional: true
+			description: [
+				"&7The &eMulti Tank&7 holds four different fluids at once. Only a processor can fill and empty it, buckets do not work."
+			]
+			tasks: [
+				{ id: "E7D74BBC10E01D0A", type: "item", item: "rftoolscontrol:tank" }
+			]
+			rewards: [
+				{ id: "E7DE37BC10E619BC", type: "xp", xp: 60 }
+			]
+		}
+		{
+			id: "4A81443BDB1AE3DA"
+			title: "&9Architect and Programmer"
+			icon: "questsicons:quest_crown"
+			x: 15.5d
+			y: 2.1d
+			shape: "star"
+			size: 1.4d
+			dependencies: ["F204FDC2BB34203F", "6C336926D610AF12", "1A522C12231FAEBF", "4A39CC460F848F6D", "9941B8C94547E0F8"]
+			hide_dependency_lines: true
+			description: [
+				"&7You dig without a pickaxe, build without a ladder and let your base think for itself. There is not much left that you still have to do by hand."
+			]
+			tasks: [
+				{
+					id: "A45F279F230DF4EC"
+					type: "checkmark"
+					title: "The Builder does the work now"
+					icon: "rftoolsbuilder:builder"
+				}
+			]
+			rewards: [
+				{ id: "A4583B9F2307F83A", type: "item", item: "questsicons:epic_crate" }
+				{ id: "A4583C9F2307F9ED", type: "xp", xp: 300 }
+			]
+		}
+	]
+}
