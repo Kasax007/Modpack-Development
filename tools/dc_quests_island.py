@@ -117,3 +117,13 @@ il.quest('lure', 'Tackle Box', -3.6, 0, [
     TIP + 'Bait makes fish bite sooner (like Lure I); the Golden Lure also brings better treasure (like Luck of the Sea II). A plain rod still uses them from your off hand or bag.'],
     [item('raft:driftwood_fishing_rod'), item('raft:golden_lure')], [give('raft:fish_bait', 16)], deps=['finders'], optional=True,
     icon='raft:driftwood_fishing_rod')
+
+# Beach Craft 3.4.16 (December 2026): slime boots and slingshot; the Infinite Steak stands beside the Heart of the Tide (dc_quests_raft.py).
+il.quest('slime_boots', 'Slime Boots', -1.8, 3.6, [
+    TIP + '&eSlime Boots&7 take away all fall damage: land on your feet and you bounce back up, a little lower every time. &eSneak&7 while you land to stay on the ground.',
+    TIP + 'Two slime balls, two slime blocks and leather boots make a pair. No swamp nearby? Slimes also live deep underground in some chunks.'],
+    [item('raft:slime_boots')], [give('minecraft:slime_ball', 6), rxp(80)], deps=['boomerang'], icon='raft:slime_boots')
+il.quest('slime_slingshot', 'Slime Slingshot', -3.6, 3.6, [
+    TIP + 'Stand on the ground, aim the &eSlime Slingshot&7 at a block close to you, pull it like a bow and let go: it throws &eyou&7 the other way. Aim down in front of your feet to fly backwards and up.',
+    TIP + 'It does not catch you. Wear &eSlime Boots&7 for the landing: with them every bounce carries you on.'],
+    [item('raft:slime_slingshot')], [crate('common'), rxp(120)], deps=['slime_boots'], icon='raft:slime_slingshot')

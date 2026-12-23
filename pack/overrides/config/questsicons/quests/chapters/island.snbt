@@ -612,5 +612,48 @@
 				}
 			]
 		}
+		{
+			id: "DD7EFDBF2F4ADFAC"
+			title: "Slime Boots"
+			icon: "raft:slime_boots"
+			x: -1.8d
+			y: 3.6d
+			dependencies: ["B100EE245FC4737A"]
+			description: [
+				"&7&eSlime Boots&7 take away all fall damage: land on your feet and you bounce back up, a little lower every time. &eSneak&7 while you land to stay on the ground."
+				"&7Two slime balls, two slime blocks and leather boots make a pair. No swamp nearby? Slimes also live deep underground in some chunks."
+			]
+			tasks: [
+				{ id: "BD3812DD0D62976F", type: "item", item: "raft:slime_boots" }
+			]
+			rewards: [
+				{
+					id: "BD238EDD0D510E19"
+					type: "item"
+					count: 6
+					item: "minecraft:slime_ball"
+				}
+				{ id: "BD238DDD0D510C66", type: "xp", xp: 80 }
+			]
+		}
+		{
+			id: "8263A818F00EF94C"
+			title: "Slime Slingshot"
+			icon: "raft:slime_slingshot"
+			x: -3.6d
+			y: 3.6d
+			dependencies: ["DD7EFDBF2F4ADFAC"]
+			description: [
+				"&7Stand on the ground, aim the &eSlime Slingshot&7 at a block close to you, pull it like a bow and let go: it throws &eyou&7 the other way. Aim down in front of your feet to fly backwards and up."
+				"&7It does not catch you. Wear &eSlime Boots&7 for the landing: with them every bounce carries you on."
+			]
+			tasks: [
+				{ id: "2D6DEDC3F6F9C512", type: "item", item: "raft:slime_slingshot" }
+			]
+			rewards: [
+				{ id: "2D7479C3F6FF1EA4", type: "item", item: "questsicons:common_crate" }
+				{ id: "2D747AC3F6FF2057", type: "xp", xp: 120 }
+			]
+		}
 	]
 }

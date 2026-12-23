@@ -116,6 +116,10 @@ r.quest('heart', '&dHeart of the Tide', 24, 0, [
 r.quest('tidebreaker', 'Tidebreaker', 24, -1.8, [
     TIP + 'Four &eLeviathan Scales&7, a titanium ingot and a trident make the &eTidebreaker&7: 9 damage, +50% against sea creatures, and in water or rain you hold use to surge ahead.'],
     [item('raft:tidebreaker')], [crate('epic')], deps=['heart'], optional=True)
+r.quest('infinite_steak', 'Infinite Steak', 25.8, 0, [
+    TIP + 'Four cooked beef, four &eLeviathan Scales&7 and a &eHeart of the Tide&7 make the &eInfinite Steak&7. Eat it as often as you like: 20 seconds after every meal it has grown back.',
+    TIP + 'It uses up the heart. Keep your first one for the Dream Star and win a second from the Leviathan: a new key and an Ancient Crystal at the altar wake it again.'],
+    [item('raft:infinite_steak')], [crate('epic'), rxp(300)], deps=['heart'], optional=True, icon='raft:infinite_steak')
 r.quest('done', '&bMaster of the Sea', 24, 1.8, [
     KEEPER + '"The sea is calm again. Raise your flag, keeper of the tides - the Dream is almost whole."'],
     [item('raft:raft_flag')], [crate('epic'), rxp(400)], deps=['heart'], shape='star', size=1.5, icon='questsicons:quest_crown')

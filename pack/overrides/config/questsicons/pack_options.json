@@ -11,7 +11,11 @@
     "worldgen_read_warnings": true,
     "vein_miner_key": true,
     "missing_names": true,
-    "rftools_claims": true
+    "rftools_claims": true,
+    "chunk_refresh_kick": true,
+    "techreborn_recipe_lookup": true,
+    "quarryplus_energy_overflow": true,
+    "flight_cut_off": true
   },
   "missing_names": {
     "item.minionade_mining_dimension.portal_frame": "Mining Portal Frame",
@@ -230,6 +234,7 @@
     }
   ],
   "default_servers": [
-    {"id": "dreamcraft-community-server", "name": "Dreamcraft Community Server", "address": "209.102.254.137"}
+    {"id": "dreamcraft-community-server", "name": "Dreamcraft Community Server", "address": "209.102.254.137",
+      "other_addresses": ["dreamcraft.mcserver.ws"]}
   ]
 }

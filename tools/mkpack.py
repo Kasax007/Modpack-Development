@@ -130,9 +130,14 @@ if errorlevel 1 (
 java -Xms4G -Xmx8G -jar fabric-server-launch.jar nogui
 pause
 """
+update_guide = open(f'{SP}/pack/server_readme_update.txt', encoding='utf-8').read().rstrip('\n')   # every server pack says how to update
 readme = f"""Dreamcraft {MC} {version} - Server Pack
 ==========================================
 
+Do you already run an older Dreamcraft version? Then read "UPDATING A SERVER" below before you unzip this.
+
+NEW SERVER
+----------
 1. Install Java 25 (https://adoptium.net).
 2. Unzip this folder on your server.
 3. Start it once with start.sh (Linux/macOS) or start.bat (Windows).
@@ -140,6 +145,10 @@ readme = f"""Dreamcraft {MC} {version} - Server Pack
 4. Start again. The Fabric launcher downloads Minecraft {MC} and starts the server
    with Fabric Loader {LOADER} and all {{n}} mods.
 
+{update_guide}
+
+GOOD TO KNOW
+------------
 RAM: 6-8 GB recommended (edit start.bat / set DREAMCRAFT_RAM=10G for start.sh).
 Players: a new Minecraft {MC} server starts with a whitelist. Add your friends in the console with
    whitelist add <name>   - or set white-list=false in server.properties.

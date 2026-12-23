@@ -1,0 +1,80 @@
+{
+ "work_dir": "/tmp/claude-0/s/227496826151/scratchpad/weekly-2026-12-23-v181",
+ "versions": [
+  17045,
+  7499,
+  9638,
+  9639,
+  14454
+ ],
+ "pack_versions": [
+  17045,
+  7499
+ ],
+ "relations": [
+  {
+   "slug": "fabric-api",
+   "type": "requiredDependency"
+  }
+ ],
+ "mods": [
+  {
+   "name": "Quest Icons",
+   "project": 690531,
+   "jar": "/home/user/Kasax_Quests_Items_Mod-1.19.2/build/libs/QuestIcons-1.3.15+26.3.jar",
+   "changelog": "/home/user/Kasax_Quests_Items_Mod-1.19.2/docs/curseforge/changelog-1.3.15+26.3.md",
+   "display": "Quest Icons 1.3.15 (Minecraft 26.3)"
+  },
+  {
+   "name": "Beach Craft",
+   "project": 1010922,
+   "jar": "/home/user/Kasax_Raft_Mod/build/libs/raft-3.4.16+26.3.jar",
+   "changelog": "/home/user/Kasax_Raft_Mod/docs/curseforge/changelog-3.4.16+26.3.md",
+   "display": "Beach Craft 3.4.16 (Minecraft 26.3)"
+  },
+  {
+   "name": "Tamacraft",
+   "project": 1758309,
+   "jar": "/home/user/tamagotchi/build/libs/tamacraft-1.3.7.jar",
+   "changelog": "/home/user/tamagotchi/docs/curseforge/changelog-1.3.7.md",
+   "display": "Tamacraft 1.3.7 (Minecraft 26.3)"
+  }
+ ],
+ "packs": [
+  {
+   "name": "Dreamcraft",
+   "project": 545167,
+   "version": "V1.8.1",
+   "prev_client": 10526378,
+   "prev_server": 10527047,
+   "files": {
+    "690531": "Quest Icons",
+    "1010922": "Beach Craft",
+    "1758309": "Tamacraft"
+   },
+   "server_jars": [
+    "Quest Icons",
+    "Beach Craft",
+    "Tamacraft"
+   ],
+   "overlay": "/tmp/claude-0/s/227496826151/scratchpad/ovl181",
+   "readme_sub": [
+    [
+     "1. Install Java 25 (https://adoptium.net).",
+     "Do you already run an older Dreamcraft version? Then read \"UPDATING A SERVER\" below before you unzip this.\n\nNEW SERVER\n----------\n1. Install Java 25 (https://adoptium.net)."
+    ],
+    [
+     "RAM: 6-8 GB recommended",
+     "UPDATING A SERVER FROM AN OLDER DREAMCRAFT VERSION\n--------------------------------------------------\nYour world, claims, homes, quest progress and player inventories are all inside the folder \"world\". Keep that folder\nand nothing is lost. Never skip step 1: a world that ran on the new version does not go back to an old one.\n\n1. Stop the server with the command stop. Copy the whole server folder somewhere safe. That copy is your way back.\n2. Unzip the new server pack into a NEW, empty folder.\n3. Copy these from the old folder into the new one and replace what is there:\n      world   server.properties   eula.txt   ops.json   whitelist.json   banned-players.json   banned-ips.json\n      (also server-icon.png, start.sh and start.bat if you changed them)\n4. Do NOT copy the old folders mods, config, wover-packs, libraries, versions or .fabric. The new pack brings its own.\n   - Settings you changed in config: make the same change in the new file. Do not put the old file over it.\n   - Mods you added yourself: put them into the new mods folder.\n5. Start the new folder. The first start takes longer. When the console says \"Done\", look at your world.\n6. Tell your players to update the modpack to the same version. With an older one they cannot join.\n\nOnly one folder, as on many rented servers? After step 1 delete the folders mods and wover-packs. Then upload mods,\nconfig, wover-packs and fabric-server-launch.jar from the new pack over the old files. Leave everything else as it is.\nRented server with a modpack menu (for example BisectHosting): make a backup, then choose the new version there and keep\nyour files. Never pick an option that deletes or resets all files. Settings in config go back to the pack's.\n\nGOOD TO KNOW\n------------\nRAM: 6-8 GB recommended"
+    ],
+    [
+     "RFTools (new in V1.8.1): the Builder",
+     "RFTools: the Builder"
+    ]
+   ],
+   "changelog": "/tmp/claude-0/s/227496826151/scratchpad/p1/wt/docs/curseforge/changelog-26.3-V1.8.1.md",
+   "display": "Dreamcraft 26.3 V1.8.1",
+   "server_display": "Dreamcraft 26.3 V1.8.1 Server Pack"
+  }
+ ]
+}

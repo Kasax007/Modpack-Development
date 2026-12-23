@@ -1,6 +1,7 @@
 {
   "mods": [],
   "blocks": [
-    "minecraft:vault"
+    "minecraft:vault",
+    "minecraft:jukebox"
   ]
 }

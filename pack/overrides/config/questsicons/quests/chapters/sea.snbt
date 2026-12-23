@@ -657,6 +657,26 @@
 			]
 		}
 		{
+			id: "E63B44A154B1891B"
+			title: "Infinite Steak"
+			icon: "raft:infinite_steak"
+			x: 25.8d
+			y: 0.0d
+			dependencies: ["65AD8F79A7344E8A"]
+			optional: true
+			description: [
+				"&7Four cooked beef, four &eLeviathan Scales&7 and a &eHeart of the Tide&7 make the &eInfinite Steak&7. Eat it as often as you like: 20 seconds after every meal it has grown back."
+				"&7It uses up the heart. Keep your first one for the Dream Star and win a second from the Leviathan: a new key and an Ancient Crystal at the altar wake it again."
+			]
+			tasks: [
+				{ id: "3228136704E7DE8A", type: "item", item: "raft:infinite_steak" }
+			]
+			rewards: [
+				{ id: "322EFF6704EDDB3C", type: "item", item: "questsicons:epic_crate" }
+				{ id: "322F006704EDDCEF", type: "xp", xp: 300 }
+			]
+		}
+		{
 			id: "5C29D1C20B1A09A6"
 			title: "&bMaster of the Sea"
 			icon: "questsicons:quest_crown"
