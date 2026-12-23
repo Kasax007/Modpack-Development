@@ -1,0 +1,13 @@
+{
+ "mods": {
+  "Quest Icons": 10547532,
+  "Beach Craft": 10547534,
+  "Tamacraft": 10547535
+ },
+ "packs": {
+  "Dreamcraft": {
+   "client": 10548119,
+   "server": 10548121
+  }
+ }
+}
