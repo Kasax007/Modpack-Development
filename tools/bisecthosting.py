@@ -20,8 +20,10 @@ What works and what does not (tested 16.12.2026):
     network/allocations, schedules?include=tasks.
   - minecraft/jars/{id}/install: ONLY with {"type": "update"} (installs on top). "install" without an instance name
     DELETES ALL FILES. Instances are limited to 15 GB.
+  - files/pull {url, directory, filename, foreground: true}: the server downloads a file (a jar) itself, checked by its
+    size afterwards (works since 18.12.2026; on the 16th nothing arrived).
   - Not possible from the container: uploading jars (the upload goes to the Wings host on port 8080 and the proxy only
-    does 443), files/pull (204, nothing arrives), files/wget (403, staff only), SFTP (port 2022, no password).
+    does 443), files/wget (403, staff only), SFTP (port 2022, no password).
 Never wipe, reset or delete on the server without the user's explicit consent, and check the backups first.
 """
 import http.client, json, sys, time, urllib.request, urllib.error, urllib.parse
