@@ -20,6 +20,9 @@ book, and continuity between versions (nothing a player has may get lost in an u
    build lock). Report: `<dir>/report.md`, exit code 1 on any FAIL. `--only static,world,crafting,cooking,crates,keys,rejoin,server`
    picks parts (a server-only run reuses `<dir>/regdump.json` of an earlier world run).
    The server runs on a Java 25 (`JAVA_HOME` only if it is a 25, else `/opt/jdk25`).
+   If the update steps for server owners or the layout of the server pack changed: `update_steps.py OLD_SERVER_PACK.zip
+   NEW_SERVER_PACK.zip --out DIR [--warm SERVER_DIR] [--lock FILE]` follows them on a real server, in a new folder and in the
+   same folder (about 5 minutes; since V1.8.1).
 4. Only with every check PASS: the real `weekly_upload.py` run.
 5. After the upload: `release_check.py --promote <dir>` makes this release the one the next check compares with
    (copies `<dir>/baseline` to `$DC_BASELINES/<version>`, default `/home/user/Archive/research/dreamcraft-releases`;

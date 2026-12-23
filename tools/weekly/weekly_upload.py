@@ -15,7 +15,7 @@ before the real run, and the zips the release check tests). Mods that STATE alre
 with the mods uploaded first the dry-run zips are the ones that go out; the others keep the file ids the previous packs
 have as stand-ins.
 """
-import json, os, subprocess, sys, time, urllib.error, urllib.request, uuid, zipfile
+import json, os, re, subprocess, sys, time, urllib.error, urllib.request, uuid, zipfile
 
 UA = {'User-Agent': 'Kasax007-release/1.0'}
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -120,6 +120,12 @@ def main():
     save = lambda: json.dump(state, open(state_path, 'w'), indent=1)
     work = plan['work_dir']
     os.makedirs(work, exist_ok=True)
+
+    # Whoever runs a server has to find out how to update it: no server pack without these steps (rule of 23.12.2026)
+    for p in plan['packs']:
+        text = open(p['changelog'], encoding='utf-8').read() + '\n' + (p.get('server_changelog_text') or '')
+        if not re.search(r'^#+ .*update your server', text, re.I | re.M):
+            sys.exit(f'{p["name"]}: the changelog has no section "How to update your server"')
 
     if dry:
         # mods already uploaded keep their real file ids; for the others the file ids the previous packs point to
