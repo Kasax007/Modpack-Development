@@ -22,6 +22,21 @@ name (extra files go to `/alte-mods-vor-<version>`), writes `server.properties` 
 settings again (the install overwrites configs: Chunk Loaders 100 / 4320, voice chat port 25566, the OPAC server-claim
 config, ServerCore), and starts the server. `align --dry` shows what it would do.
 
+When the catalog is late (it has taken up to 5 hours) or the server pack is not marked yet, and the release changes only
+a few mods and text files, `byhand` does the same without the catalog:
+
+```
+python3 tools/community-server/server_update.py cea4ac7f 1.8.1 "$Z" byhand --from "Dreamcraft 26.3 V1.8.0 Server Pack.zip" --dry
+```
+
+It compares the new server pack with the one that runs now (`--from`), needs a download address for every new jar before
+it disconnects anybody, then stops, backs up the world, writes the text files that differ and swaps the jars (`align`).
+Without `--dry` it does the update; `--announce`, `--snap` and `--put` work as with `all`. The panel goes on showing the old
+pack version until the next update through the catalog. `--dry` also says whether a file was changed on the server.
+
+`python3 tools/community-server/test_server_update.py` runs both ways against a make-believe panel in memory. Run it after
+every change to the script.
+
 With players online, `--announce 30` counts down in the chat first. `--put LOCAL=/config/file` (repeatable) writes a
 config that must be right at the first start and that the install removes, at the end of the align, so before the start.
 After a day the live `latest.log` is too large for the panel to read; then the player count comes from the player files

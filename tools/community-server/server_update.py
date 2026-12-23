@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""server_update.py SERVER-ID VERSION SERVER-PACK.zip STEP [--snap DIR] [--dry] [--put LOCAL=/server/path]…
+"""server_update.py SERVER-ID VERSION SERVER-PACK.zip STEP [--snap DIR] [--dry] [--put LOCAL=/server/path]… [--from OLD.zip]
 
 Moves the Dreamcraft Community Server on Bisect Hosting to a new pack version through Bisect's modpack catalog
 (jar 3770, "Dreamcraft 26.3 Fabric"). Bisect builds its catalog entry from the server pack that is marked on
@@ -20,6 +20,10 @@ CurseForge, usually 25 to 30 minutes after the marking (V1.6.12: 2 hours). Uses 
             left offline. With --announce N (minutes) and players online, it first counts down in the chat (30, 20,
             10, 5, 2 and 1 minutes before) and then updates with the players on it: stopping the server disconnects
             them (author 18.12.2026: "wenn ... niemand da ist oder sonst mit einem 30-Minuten-Timer das ankündigen").
+  byhand    like all, but without the catalog, for a release that changes only a few mods and text files: compares the
+            server pack with --from OLD.zip (the version that runs now), writes the text files that differ, and align
+            swaps the jars. Bisect's panel goes on showing the old pack version; the next update through the catalog
+            sorts that out. --dry only prints what differs and whether somebody changed one of the files on the server.
   announce  only the countdown (N minutes, default 30)
   --put     writes a local file to the server at the end of align, so before the start: a config that has to be right
             at the first start and that the install removes (it keeps only the configs of the pack)
@@ -248,6 +252,14 @@ class Server:
         z = zipfile.ZipFile(self.zip)
         return {os.path.basename(n) for n in z.namelist() if '/mods/' in n and n.endswith('.jar')}
 
+    def pack_files(self, zip_path=None):
+        """{path below the server folder: bytes} of everything in a server pack except its mods."""
+        z = zipfile.ZipFile(zip_path or self.zip)
+        names = [n for n in z.namelist() if not n.endswith('/')]
+        top = names[0].split('/', 1)[0] + '/'
+        top = top if all(n.startswith(top) for n in names) else ''
+        return {n[len(top):]: z.read(n) for n in names if not n[len(top):].startswith('mods/')}
+
     # --- steps ----------------------------------------------------------------------------------------------------------
 
     def check(self):
@@ -325,10 +337,8 @@ class Server:
         self.say([tag, (f'Updating now - see you in a few minutes on {self.version}!', 'yellow')])
         time.sleep(5)
 
-    def install(self, announced=False):
-        a = self.catalog()
-        if not a or a['modpack_version'] != self.version:
-            sys.exit(f'STOP: catalog at {a and a["modpack_version"]}, not {self.version}')
+    def stop(self, announced=False):
+        """Stops the server, only with a usable snapshot and only when nobody is on or the countdown has run."""
         if not os.path.exists(f'{self.snap}/server.properties') or 'server-port=' not in open(
                 f'{self.snap}/server.properties').read():
             sys.exit(f'STOP: no usable snapshot in {self.snap} (run "snapshot" first)')
@@ -343,6 +353,53 @@ class Server:
                     break
         if self.state() != 'offline':
             sys.exit('STOP: the server did not stop')
+
+    def changes(self, old_zip):
+        """What differs between two server packs besides the mods: ({path: new text}, [paths that are gone])."""
+        old, new = self.pack_files(old_zip), self.pack_files()
+        write = {}
+        for path, data in sorted(new.items()):
+            if old.get(path) != data:
+                try:
+                    write[path] = data.decode('utf-8')
+                except UnicodeDecodeError:
+                    sys.exit(f'STOP: {path} is not a text file, only the catalog can bring it')
+        return write, sorted(set(old) - set(new))
+
+    def write_changes(self, old_zip, dry=False):
+        """The changed text files of the pack, each read back. Files the new pack no longer has go to /alte-mods-vor-…"""
+        write, gone = self.changes(old_zip)
+        old = self.pack_files(old_zip)
+        for path, text in write.items():
+            try:
+                have = _read_retry(self.sid, '/' + path, 1)
+            except Exception:
+                have = None
+            before = old[path].decode('utf-8', 'replace') if path in old else None
+            note = ('new' if have is None else 'already there' if have.split() == text.split() else
+                    'as in the old pack' if before is not None and have.split() == before.split() else
+                    'CHANGED ON THE SERVER, the pack\'s version replaces it')
+            log('write' + (' (dry run)' if dry else ''), path, len(text), 'characters |', note)
+            if dry or note == 'already there':
+                continue
+            bh.mkdir(self.sid, os.path.dirname('/' + path))
+            bh.write(self.sid, '/' + path, text)
+            if bh.read(self.sid, '/' + path).strip() != text.strip():
+                sys.exit(f'STOP: {path} was not written')
+        for path in gone:
+            log('no longer in the pack' + (' (dry run)' if dry else ''), path)
+            if not dry:
+                bh.mkdir(self.sid, os.path.dirname(f'{self.old}/{path}'))
+                try:
+                    self.rename(path, f'{self.old[1:]}/{path}')
+                except RuntimeError as e:
+                    log('  ', str(e)[:160])
+
+    def install(self, announced=False):
+        a = self.catalog()
+        if not a or a['modpack_version'] != self.version:
+            sys.exit(f'STOP: catalog at {a and a["modpack_version"]}, not {self.version}')
+        self.stop(announced)
         self.backup()
         st, txt = bh.call('POST', f'/servers/{self.sid}/minecraft/jars/{JAR}/install', {'type': 'update'})
         log('install (update, on top):', st, txt[:200])
@@ -388,29 +445,34 @@ class Server:
         by_key = {}
         for w in sorted(want):
             by_key.setdefault(mod_key(w), w)
-        have, moves = {}, []
-        for n, sz, t in self.files('/mods'):
+        have, moves, renames = {}, [], []
+        # the exact names first: with the same jar in the folder under two spellings, the second one goes aside
+        for n in sorted((n for n, *_ in self.files('/mods')), key=lambda n: (n not in want, n)):
             target = by_key.get(mod_key(n))
             if target and target not in have:
                 have[target] = n
                 if n != target:
-                    moves.append((f'mods/{n}', f'mods/{target}'))
+                    renames.append((f'mods/{n}', f'mods/{target}'))
             else:
                 moves.append((f'mods/{n}', f'{self.old[1:]}/{n}'))
         for n, sz, t in root:
             if n.startswith('CF_') and n.endswith('.jar') and n != jf:
                 moves.append((n, f'{self.old[1:]}/{n}'))
-        for frm, to in moves:
+        for frm, to in moves + renames:
             log('move' + (' (dry run)' if dry else ''), frm, '->', to)
             if not dry:
                 self.rename(frm, to)
+        if not dry:                                    # what really lies in the folder now
+            have = {n for n, *_ in self.files('/mods')} & want
         missing = sorted(want - set(have))
         log(f'mods: {len(have)} of {len(want)} from the server pack, missing {missing}')
         if missing and not dry:
             missing = self.pull_missing(missing)
         now = bh.read(self.sid, '/server.properties')
-        before = open(f'{self.snap}/server.properties').read()
-        if now.strip() != before.strip():
+        before = open(f'{self.snap}/server.properties').read() if os.path.exists(f'{self.snap}/server.properties') else None
+        if before is None and not dry:
+            sys.exit(f'STOP: no snapshot in {self.snap}')
+        if before is not None and now.strip() != before.strip():
             log('server.properties: back to the snapshot', '(dry run)' if dry else '')
             if not dry:
                 bh.write(self.sid, '/server.properties', before)
@@ -422,7 +484,7 @@ class Server:
                 bh.write(self.sid, remote, open(local).read())
                 if bh.read(self.sid, remote).strip() != open(local).read().strip():
                     sys.exit(f'STOP: {remote} was not written')
-        if missing:
+        if missing and not dry:
             sys.exit(f'STOP: {len(missing)} mods of the server pack are missing')
 
     def pull_missing(self, names):
@@ -478,11 +540,36 @@ class Server:
         if not m:
             sys.exit('STOP: the server did not come up')
 
-    def all(self, announce=None, warned=False):
+    def reachable(self):
+        """byhand: every new jar needs a download address before anybody is disconnected."""
+        z = zipfile.ZipFile(self.zip)
+        paths = {os.path.basename(n): n for n in z.namelist() if '/mods/' in n and n.endswith('.jar')}
+        have = {mod_key(n) for n, *_ in self.files('/mods')}
+        ok = True
+        for name in sorted(n for n in paths if mod_key(n) not in have):
+            url = jar_url(name, z.read(paths[name]), self.zip.replace(' Server Pack.zip', '.zip'))
+            log('new mod', name, '|', 'download address found' if url else 'NO DOWNLOAD ADDRESS')
+            ok &= bool(url)
+        return ok
+
+    def byhand(self, old_zip, announce=None, warned=False, dry=False):
+        ok = self.reachable()
+        if dry:
+            log('players online:', self.players_online())
+            self.write_changes(old_zip, dry=True)
+            self.align(dry=True)
+            return
+        if not ok:
+            sys.exit('STOP: a new mod cannot be downloaded yet (is it approved on CurseForge?)')
+        self.changes(old_zip)                        # stops here when a changed file is not text
+        self.all(announce, warned, old_zip)
+
+    def all(self, announce=None, warned=False, old_zip=None):
         # warned: the countdown already ran (a second start after a STOP right after "Updating now")
+        # old_zip: without the catalog (byhand)
         announced = warned
         if announce and not warned:
-            a = self.catalog()
+            a = self.catalog() if not old_zip else {'modpack_version': self.version}
             if not a or a['modpack_version'] != self.version:
                 sys.exit(f'STOP: catalog at {a and a["modpack_version"]}, not {self.version}')
             n = self.players_online()
@@ -491,8 +578,14 @@ class Server:
                 log('players online:', n, '- counting down', announce, 'minutes first')
                 self.announce(announce)
                 announced = True
-        self.install(announced)
+        if old_zip:
+            self.stop(announced)
+            self.backup()
+        else:
+            self.install(announced)
         try:
+            if old_zip:
+                self.write_changes(old_zip)
             self.align()
         except SystemExit as e:
             # V1.7.1 (18.12.2026): started without Quest Icons and Beach Craft. Blocks, items and mobs of a missing mod
@@ -516,6 +609,10 @@ def main(argv):
     s.extra = [tuple(argv[i + 1].split('=', 1)) for i, v in enumerate(argv) if v == '--put']
     if step == 'align':
         s.align(dry='--dry' in argv)
+    elif step == 'byhand':
+        if '--from' not in argv:
+            sys.exit('byhand needs --from OLD-SERVER-PACK.zip')
+        s.byhand(argv[argv.index('--from') + 1], announce, warned='--warned' in argv, dry='--dry' in argv)
     elif step == 'all':
         s.all(announce, warned='--warned' in argv)
     elif step == 'announce':
