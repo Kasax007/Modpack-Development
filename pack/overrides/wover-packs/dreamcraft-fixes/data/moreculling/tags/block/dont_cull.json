@@ -1,0 +1,30 @@
+{
+  "values": [
+    {"id": "betternether:anchor_tree_trapdoor", "required": false},
+    {"id": "betternether:brown_large_mushroom", "required": false},
+    {"id": "betternether:gloomwood_dark_trapdoor", "required": false},
+    {"id": "betternether:gloomwood_trapdoor", "required": false},
+    {"id": "betternether:lucis_mushroom", "required": false},
+    {"id": "betternether:mushroom_fir_trapdoor", "required": false},
+    {"id": "betternether:nether_reed_trapdoor", "required": false},
+    {"id": "betternether:potted_plant", "required": false},
+    {"id": "betternether:rubeus_trapdoor", "required": false},
+    {"id": "betternether:stalagnate_trapdoor", "required": false},
+    {"id": "betternether:wart_trapdoor", "required": false},
+    {"id": "betternether:willow_trapdoor", "required": false},
+    {"id": "dawnoftimebuilder:limestone_baluster", "required": false},
+    {"id": "dawnoftimebuilder:stone_bricks_fireplace", "required": false},
+    {"id": "mcwtrpdoors:acacia_ranch_trapdoor", "required": false},
+    {"id": "mcwtrpdoors:birch_ranch_trapdoor", "required": false},
+    {"id": "mcwtrpdoors:cherry_ranch_trapdoor", "required": false},
+    {"id": "mcwtrpdoors:crimson_ranch_trapdoor", "required": false},
+    {"id": "mcwtrpdoors:dark_oak_ranch_trapdoor", "required": false},
+    {"id": "mcwtrpdoors:jungle_ranch_trapdoor", "required": false},
+    {"id": "mcwtrpdoors:mangrove_ranch_trapdoor", "required": false},
+    {"id": "mcwtrpdoors:oak_ranch_trapdoor", "required": false},
+    {"id": "mcwtrpdoors:pale_oak_ranch_trapdoor", "required": false},
+    {"id": "mcwtrpdoors:poplar_ranch_trapdoor", "required": false},
+    {"id": "mcwtrpdoors:spruce_ranch_trapdoor", "required": false},
+    {"id": "mcwtrpdoors:warped_ranch_trapdoor", "required": false}
+  ]
+}

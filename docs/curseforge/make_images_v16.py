@@ -334,14 +334,15 @@ def esc(s):
 
 def modlist():
     """The mod list from pack/mods.json plus the two own mods tools/mkpack.py adds (Quest Icons, Beach Craft). "(client)" =
-    not in the server pack: client mods and what tools/slim_server.py and the newest upload plan leave out there."""
+    not in the server pack: client mods and what tools/slim_server.py and the upload plans leave out there."""
     import glob
     import json
     sys.path.insert(0, os.path.join(v15.REPO, 'tools'))
     import slim_server
-    plan = json.load(open(max(glob.glob(os.path.join(v15.REPO, 'tools', 'weekly', 'plan-*.json')), key=os.path.basename)))
+    # each server pack is built from the one before, so what one release left out stays out
+    plans = [json.load(open(p)) for p in glob.glob(os.path.join(v15.REPO, 'tools', 'weekly', 'plan-*.json'))]
     # Drippy says it runs on both sides, but mkpack.py keeps it out of the server pack (client_only.json)
-    out_ids = set(slim_server.DROP) | {i for p in plan.get('packs', []) for i in p.get('server_nojar', {})} | {'drippyloadingscreen'}
+    out_ids = set(slim_server.DROP) | {i for d in plans for p in d.get('packs', []) for i in p.get('server_nojar', {})} | {'drippyloadingscreen'}
     mods = json.load(open(os.path.join(v15.REPO, 'pack', 'mods.json')))
     own = [{'title': 'Quest Icons', 'slug': 'quest-icons', 'file': 'QuestIcons.jar', 'env': '*'},
            {'title': 'Beach Craft', 'slug': 'beach-craft', 'file': 'raft.jar', 'env': '*'}]

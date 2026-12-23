@@ -45,5 +45,11 @@ c/tags/block/relocation_not_supported (22.12.2026): sneak + right-click with emp
 but the same click makes Carry On pick the screen up. Carry On leaves blocks with this tag alone (its own block list still has
 the old id rftools:screen).
 
+moreculling/tags/block/dont_cull (23.12.2026): the mod More Culling hides the side of a block when the block beside it covers that
+side. It takes the outline of the neighbour for that. Some blocks have an outline that is larger than their model (trapdoors with
+holes, large mushrooms, a baluster, a fireplace): the ground or wall beside them became see-through. With this tag More Culling
+always draws the side that touches them. (Our own mods had the same fault and are fixed themselves: Tamacraft 1.3.7, Beach Craft
+3.4.16.)
+
 When this pack counts: WorldWeaver loads it on a server from the first start on, in singleplayer from the second time a new world
 is opened (tested 22.12.2026).

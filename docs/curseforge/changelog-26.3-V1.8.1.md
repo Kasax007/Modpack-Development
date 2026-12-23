@@ -15,6 +15,7 @@ worlds, your progress and your own settings stay.**
 ### Fixes
 - **Tamacraft 1.3.7:** the block under a Dragon Nest, Pet House or Bouncy Mushroom and the wall behind a Pet Portrait no
   longer lose their texture. The same goes for the wall behind a Ship Wheel from Beach Craft.
+- The same fault is gone for 26 blocks from other mods, most of them trapdoors from BetterNether and Macaw's Trapdoors.
 - Dying and respawning near a jukebox that stands close to a chest no longer throws you out with "Network Protocol
   Error".
 - The Dreamcraft Community Server no longer shows up twice in the server list if you had already added it under its other
