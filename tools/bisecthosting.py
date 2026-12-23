@@ -24,7 +24,7 @@ What works and what does not (tested 16.12.2026):
     does 443), files/pull (204, nothing arrives), files/wget (403, staff only), SFTP (port 2022, no password).
 Never wipe, reset or delete on the server without the user's explicit consent, and check the backups first.
 """
-import json, sys, time, urllib.request, urllib.error, urllib.parse
+import http.client, json, sys, time, urllib.request, urllib.error, urllib.parse
 
 BASE = 'https://games.bisecthosting.com/api/client'
 HEAD = {'Accept': 'application/json', 'Content-Type': 'application/json',
@@ -32,15 +32,27 @@ HEAD = {'Accept': 'application/json', 'Content-Type': 'application/json',
 
 
 def call(method, path, body=None):
-    """One API call; returns (status, text). body is sent as JSON. A pure read (GET, contents) is asked up to three times
-    when Bisect's web server answers with an error page (22.12.2026: "Something went wrong" during a snapshot)."""
-    pure = method == 'GET' or '/files/contents' in path
-    for i in range(3 if pure else 1):
-        st, txt = _call(method, path, body)
-        if st < 500 or '<html' not in txt.lower():
-            break
-        time.sleep(5 * (i + 1))
-    return st, txt
+    """One API call; returns (status, text). body is sent as JSON. "Too many requests" (429) means that nothing was done,
+    so every call waits and asks again. Reading and writing a file can be repeated without harm: they are tried up to
+    three times when the connection breaks or Bisect's web server answers with an error page (22.12.2026: "Something
+    went wrong" during a snapshot)."""
+    repeat = method == 'GET' or '/files/contents' in path or '/files/write' in path
+    tries = busy = 0
+    while True:
+        try:
+            st, txt = _call(method, path, body)
+        except (OSError, http.client.HTTPException):   # URLError, timeouts and lost connections are OSErrors
+            if not repeat or tries == 2:
+                raise
+            st, txt = 0, ''
+        if st == 429 and busy < 10:
+            busy += 1
+            time.sleep(min(60, 6 * busy))
+        elif st == 0 or (repeat and tries < 2 and st >= 500 and '<html' in txt.lower()):
+            tries += 1
+            time.sleep(5 * tries)
+        else:
+            return st, txt
 
 
 def _call(method, path, body=None):
@@ -94,6 +106,18 @@ def mkdir(sid, path):
             raise RuntimeError(f'create-folder {root}/{parts[i]}: {st} {txt[:200]}')
 
 
+def backups(sid):
+    """The daily backups, newest first. The panel's list is not always complete (23.12.2026: between 9 and 13 of 13 in six
+    calls), so the answers of four calls are put together."""
+    found = {}
+    for _ in range(4):
+        for b in get(f'/servers/{sid}/dailybackups').get('data', []):
+            a = b.get('attributes', b)
+            found[a['backup']] = a
+        time.sleep(1)
+    return [found[k] for k in sorted(found, reverse=True)]
+
+
 def push(sid, local, remote):
     """Copies the text files under the local folder to the remote folder (created as needed); returns the files."""
     import os
@@ -130,8 +154,8 @@ def main(argv):
         print(r['current_state'], f"RAM {res['memory_bytes'] / 2**30:.1f} GB", f"CPU {res['cpu_absolute']:.0f}%",
               f"disk {res['disk_bytes'] / 2**30:.1f} GB", f"uptime {res['uptime'] / 3.6e6:.1f} h")
     elif op == 'backups':
-        for b in get(f'/servers/{argv[1]}/dailybackups').get('data', []):
-            print(json.dumps(b.get('attributes', b))[:300])
+        for b in backups(argv[1]):
+            print(json.dumps(b)[:300])
     elif op == 'log':
         lines = read(argv[1], '/logs/latest.log').splitlines()
         print('\n'.join(lines[-int(argv[2] if len(argv) > 2 else 40):]))

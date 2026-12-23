@@ -177,6 +177,57 @@ def main():
         # the catalog is not there yet
         s, p = setup(tmp)
         check('all: stops when the catalog is behind', 'catalog at 1.0.0' in (stop_reason(lambda: s.all(30)) or '') and p.power == 'running')
+        # a data pack comes along (--put); the panel is busy (every 5th call: 429) and loses the connection now and then
+        for d, n in (('one/data/one/function', 6), ('two/data/two/function', 6)):
+            os.makedirs(f'{tmp}/packs/{d}', exist_ok=True)
+            for i in range(n):
+                with open(f'{tmp}/packs/{d}/f{i}.mcfunction', 'w') as fh:
+                    fh.write(f'say {d} {i}\n')
+        put = [(os.path.join(d, f), '/world/datapacks/' + os.path.relpath(os.path.join(d, f), f'{tmp}/packs'))
+               for d, _, files in sorted(os.walk(f'{tmp}/packs')) for f in sorted(files)]
+        for way in ('byhand', 'all'):
+            s, p = setup(tmp)
+            s.snapshot()
+            s.extra, p.catalog = put, '2.0.0' if way == 'all' else '1.0.0'
+            real, count, lost = p.call, [0], []
+
+            def busy(method, path, body=None):
+                count[0] += 1
+                if count[0] % 5 == 0:
+                    return 429, '{"errors": [{"detail": "Too Many Attempts."}]}'
+                if count[0] % 17 == 0 and 'files/write' in path:
+                    lost.append(path)
+                    raise ConnectionResetError('lost')
+                return real(method, path, body)
+            su.bh._call = busy
+            why = stop_reason(lambda: s.byhand(old, 30) if way == 'byhand' else s.all(30))
+            there = [r for l, r in put if p.f.get(r) == open(l, 'rb').read().strip()]
+            check(f'{way}: runs through although the panel is busy', why is None and p.power == 'running', why)
+            check(f'{way}: the 12 files of the data packs are there', len(there) == 12, there)
+            check(f'{way}: they came before the start', max(i for i, c in enumerate(p.calls) if c[1] == 'files/write' and 'datapacks' in c[2]['file'])
+                  < min(i for i, c in enumerate(p.calls) if c[1] == 'power' and c[2]['signal'] == 'start'))
+            check(f'{way}: every folder is asked for once', sum(c[1] == 'files/create-folder' and c[2]['name'] == 'function' for c in p.calls) == 2)
+            check(f'{way}: a lost connection was part of the test', lost, count)
+        # a lost connection while a jar is moved: not repeated blindly, the server stays offline
+        s, p = setup(tmp)
+        real = p.call
+
+        def broken(method, path, body=None):
+            if 'files/rename' in path:
+                raise ConnectionResetError('lost')
+            return real(method, path, body)
+        su.bh._call = broken
+        LOG.clear()
+        try:
+            s.byhand(old, 30)
+            why = None
+        except ConnectionResetError:
+            why = 'lost'
+        check('byhand: a lost connection while a jar is moved keeps the server offline', why == 'lost' and p.power == 'offline' and (any('stays OFFLINE' in x for x in LOG) or '-v' in sys.argv), (why, p.power))
+        su.bh._call = real
+        why = stop_reason(lambda: s.byhand(old, None, warned=True))
+        mods = sorted(n for n in p.f if n.startswith('/mods/'))
+        check('byhand: a second start with --warned finishes the update', why is None and p.power == 'running' and mods == ['/mods/a+1.jar', '/mods/b-2.jar'], (why, p.power, mods))
         # dry run
         LOG.clear()
         s, p = setup(tmp, **{'/config/x.json': '{"v": 1, "mine": true}'})

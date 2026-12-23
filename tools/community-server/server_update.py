@@ -270,9 +270,8 @@ class Server:
         root = {n for n, *_ in self.files('/')}
         log('server:', self.state(), '| players online:', self.players_online(), '| is_installing:',
             at.get('is_installing'), '| start jar:', jf, 'present' if jf in root else 'MISSING')
-        st, txt = bh.call('GET', f'/servers/{self.sid}/dailybackups')
-        for b in json.loads(txt).get('data', [])[:3]:
-            log('backup:', json.dumps(b.get('attributes', b))[:200])
+        for b in bh.backups(self.sid)[:3]:
+            log('backup:', json.dumps(b)[:200])
 
     def snapshot(self):
         os.makedirs(self.snap, exist_ok=True)
@@ -477,10 +476,14 @@ class Server:
             if not dry:
                 bh.write(self.sid, '/server.properties', before)
         apply_settings(self.sid, dry)
+        made = set()
         for local, remote in self.extra:
             log('put', local, '->', remote, '(dry run)' if dry else '')
             if not dry:
-                bh.mkdir(self.sid, os.path.dirname(remote))
+                folder = os.path.dirname(remote)
+                if folder not in made:                  # once per folder: a data pack has many files, the panel counts calls
+                    bh.mkdir(self.sid, folder)
+                    made.add(folder)
                 bh.write(self.sid, remote, open(local).read())
                 if bh.read(self.sid, remote).strip() != open(local).read().strip():
                     sys.exit(f'STOP: {remote} was not written')
@@ -587,7 +590,7 @@ class Server:
             if old_zip:
                 self.write_changes(old_zip)
             self.align()
-        except SystemExit as e:
+        except (SystemExit, Exception) as e:
             # V1.7.1 (18.12.2026): started without Quest Icons and Beach Craft. Blocks, items and mobs of a missing mod
             # are gone for good once a chunk or a player is saved, so the server stays offline until the mods are there
             log('align:', e, '- the server stays OFFLINE (a world without a mod of the pack loses its blocks and items)')
