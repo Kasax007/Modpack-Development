@@ -469,8 +469,10 @@ m.quest('legend', 'Legendary Arsenal', 11, -1, [
     TIP + 'Unique weapons of the &eArsenal&7 are only found in the world - in dungeon chests and on bosses. Each one has its own spell.',
     TIP + 'Find or claim one of them.'],
     [item('arsenal:unique_claymore_1')], [crate('epic')], deps=['runes', 'jewels'], optional=True)
-m.quest('armory', 'Epic Armor', 7, -4.4, [
-    TIP + '&eArmory&7 (RPG Series) turns netherite class armor into epic sets at a smithing table: an &eEpic Armor Upgrade&7 template plus a &eLost&7 or &eForgotten Crystal&7 of your class. Templates and crystals are rare loot; diamonds copy a template.'],
+m.quest('armory', 'Superior Armor Upgrade', 7, -4.4, [
+    TIP + '&eArmory&7 (RPG Series) turns netherite class armor into epic sets at a smithing table. You need the smithing template &eSuperior Armor Upgrade&7 and a &eLost&7 or &eForgotten Crystal&7 of your class.',
+    TIP + 'Both are loot. The best place is the &dEnd&7: the chests of &eEnd Cities&7 and the &eEnder Dragon&7. With a lot of luck the Wither, the Warden and the Lich drop them too.',
+    TIP + 'One template is enough: a template and 7 diamonds make two.'],
     [item('armory_rpgs:epic_armor_upgrade')], [crate('epic')], deps=['netherite'], optional=True)
 m.quest('done', '&5Awakened Power', 13.6, 0.6, [KEEPER + '"Your power is awake. Now carry it into the fire."'],
         [xp(20)], [crate('epic'), choice(('jewelry:ruby_ring', 1), ('jewelry:sapphire_ring', 1), ('jewelry:jade_ring', 1), ('jewelry:citrine_ring', 1))],

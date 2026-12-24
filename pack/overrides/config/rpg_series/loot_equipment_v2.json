@@ -387,7 +387,7 @@
       ]
     },
     "minecraft:chests/end_city_treasure": {
-      "rolls": 0.942,
+      "rolls": 1.0,
       "bonus_rolls": 0.0,
       "entries": [
         {
@@ -462,6 +462,14 @@
             "count_min": 0,
             "count_max": 1
           }
+        },
+        {
+          "id": "#rpg_series:loot_tier/tier_5_armors",
+          "weight": 2
+        },
+        {
+          "id": "armory_rpgs:epic_armor_upgrade",
+          "weight": 8
         }
       ]
     },
@@ -626,8 +634,8 @@
       ]
     },
     "minecraft:entities/ender_dragon": {
-      "rolls": 3.018,
-      "bonus_rolls": 0.151,
+      "rolls": 4.0,
+      "bonus_rolls": 0.2,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_4_weapons",
@@ -643,6 +651,10 @@
           "weight": 1
         },
         {
+          "id": "#rpg_series:loot_tier/tier_5_armors",
+          "weight": 3
+        },
+        {
           "id": "#rpg_series:loot_tier/tier_3_relics",
           "filters": [
             "#rpg_series:loot_theme/dragon"
@@ -652,8 +664,8 @@
       ]
     },
     "minecraft:entities/wither": {
-      "rolls": 1.055,
-      "bonus_rolls": 0.106,
+      "rolls": 1.117,
+      "bonus_rolls": 0.112,
       "skip_conditions": true,
       "entries": [
         {
@@ -676,12 +688,16 @@
         {
           "id": "#rpg_series:loot_tier/tier_5_weapons",
           "weight": 1
+        },
+        {
+          "id": "#rpg_series:loot_tier/tier_5_armors",
+          "weight": 1
         }
       ]
     },
     "minecraft:entities/warden": {
-      "rolls": 1.566,
-      "bonus_rolls": 0.157,
+      "rolls": 1.661,
+      "bonus_rolls": 0.166,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -703,22 +719,30 @@
         {
           "id": "#rpg_series:loot_tier/tier_5_weapons",
           "weight": 1
+        },
+        {
+          "id": "#rpg_series:loot_tier/tier_5_armors",
+          "weight": 1
         }
       ]
     },
     "minecells:entities/conjunctivius": {
-      "rolls": 1.035,
-      "bonus_rolls": 0.104,
+      "rolls": 1.247,
+      "bonus_rolls": 0.125,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_5_weapons",
+          "weight": 1
+        },
+        {
+          "id": "#rpg_series:loot_tier/tier_5_armors",
           "weight": 1
         }
       ]
     },
     "minecells:entities/concierge": {
-      "rolls": 1.94,
-      "bonus_rolls": 0.194,
+      "rolls": 2.0,
+      "bonus_rolls": 0.2,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_4_weapons",
@@ -787,6 +811,10 @@
             "count_min": 0,
             "count_max": 1
           }
+        },
+        {
+          "id": "#rpg_series:loot_tier/tier_5_armors",
+          "weight": 1
         }
       ]
     },
@@ -823,8 +851,8 @@
       ]
     },
     "bosses_of_mass_destruction:entities/lich": {
-      "rolls": 0.896,
-      "bonus_rolls": 0.09,
+      "rolls": 0.945,
+      "bonus_rolls": 0.095,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -846,12 +874,16 @@
         {
           "id": "#rpg_series:loot_tier/tier_5_weapons",
           "weight": 1
+        },
+        {
+          "id": "#rpg_series:loot_tier/tier_5_armors",
+          "weight": 1
         }
       ]
     },
     "bosses_of_mass_destruction:entities/void_blossom": {
-      "rolls": 1.323,
-      "bonus_rolls": 0.132,
+      "rolls": 1.381,
+      "bonus_rolls": 0.138,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -873,12 +905,16 @@
         {
           "id": "#rpg_series:loot_tier/tier_5_weapons",
           "weight": 1
+        },
+        {
+          "id": "#rpg_series:loot_tier/tier_5_armors",
+          "weight": 1
         }
       ]
     },
     "bosses_of_mass_destruction:chests/gauntlet": {
-      "rolls": 1.048,
-      "bonus_rolls": 0.105,
+      "rolls": 1.099,
+      "bonus_rolls": 0.11,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_3_weapons",
@@ -894,6 +930,10 @@
           "weight": 1
         },
         {
+          "id": "#rpg_series:loot_tier/tier_5_armors",
+          "weight": 1
+        },
+        {
           "id": "#rpg_series:loot_tier/tier_3_accessories",
           "weight": 2
         },
@@ -904,8 +944,8 @@
       ]
     },
     "bosses_of_mass_destruction:chests/obsidilith": {
-      "rolls": 1.952,
-      "bonus_rolls": 0.195,
+      "rolls": 2.0,
+      "bonus_rolls": 0.2,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_4_weapons",
@@ -983,12 +1023,16 @@
             "count_min": 0,
             "count_max": 1
           }
+        },
+        {
+          "id": "#rpg_series:loot_tier/tier_5_armors",
+          "weight": 1
         }
       ]
     },
     "friendsandfoes:entities/wildfire": {
-      "rolls": 0.564,
-      "bonus_rolls": 0.056,
+      "rolls": 0.629,
+      "bonus_rolls": 0.063,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_3_accessories",
@@ -1001,12 +1045,16 @@
         {
           "id": "#rpg_series:loot_tier/tier_5_weapons",
           "weight": 1
+        },
+        {
+          "id": "#rpg_series:loot_tier/tier_5_armors",
+          "weight": 1
         }
       ]
     },
     "formidulus:entities/deer_god": {
-      "rolls": 1.311,
-      "bonus_rolls": 0.131,
+      "rolls": 1.462,
+      "bonus_rolls": 0.146,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_3_weapons",
@@ -1023,6 +1071,10 @@
         },
         {
           "id": "#rpg_series:loot_tier/tier_5_weapons",
+          "weight": 1
+        },
+        {
+          "id": "#rpg_series:loot_tier/tier_5_armors",
           "weight": 1
         }
       ]
@@ -1209,8 +1261,8 @@
       ]
     },
     "eternal_starlight:bosses/boss_common": {
-      "rolls": 1.934,
-      "bonus_rolls": 0.193,
+      "rolls": 2.0,
+      "bonus_rolls": 0.2,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_4_accessories",
@@ -1279,6 +1331,10 @@
             "count_min": 0,
             "count_max": 1
           }
+        },
+        {
+          "id": "#rpg_series:loot_tier/tier_5_armors",
+          "weight": 1
         }
       ]
     },
@@ -4154,9 +4210,14 @@
       ]
     },
     "block_factorys_bosses:chests/dragon_trial": {
-      "rolls": 2.0,
-      "bonus_rolls": 0.2,
-      "entries": []
+      "rolls": 0.439,
+      "bonus_rolls": 0.044,
+      "entries": [
+        {
+          "id": "#rpg_series:loot_tier/tier_5_armors",
+          "weight": 1
+        }
+      ]
     },
     "block_factorys_bosses:chests/undead_arena_rare": {
       "rolls": 0.396,
@@ -4174,8 +4235,8 @@
       ]
     },
     "fdbosses:entities/chesed": {
-      "rolls": 0.91,
-      "bonus_rolls": 0.182,
+      "rolls": 1.0,
+      "bonus_rolls": 0.2,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_3_weapons",
@@ -4203,15 +4264,33 @@
             "max_power": 30.0,
             "allow_treasure": true
           }
+        },
+        {
+          "id": "#rpg_series:loot_tier/tier_5_armors",
+          "weight": 1,
+          "enchant": {
+            "min_power": 1.0,
+            "max_power": 30.0,
+            "allow_treasure": true
+          }
         }
       ]
     },
     "fdbosses:entities/malkuth": {
-      "rolls": 0.518,
-      "bonus_rolls": 0.104,
+      "rolls": 0.624,
+      "bonus_rolls": 0.125,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_5_weapons",
+          "weight": 1,
+          "enchant": {
+            "min_power": 1.0,
+            "max_power": 30.0,
+            "allow_treasure": true
+          }
+        },
+        {
+          "id": "#rpg_series:loot_tier/tier_5_armors",
           "weight": 1,
           "enchant": {
             "min_power": 1.0,
@@ -4241,8 +4320,8 @@
       ]
     },
     "cataclysm:entities/ender_guardian": {
-      "rolls": 1.952,
-      "bonus_rolls": 0.195,
+      "rolls": 2.0,
+      "bonus_rolls": 0.2,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_4_weapons",
@@ -4320,12 +4399,16 @@
             "count_min": 0,
             "count_max": 1
           }
+        },
+        {
+          "id": "#rpg_series:loot_tier/tier_5_armors",
+          "weight": 1
         }
       ]
     },
     "cataclysm:entities/netherite_monstrosity": {
-      "rolls": 1.048,
-      "bonus_rolls": 0.105,
+      "rolls": 1.099,
+      "bonus_rolls": 0.11,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_3_weapons",
@@ -4341,6 +4424,10 @@
           "weight": 1
         },
         {
+          "id": "#rpg_series:loot_tier/tier_5_armors",
+          "weight": 1
+        },
+        {
           "id": "#rpg_series:loot_tier/tier_3_accessories",
           "weight": 2
         },
@@ -4351,8 +4438,8 @@
       ]
     },
     "cataclysm:entities/ignited_revenant": {
-      "rolls": 0.564,
-      "bonus_rolls": 0.056,
+      "rolls": 0.629,
+      "bonus_rolls": 0.063,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_3_accessories",
@@ -4365,12 +4452,16 @@
         {
           "id": "#rpg_series:loot_tier/tier_5_weapons",
           "weight": 1
+        },
+        {
+          "id": "#rpg_series:loot_tier/tier_5_armors",
+          "weight": 1
         }
       ]
     },
     "cataclysm:entities/ignis": {
-      "rolls": 1.952,
-      "bonus_rolls": 0.195,
+      "rolls": 2.0,
+      "bonus_rolls": 0.2,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_3_weapons",
@@ -4448,12 +4539,16 @@
             "count_min": 0,
             "count_max": 1
           }
+        },
+        {
+          "id": "#rpg_series:loot_tier/tier_5_armors",
+          "weight": 1
         }
       ]
     },
     "cataclysm:entities/the_harbinger": {
-      "rolls": 1.858,
-      "bonus_rolls": 0.186,
+      "rolls": 2.0,
+      "bonus_rolls": 0.2,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_4_weapons",
@@ -4474,6 +4569,10 @@
         },
         {
           "id": "#rpg_series:loot_tier/tier_5_weapons",
+          "weight": 1
+        },
+        {
+          "id": "#rpg_series:loot_tier/tier_5_armors",
           "weight": 1
         }
       ]
@@ -4494,8 +4593,8 @@
       ]
     },
     "mowziesmobs:entities/ferrous_wroughtnaut": {
-      "rolls": 1.323,
-      "bonus_rolls": 0.132,
+      "rolls": 1.381,
+      "bonus_rolls": 0.138,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -4517,12 +4616,16 @@
         {
           "id": "#rpg_series:loot_tier/tier_5_weapons",
           "weight": 1
+        },
+        {
+          "id": "#rpg_series:loot_tier/tier_5_armors",
+          "weight": 1
         }
       ]
     },
     "mowziesmobs:entities/frostmaw": {
-      "rolls": 1.139,
-      "bonus_rolls": 0.114,
+      "rolls": 1.213,
+      "bonus_rolls": 0.121,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -4539,6 +4642,10 @@
         },
         {
           "id": "#rpg_series:loot_tier/tier_5_weapons",
+          "weight": 1
+        },
+        {
+          "id": "#rpg_series:loot_tier/tier_5_armors",
           "weight": 1
         }
       ]
@@ -4587,8 +4694,8 @@
       ]
     },
     "twilightforest:entities/naga": {
-      "rolls": 1.216,
-      "bonus_rolls": 0.122,
+      "rolls": 1.284,
+      "bonus_rolls": 0.128,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -4609,13 +4716,17 @@
         },
         {
           "id": "#rpg_series:loot_tier/tier_5_weapons",
+          "weight": 1
+        },
+        {
+          "id": "#rpg_series:loot_tier/tier_5_armors",
           "weight": 1
         }
       ]
     },
     "twilightforest:entities/lich": {
-      "rolls": 1.216,
-      "bonus_rolls": 0.122,
+      "rolls": 1.284,
+      "bonus_rolls": 0.128,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_2_weapons",
@@ -4636,6 +4747,10 @@
         },
         {
           "id": "#rpg_series:loot_tier/tier_5_weapons",
+          "weight": 1
+        },
+        {
+          "id": "#rpg_series:loot_tier/tier_5_armors",
           "weight": 1
         }
       ]
@@ -4684,8 +4799,8 @@
       ]
     },
     "twilightforest:entities/hydra": {
-      "rolls": 1.261,
-      "bonus_rolls": 0.126,
+      "rolls": 1.324,
+      "bonus_rolls": 0.132,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_3_weapons",
@@ -4716,12 +4831,16 @@
         {
           "id": "#rpg_series:loot_tier/tier_5_weapons",
           "weight": 1
+        },
+        {
+          "id": "#rpg_series:loot_tier/tier_5_armors",
+          "weight": 1
         }
       ]
     },
     "twilightforest:entities/ur_ghast": {
-      "rolls": 1.222,
-      "bonus_rolls": 0.122,
+      "rolls": 1.289,
+      "bonus_rolls": 0.129,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_3_weapons",
@@ -4743,12 +4862,16 @@
         {
           "id": "#rpg_series:loot_tier/tier_5_weapons",
           "weight": 1
+        },
+        {
+          "id": "#rpg_series:loot_tier/tier_5_armors",
+          "weight": 1
         }
       ]
     },
     "twilightforest:entities/alpha_yeti": {
-      "rolls": 1.5,
-      "bonus_rolls": 0.15,
+      "rolls": 1.61,
+      "bonus_rolls": 0.161,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_4_weapons",
@@ -4770,12 +4893,16 @@
         {
           "id": "#rpg_series:loot_tier/tier_5_weapons",
           "weight": 1
+        },
+        {
+          "id": "#rpg_series:loot_tier/tier_5_armors",
+          "weight": 1
         }
       ]
     },
     "twilightforest:entities/snow_queen": {
-      "rolls": 1.542,
-      "bonus_rolls": 0.154,
+      "rolls": 1.642,
+      "bonus_rolls": 0.164,
       "entries": [
         {
           "id": "#rpg_series:loot_tier/tier_4_weapons",
@@ -4800,6 +4927,10 @@
         },
         {
           "id": "#rpg_series:loot_tier/tier_5_weapons",
+          "weight": 1
+        },
+        {
+          "id": "#rpg_series:loot_tier/tier_5_armors",
           "weight": 1
         }
       ]
