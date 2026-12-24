@@ -8,12 +8,17 @@ the server that needs this version.
 ### Fixes
 - **A dedicated server could stop because it was not able to load one class of Nameless Trinkets.** With Quest Icons 1.3.17
   the server loads it just like a single player world does. Single player was never affected.
+- **Quest "Bottled Souls":** the text now says how many full Soul Jars the seeds of a creature need. It is four jars of the
+  same creature, one Soulium Seed Base and four essences.
 
 ### How to update your server
 **Your server already runs V1.9.0? Then two files are enough.** Stop the server and take them from the new server pack:
 - `mods/QuestIcons-1.3.17+26.3.jar` goes into your `mods` folder. Delete the old `QuestIcons-1.3.16+26.3.jar` there.
 - `config/questsicons/pack_options.json` replaces your file with that name. If you changed something in yours, keep it and
   put this line at the top of its list `"pack_fixes"`: `"nameless_trinkets_server": true,`
+
+The corrected quest text is in `config/questsicons/quests/chapters/mystic.snbt`. Copy this file as well if you like, the
+fix works without it.
 
 Start the server. In the log, the line `Pack fixes switched on` now also names `nameless_trinkets_server`.
 

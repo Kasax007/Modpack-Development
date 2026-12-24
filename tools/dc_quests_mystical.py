@@ -157,7 +157,7 @@ y.quest('soulium', 'Soulium', 12.6, 1.8, [
     [item(MA + 'soulium_dust', 4)], [rxp(100)], deps=['tertium', 'nether:start'], optional=True)
 y.quest('dagger', 'Bottled Souls', 12.6, 3.2, [
     TIP + 'Carry an empty &eSoul Jar&7 and strike the last blow with the &eSoulium Dagger&7: the soul of the creature goes into the jar. One jar holds only one kind.',
-    TIP + 'A full jar, a &eSoulium Seed Base&7 and essence make seeds of that creature: cows, zombies, blazes, wither skeletons - their crops give the drops.'],
+    TIP + '&eFour full jars&7 of the same creature, a &eSoulium Seed Base&7 and four essences make its seeds on the Infusion Altar: cows, zombies, blazes, wither skeletons - their crops give the drops.'],
     [item([MA + 'soulium_dagger', MA + 'passive_soulium_dagger', MA + 'hostile_soulium_dagger']), item(MA + 'soul_jar', 4)], [give(MA + 'soulium_dust', 4), rxp(120)], icon=MA + 'soulium_dagger', deps=['soulium'], optional=True)
 
 # ------------------------------------------------------------------------------------------------ machines

@@ -787,7 +787,7 @@
 			optional: true
 			description: [
 				"&7Carry an empty &eSoul Jar&7 and strike the last blow with the &eSoulium Dagger&7: the soul of the creature goes into the jar. One jar holds only one kind."
-				"&7A full jar, a &eSoulium Seed Base&7 and essence make seeds of that creature: cows, zombies, blazes, wither skeletons - their crops give the drops."
+				"&7&eFour full jars&7 of the same creature, a &eSoulium Seed Base&7 and four essences make its seeds on the Infusion Altar: cows, zombies, blazes, wither skeletons - their crops give the drops."
 			]
 			tasks: [
 				{
