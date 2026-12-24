@@ -79,7 +79,7 @@ def main():
             placed = server.ask('function old_server:place', 'all blocks are placed', 120)
             log('blocks placed' if placed else 'the blocks were not placed')
             text = R.scene('old_server', a.out, ['-Pscene=newmods', f'-Pplan={plan}', f'-Pserver=127.0.0.1:{R.PORT}', '-Puser=' + R.USER,
-                                                    '-Pnodev'] + (['-Pxmx=5G'] if a.own else []), log)
+                                                    '-Pnodev', '-Pxmx=5G'], log)   # 5G: the whole pack with a world of its own fills 4G
         finally:
             server.stop()
     for line in re.findall(r'\[newmods\] ((?:CHECK|RESULT).*)', text):

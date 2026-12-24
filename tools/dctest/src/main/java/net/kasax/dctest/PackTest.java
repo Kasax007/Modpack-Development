@@ -4,8 +4,10 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.Difficulty;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,6 +18,16 @@ import org.slf4j.LoggerFactory;
  */
 public class PackTest implements FabricClientGameTest {
     static final Logger LOG = LoggerFactory.getLogger("dctest");
+
+    /**
+     * Leaves a server the way the game's own "Disconnect" button does: the connection is closed first. ({@code Minecraft.disconnect(screen, false)} alone keeps it
+     * open until the server gives the player up after two minutes, and that late end is then handled in the middle of the next world.)
+     */
+    static void leaveServer(ClientGameTestContext ctx) {
+        ctx.runOnClient(mc -> mc.disconnectFromWorld(ClientLevel.DEFAULT_QUIT_MESSAGE));
+        ctx.waitFor(mc -> mc.level == null, 20 * 120);
+        ctx.setScreen(TitleScreen::new);
+    }
 
     @Override
     public void runTest(ClientGameTestContext ctx) {

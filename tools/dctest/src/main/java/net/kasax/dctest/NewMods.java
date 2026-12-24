@@ -752,8 +752,7 @@ public class NewMods {
                 ctx.setScreen(() -> null);
                 waitDrawn(ctx);
                 tests(ctx, null, plan);
-                ctx.runOnClient(mc -> mc.disconnect(new net.minecraft.client.gui.screens.TitleScreen(), false));
-                ctx.waitFor(mc -> mc.level == null, 20 * 120);
+                PackTest.leaveServer(ctx);
             }
             // "then": one more plan ({setup, tests}) in a new world of the player, after the server was left
             if (joined && plan.has("then")) {

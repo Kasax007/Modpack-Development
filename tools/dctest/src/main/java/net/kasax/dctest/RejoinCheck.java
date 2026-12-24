@@ -169,8 +169,7 @@ final class RejoinCheck {
     }
 
     private static void leave(ClientGameTestContext ctx) {
-        ctx.runOnClient(mc -> mc.disconnect(new TitleScreen(), false));
-        ctx.waitFor(mc -> mc.level == null, 20 * 120);
+        PackTest.leaveServer(ctx);
         ctx.waitTicks(40);
     }
 

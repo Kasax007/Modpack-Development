@@ -77,8 +77,7 @@ final class Crafting {
             waitDrawn(ctx);
             serverQuestBook(ctx);
             checks(ctx, c -> ctx.runOnClient(mc -> mc.player.connection.sendCommand(c)), "server " + server);
-            ctx.runOnClient(mc -> mc.disconnect(new TitleScreen(), false));
-            ctx.waitFor(mc -> mc.level == null, 20 * 120);
+            PackTest.leaveServer(ctx);
         }
         PackTest.LOG.info("[craft] RESULT {} {}/{} failed: {}", failed.isEmpty() ? "PASS" : "FAIL", total - failed.size(), total, failed);
     }
