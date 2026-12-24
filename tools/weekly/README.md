@@ -37,7 +37,8 @@ not craft):
    uploads and writes no state.
 3. `tools/dctest/release_check.py` on exactly these two zips (see `tools/dctest/README.md`, about 50 minutes). It
    also compares the release with the last one (quest ids, mods, registries, the last release's world).
-4. Upload only when its report says PASS.
+4. Upload only when its report says PASS: `weekly_upload.py PLAN STATE --built` sends the two zips of the dry run byte for
+   byte (since V1.9.0; without `--built` it builds the same zips again, which takes ten minutes for the server pack).
    The changelog of every pack version needs a section "How to update your server" with the steps for server owners
    (`weekly_upload.py` refuses a pack without it). If the steps or the layout of the server pack changed, follow them with
    `tools/dctest/update_steps.py OLD_SERVER_PACK.zip NEW_SERVER_PACK.zip --out DIR` (about 5 minutes).

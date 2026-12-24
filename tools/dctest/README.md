@@ -29,7 +29,7 @@ book, and continuity between versions (nothing a player has may get lost in an u
    not compare how many states a block has on both sides: one more property in one block, and every block behind it looks
    like another one, without a message. The test places up to 12 blocks of every mod on the server pack of the last release
    and the new client must see each of them as it is; `--own PLAN.json` adds steps in a new world after leaving the server.
-4. Only with every check PASS: the real `weekly_upload.py` run.
+4. Only with every check PASS: `weekly_upload.py PLAN STATE --built`, which sends exactly the zips that were checked.
 5. After the upload: `release_check.py --promote <dir>` makes this release the one the next check compares with
    (copies `<dir>/baseline` to `$DC_BASELINES/<version>`, default `/home/user/Archive/research/dreamcraft-releases`;
    commit it in the Archive).

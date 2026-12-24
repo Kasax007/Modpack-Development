@@ -1,4 +1,4 @@
-"""weekly_upload.py PLAN.json STATE.json [--dry-run] : the weekly CurseForge round in one go.
+"""weekly_upload.py PLAN.json STATE.json [--dry-run | --built] : the weekly CurseForge round in one go.
 
 1. Upload every mod of the plan (skips those STATE already has).
 2. Wait until CurseForge approved them (file list status 4).
@@ -14,8 +14,10 @@ Plan format: see tools/weekly/README.md.
 before the real run, and the zips the release check tests). Mods that STATE already has keep their real file ids, so
 with the mods uploaded first the dry-run zips are the ones that go out; the others keep the file ids the previous packs
 have as stand-ins.
+--built uploads the zips of the last dry run as they are, byte for byte, instead of building them again. So exactly the
+files go out that the release check has tested. It stops when they have changed since then or do not fit the plan.
 """
-import json, os, re, subprocess, sys, time, urllib.error, urllib.request, uuid, zipfile
+import hashlib, json, os, re, subprocess, sys, time, urllib.error, urllib.request, uuid, zipfile
 
 UA = {'User-Agent': 'Kasax007-release/1.0'}
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -25,6 +27,35 @@ LIMIT = int(499.5 * 2**20)   # CurseForge's upload API took 500.0 MiB and refuse
 
 def log(*a):
     print(time.strftime('%H:%M:%S'), *a, flush=True)
+
+
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        while part := f.read(1 << 20):
+            h.update(part)
+    return h.hexdigest()
+
+
+def fits_plan(client_zip, server_zip, pack, state, work):
+    """--built: why the zips in the work folder may not go out, or None."""
+    if not (os.path.exists(client_zip) and os.path.exists(server_zip)):
+        return 'there is no built zip'
+    man = json.loads(zipfile.ZipFile(client_zip).read('manifest.json'))
+    have = {str(f['projectID']): f['fileID'] for f in man['files']}
+    want = {str(pid): state['mods'][name] for pid, name in pack['files'].items()}
+    want |= {str(pid): int(fid) for pid, fid in pack.get('extra_files', {}).items()}
+    wrong = {pid: have.get(pid) for pid, fid in want.items() if have.get(pid) != int(fid)}
+    if wrong:
+        return f'other file ids in the manifest: {wrong}'
+    if not man['version'].endswith(pack['version']):
+        return f'it is version {man["version"]}'
+    path = os.path.join(work, 'built.json')
+    tested = json.load(open(path)) if os.path.exists(path) else {}
+    for z in (client_zip, server_zip):
+        if tested.get(os.path.basename(z)) != sha256(z):
+            return f'{os.path.basename(z)} has changed since the dry run'
+    return None
 
 
 def upload(project, path, changelog_text, display, versions=None, relations=None, parent=None):
@@ -116,6 +147,7 @@ def main():
     plan = json.load(open(sys.argv[1]))
     state_path = sys.argv[2]
     dry = '--dry-run' in sys.argv[3:]
+    built = '--built' in sys.argv[3:] and not dry
     state = json.load(open(state_path)) if os.path.exists(state_path) and not dry else {}
     save = lambda: json.dump(state, open(state_path, 'w'), indent=1)
     work = plan['work_dir']
@@ -193,13 +225,19 @@ def main():
             args += ['--client-name', p['client_name']]
         if p.get('server_name'):
             args += ['--server-name', p['server_name']]
-        out = subprocess.run(args, capture_output=True, text=True)
-        log(out.stdout.strip(), out.stderr.strip()[-500:])
-        if out.returncode != 0:
-            sys.exit(f'{p["name"]}: repack failed')
         name = json.loads(zipfile.ZipFile(prev_c).read('manifest.json'))['name']
         client_zip = os.path.join(work, p.get('client_name') or f'{name} {p["version"]}.zip')
         server_zip = os.path.join(work, p.get('server_name') or f'{name} {p["version"]} Server Pack.zip')
+        if built:
+            why = fits_plan(client_zip, server_zip, p, state, work)
+            if why:
+                sys.exit(f'{p["name"]}: --built, but {why}')
+            log(p['name'], 'the zips of the dry run go out as they are')
+        else:
+            out = subprocess.run(args, capture_output=True, text=True)
+            log(out.stdout.strip(), out.stderr.strip()[-500:])
+            if out.returncode != 0:
+                sys.exit(f'{p["name"]}: repack failed')
         # before anything is uploaded: CurseForge's API resets the connection for files above 500 MiB
         if LIMIT < os.path.getsize(server_zip) < LIMIT * 1.004:   # a little too big: pack the same files again, more tightly (some minutes)
             sys.path.insert(0, os.path.dirname(REPACK))
@@ -225,6 +263,9 @@ def main():
         log(p['name'], f'all {len(files)} manifest files download')
         changelog = open(p['changelog'], encoding='utf-8').read()
         if dry:
+            sums = os.path.join(work, 'built.json')
+            known = json.load(open(sums)) if os.path.exists(sums) else {}
+            json.dump(known | {os.path.basename(z): sha256(z) for z in (client_zip, server_zip)}, open(sums, 'w'), indent=1)
             log(p['name'], 'dry run: would upload', client_zip, 'and', server_zip, 'with', p['display'], '/', p['server_display'])
             continue
         if not ps.get('client'):
