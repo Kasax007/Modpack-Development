@@ -471,6 +471,10 @@ def main():
     shared = sum(1 for m in client_mods if m in facts['server']['mods'])
     add('release files', [{'check': 'client and server pack have the same version of every shared mod', 'ok': not differ,
                            'details': f'{shared} shared mods' + (f'; different: {"; ".join(differ[:8])}' if differ else '')}])
+    own = re.search(r'^fabric_version=(\S+)', open(os.path.join(HERE, 'gradle.properties')).read(), re.M).group(1)
+    packs = next((mod_version(os.path.join(a.jars, f))[1] for f in sorted(os.listdir(a.jars)) if f.startswith('fabric-api')), None)
+    add('release files', [{'check': 'the test client runs the Fabric API of the pack', 'ok': own == packs,
+                           'details': f'test client {own} (fabric_version in gradle.properties), pack {packs}'}])
     add('release files', language_checks(os.path.join(RUN, 'mods'), a.client_zip))
     user = ['-Puser=' + USER, '-Pnodev']
 

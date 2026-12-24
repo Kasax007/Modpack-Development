@@ -129,7 +129,8 @@ final class Crafting {
         var rm = server.getRecipeManager();
         var level = server.overworld();
         int all = 0, same = 0, other = 0, special = 0, odd = 0;
-        List<String> none = new ArrayList<>(), others = new ArrayList<>();
+        java.util.Map<String, Integer> otherMods = new java.util.TreeMap<>();
+        List<String> none = new ArrayList<>(), others = new ArrayList<>(), nothing = new ArrayList<>();
         for (var h : rm.getRecipes()) {
             if (h.value().getType() != net.minecraft.world.item.crafting.RecipeType.CRAFTING) continue;
             var r = (net.minecraft.world.item.crafting.CraftingRecipe) h.value();
@@ -161,15 +162,23 @@ final class Crafting {
                 if (got.isPresent()) break;
             }
             if (got.isEmpty()) { none.add(h.id().identifier().toString()); continue; }
+            if (((net.minecraft.world.item.crafting.CraftingRecipe) got.get().value()).assemble(in).isEmpty()) nothing.add(h.id().identifier().toString());
             if (got.get().id().equals(h.id())) { same++; continue; }
             ItemStack want = r.assemble(in), have = ((net.minecraft.world.item.crafting.CraftingRecipe) got.get().value()).assemble(in);
             if (ItemStack.isSameItemSameComponents(want, have)) same++;
-            else { other++; if (others.size() < 40) others.add(h.id().identifier() + " -> " + got.get().id().identifier()); }
+            else {
+                other++;
+                String mine = h.id().identifier().getNamespace(), wins = got.get().id().identifier().getNamespace();
+                otherMods.merge(mine + " -> " + wins, 1, Integer::sum);
+                if (others.size() < 40) others.add(h.id().identifier() + " -> " + got.get().id().identifier());
+            }
         }
         PackTest.LOG.info("[craft] recipe sweep: {} crafting recipes built from their ingredients: {} found, {} another recipe wins (same input), {} not found; {} special, {} without ingredients",
                 all, same, other, none.size(), special, odd);
         PackTest.LOG.info("[craft] recipe sweep, another recipe wins (first 40): {}", others);
+        PackTest.LOG.info("[craft] recipe sweep, another recipe wins, by mod: {}", otherMods);
         record("every crafting recipe is found by the recipe manager", none.isEmpty(), none.size() + " not found: " + (none.size() > 60 ? none.subList(0, 60) + " ..." : none));
+        record("every crafting recipe gives something", nothing.isEmpty(), nothing.size() + " give nothing: " + (nothing.size() > 60 ? nothing.subList(0, 60) + " ..." : nothing));
     }
 
     /** Logs without a recipe of their own, on purpose. */
@@ -208,18 +217,31 @@ final class Crafting {
         }
     }
 
-    /** RFTools: the syringe has to be full of the mob the recipe names, the digit dimlet has to show the digit it names. */
+    /** A copy of the item that carries this data component of a mod. */
+    private static ItemStack with(ItemStack s, String component, Object data) {
+        @SuppressWarnings("unchecked")
+        var type = (net.minecraft.core.component.DataComponentType<Object>) BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(net.minecraft.resources.Identifier.parse(component));
+        ItemStack full = s.copy();
+        full.set(type, data);
+        return full;
+    }
+
+    /**
+     * RFTools: the syringe has to be full of the mob the recipe names, the digit dimlet has to show the digit it names.
+     * Mystical Agriculture: only a soul jar with souls in it can be emptied.
+     */
     private static ItemStack filled(Object r, ItemStack s) {
         try {
             String id = BuiltInRegistries.ITEM.getKey(s.getItem()).toString();
             if (id.equals("rftoolsutility:syringe")) {
                 Object mob = r.getClass().getMethod("getMobId").invoke(r);
-                Object data = Class.forName("mcjty.rftoolsutility.modules.spawner.data.SyringeData").getConstructor(mob.getClass(), int.class).newInstance(mob, 10);
-                @SuppressWarnings("unchecked")
-                var type = (net.minecraft.core.component.DataComponentType<Object>) BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(net.minecraft.resources.Identifier.parse("rftoolsutility:syringe_data"));
-                ItemStack full = s.copy();
-                full.set(type, data);
-                return full;
+                return with(s, "rftoolsutility:syringe_data",
+                        Class.forName("mcjty.rftoolsutility.modules.spawner.data.SyringeData").getConstructor(mob.getClass(), int.class).newInstance(mob, 10));
+            }
+            if (id.equals("mysticalagriculture:soul_jar") && r.getClass().getSimpleName().equals("SoulJarEmptyRecipe")) {
+                var mob = net.minecraft.resources.Identifier.parse("mysticalagriculture:zombie");
+                return with(s, "mysticalagriculture:soul_jar",
+                        Class.forName("com.blakebr0.mysticalagriculture.api.components.SoulJarComponent").getConstructor(mob.getClass(), double.class).newInstance(mob, 4.0));
             }
             if (id.equals("rftoolsdim:digit_dimlet")) {
                 String digit = (String) r.getClass().getMethod("getInput").invoke(r);
@@ -233,6 +255,18 @@ final class Crafting {
         return s;
     }
 
+    /** Shaped recipes that keep their pattern to themselves (Cucumber: tag results, upgrades that keep the damage): the grid the recipe book would lay out. */
+    private static List<java.util.Optional<net.minecraft.world.item.crafting.Ingredient>> placedIngredients(Object r) {
+        if (!(r instanceof net.minecraft.world.item.crafting.CraftingRecipe recipe)) return null;
+        var place = recipe.placementInfo();
+        if (place.isImpossibleToPlace()) return null;
+        List<java.util.Optional<net.minecraft.world.item.crafting.Ingredient>> out = new ArrayList<>();
+        for (int i : place.slotsToIngredientIndex()) {
+            out.add(i == net.minecraft.world.item.crafting.PlacementInfo.EMPTY_SLOT ? java.util.Optional.empty() : java.util.Optional.of(place.ingredients().get(i)));
+        }
+        return out;
+    }
+
     @SuppressWarnings("unchecked")
     private static List<java.util.Optional<net.minecraft.world.item.crafting.Ingredient>> shapedIngredients(Object r) {
         try {
@@ -241,7 +275,7 @@ final class Crafting {
             for (Object o : l) if (!(o instanceof java.util.Optional<?>)) return null;
             return (List<java.util.Optional<net.minecraft.world.item.crafting.Ingredient>>) v;
         } catch (ReflectiveOperationException e) {
-            return null;
+            return placedIngredients(r);
         }
     }
 

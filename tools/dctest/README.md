@@ -23,6 +23,12 @@ book, and continuity between versions (nothing a player has may get lost in an u
    If the update steps for server owners or the layout of the server pack changed: `update_steps.py OLD_SERVER_PACK.zip
    NEW_SERVER_PACK.zip --out DIR [--warm SERVER_DIR] [--lock FILE]` follows them on a real server, in a new folder and in the
    same folder (about 5 minutes; since V1.8.1).
+   If an own mod changed the properties of a block that already exists: `old_server.py --old-server-zip OLD_SERVER_PACK.zip
+   --client-zip NEW.zip --jars DIR --registry BASELINE/registry.json.gz --out DIR` (about 10 minutes; since V1.9.0). Many
+   players update before their server does. Blocks travel as numbers that count the states of all blocks, and Fabric does
+   not compare how many states a block has on both sides: one more property in one block, and every block behind it looks
+   like another one, without a message. The test places up to 12 blocks of every mod on the server pack of the last release
+   and the new client must see each of them as it is; `--own PLAN.json` adds steps in a new world after leaving the server.
 4. Only with every check PASS: the real `weekly_upload.py` run.
 5. After the upload: `release_check.py --promote <dir>` makes this release the one the next check compares with
    (copies `<dir>/baseline` to `$DC_BASELINES/<version>`, default `/home/user/Archive/research/dreamcraft-releases`;
@@ -52,7 +58,8 @@ ERROR lines that are understood and harmless go into `known_errors.json` with th
 - **Release files** (`continuity.py`, seconds): the same version in both zips; client and server pack carry the same
   quest book and the same shared config files; no player files in the client overrides (`options.txt`,
   `servers.dat`, saves, Xaero waypoints, JEI bookmarks, pinned quests, ...: an update would overwrite them) and no
-  world or player files in the server pack; client and server pack have the same version of every shared mod.
+  world or player files in the server pack; client and server pack have the same version of every shared mod;
+  the test client runs the Fabric API of the pack (`fabric_version` in `gradle.properties`; a new one needs one build online).
 - **Continuity** against the last release: no chapter, quest or task id gone (progress and completion are stored under
   them), no reward id gone (claimed rewards), no mod gone from either pack, no item, block, mob, block entity,
   enchantment, effect, potion, profession, biome, structure or dimension gone. INFO: mods added or updated, changed
@@ -71,7 +78,8 @@ ERROR lines that are understood and harmless go into `known_errors.json` with th
   after owning a staff (needs the NERB whitelist in `config/nerb-server.json5`); Graveyard charred log → planks →
   sticks and scorched wood → planks (Beach Craft 3.4.13). Singleplayer adds a server-side sweep: every
   `#minecraft:logs` item and every pair of planks must give a result, and every one of the ~10,100 crafting recipes is
-  laid into a grid from its own ingredients (shaped recipes by reflection, also non-vanilla classes) and must be found.
+  laid into a grid from its own ingredients (shaped recipes by reflection, also non-vanilla classes, or by the layout of
+  the recipe book) and must be found and give something.
   "Another recipe wins" (same input) is listed, not failed. An INFO line shows that `/gamerule limited_crafting true`
   makes nothing craftable in this pack (NERB `DISABLED` unlocks no recipe): tell server owners to keep it false.
 - **Cooking table** (Cooking for Blockheads) and **loot crates** (Quest Icons, no opening may give nothing).

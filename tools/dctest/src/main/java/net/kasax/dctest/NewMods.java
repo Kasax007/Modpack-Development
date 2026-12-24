@@ -450,6 +450,59 @@ public class NewMods {
             check(st.has("name") ? st.get("name").getAsString() : "distance", high && d >= a.get(2).getAsDouble() && d <= a.get(3).getAsDouble(),
                 String.format("at %.1f %.1f %.1f, %.0f blocks from %s %s%s", p[0], p[1], p[2], d, a.get(0), a.get(1),
                     square ? " (the larger of x and z)" : ""));
+        } else if (st.has("seen")) {
+            // a file with "x y z block" per line (as in commands, with [state] if it is not the default one): the client must see all that.
+            // Where it sees something else the server is asked: some blocks change their own state as soon as they stand there (Waystones' warp plate)
+            List<String> want;
+            try {
+                want = java.nio.file.Files.readAllLines(java.nio.file.Path.of(st.get("seen").getAsString()));
+            } catch (java.io.IOException e) {
+                want = List.of("0 0 0 minecraft:barrier");
+                log("seen: {}", e.toString());
+            }
+            List<String> lines = want;
+            List<String[]> other = ctx.computeOnClient(mc -> {
+                List<String[]> out = new ArrayList<>();
+                for (String line : lines) {
+                    String[] f = line.split(" ");
+                    var pos = new net.minecraft.core.BlockPos(Integer.parseInt(f[0]), Integer.parseInt(f[1]), Integer.parseInt(f[2]));
+                    try {
+                        var state = net.minecraft.commands.arguments.blocks.BlockStateParser.parseForBlock(
+                            net.minecraft.core.registries.BuiltInRegistries.BLOCK, f[3], false).blockState();
+                        var sees = mc.level.getBlockState(pos);
+                        if (sees != state) out.add(new String[]{f[0] + " " + f[1] + " " + f[2], f[3],
+                            net.minecraft.commands.arguments.blocks.BlockStateParser.serialize(sees)});
+                    } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+                        out.add(new String[]{"", f[3], e.getMessage()});
+                    }
+                }
+                return out;
+            });
+            List<String> wrong = new ArrayList<>(), moved = new ArrayList<>();
+            for (String[] o : other) {
+                boolean so = !o[0].isEmpty() && moved.size() + wrong.size() < 40
+                    && String.join(" ", console(ctx, srv, "execute if block " + o[0] + " " + o[2], 10)).contains("Test passed");
+                (so ? moved : wrong).add(o[1] + " looks like " + o[2]);
+            }
+            moved.forEach(m -> log("changed by itself on the server: {}", m));
+            wrong.forEach(w -> log("wrong block: {}", w));
+            check(st.has("name") ? st.get("name").getAsString() : "every block is seen as it is", wrong.isEmpty(),
+                (lines.size() - wrong.size()) + " of " + lines.size() + " blocks right" + (moved.isEmpty() ? "" : ", " + moved.size() + " of them changed by themselves on the server"));
+        } else if (st.has("numbers")) {
+            // blocks are sent as numbers: every state of every block must have one that leads back to it
+            int[] n = ctx.computeOnClient(mc -> {
+                var numbers = net.minecraft.world.level.block.Block.BLOCK_STATE_REGISTRY;
+                int all = 0, lost = 0;
+                for (var block : net.minecraft.core.registries.BuiltInRegistries.BLOCK) {
+                    for (var state : block.getStateDefinition().getPossibleStates()) {
+                        all++;
+                        if (numbers.byId(numbers.getId(state)) != state) lost++;
+                    }
+                }
+                return new int[]{all, lost};
+            });
+            check(st.has("name") ? st.get("name").getAsString() : "every state of every block has its number", n[1] == 0,
+                (n[0] - n[1]) + " of " + n[0] + " states");
         } else if (st.has("meet")) {
             // finds the creature with this name on the client, goes to a free place beside it and looks at it until the crosshair is on it
             String who = st.get("meet").getAsString();
@@ -701,6 +754,17 @@ public class NewMods {
                 tests(ctx, null, plan);
                 ctx.runOnClient(mc -> mc.disconnect(new net.minecraft.client.gui.screens.TitleScreen(), false));
                 ctx.waitFor(mc -> mc.level == null, 20 * 120);
+            }
+            // "then": one more plan ({setup, tests}) in a new world of the player, after the server was left
+            if (joined && plan.has("then")) {
+                log("OWN WORLD");
+                try (TestSingleplayerContext sp = ctx.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> {
+                    s.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE);
+                    s.setAllowCommands(true);
+                }).create()) {
+                    waitDrawn(ctx);
+                    tests(ctx, sp.getServer(), plan.getAsJsonObject("then"));
+                }
             }
         }
         long failed = CHECKS.stream().filter(c -> c.startsWith("FAIL")).count();
