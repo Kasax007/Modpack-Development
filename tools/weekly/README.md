@@ -22,6 +22,9 @@ Plan (`plan-<date>.json`):
   optional `server_nojar` (mod id → reason: leaves the server pack only) and `readme_sub` (wording of its README),
   optional `extra_files` (mods of other authors: project id → CurseForge file id) with `extra_server_jars` (the same
   files as jars, for the server pack). `mods` may be empty for a pack-only update.
+  Every pack is compared with its previous version (`lost_settings.py OLD.zip NEW.zip`, also usable by hand): a file or
+  a setting (JSON, TOML, properties) that has gone missing stops the run, in the dry run already. What has to go on purpose
+  is named in the plan's `lost_ok`, exactly as the script prints it.
   A server pack just above the 499.5 MiB that the script allows is packed again more tightly (`tools/zipsqueeze.py`, needs
   `pip install zopfli`, same files, about 0.3 % smaller); if that is not enough, leave out mods with `server_nojar`.
   Pack game versions: `pack_versions`.

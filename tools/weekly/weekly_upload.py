@@ -4,6 +4,7 @@
 2. Wait until CurseForge approved them (file list status 4).
 3. Build each pack from its previous version with tools/repack.py (previous zips are downloaded from CurseForge),
    with the new mod files in the manifest and the new jars in the server pack (plus the pack's optional overlay).
+   Stop when a file or a setting of the previous version is missing (lost_settings.py), unless the plan allows it.
 4. Check that every manifest file downloads (HTTP 307), retrying while CurseForge still caches a 404.
 5. Upload each pack, then its server pack as additional file (parentFileID), and wait for the approval.
 
@@ -18,6 +19,8 @@ have as stand-ins.
 files go out that the release check has tested. It stops when they have changed since then or do not fit the plan.
 """
 import hashlib, json, os, re, subprocess, sys, time, urllib.error, urllib.request, uuid, zipfile
+
+from lost_settings import lost
 
 UA = {'User-Agent': 'Kasax007-release/1.0'}
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -238,6 +241,12 @@ def main():
             log(out.stdout.strip(), out.stderr.strip()[-500:])
             if out.returncode != 0:
                 sys.exit(f'{p["name"]}: repack failed')
+        # nothing the last version had may go missing by accident (rule of 24.12.2026)
+        gone = [g for g in lost(prev_c, client_zip) + lost(prev_s, server_zip) if g not in p.get('lost_ok', [])]
+        if gone:
+            sys.exit(f'{p["name"]}: the last version had these files or settings, this one has not: {sorted(set(gone))}. '
+                     'Bring them back, or name them in "lost_ok" of the plan when they have to go')
+        log(p['name'], 'no file and no setting of the last version is missing')
         # before anything is uploaded: CurseForge's API resets the connection for files above 500 MiB
         if LIMIT < os.path.getsize(server_zip) < LIMIT * 1.004:   # a little too big: pack the same files again, more tightly (some minutes)
             sys.path.insert(0, os.path.dirname(REPACK))

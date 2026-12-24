@@ -31,7 +31,8 @@
     "cucumber_big_slots": true,
     "cucumber_take_out": true,
     "cucumber_unknown_items": true,
-    "mystical_soul_jars": true
+    "mystical_soul_jars": true,
+    "nameless_trinkets_server": true
   },
   "missing_names": {
     "item.minionade_mining_dimension.portal_frame": "Mining Portal Frame",
