@@ -107,7 +107,7 @@ def setup(tmp, players=0, **server_changes):
     live['/mods/a-1.jar'] = live.pop('/mods/a+1.jar')          # Bisect's spelling
     live.update({'/server.properties': b'server-port=25565\nmotd=hello', '/CF_old.jar': b'x' * 617, '/world/level.dat': b'w',
                  '/logs/latest.log': b'[old] start\nDone (9.9s)!\n', '/config/chunkloaders-common.toml': b'maxLoadedChunksPerPlayer = 25\ninactivityTimeout = 60',
-                 '/config/voicechat/voicechat-server.properties': b'port=24454', '/config/fast-rtp.json': b'{\n "radius":2000,\n}',
+                 '/config/voicechat/voicechat-server.properties': b'port=24454', '/config/fast-rtp.json': b'{\n "radius":2000,\n}', '/config/ledger.toml': b'[database]\nautoPurgeDays = -1\n',
                  '/world/serverconfig/openpartiesandclaims-server-claim-config.toml': b'playersByPlayers = true\nnaturalSpawnHostile = false'})
     live.update({k: byt(v) for k, v in server_changes.items()})
     panel = Panel(live, players)
@@ -152,7 +152,8 @@ def main():
             check(f'{way}: the old jar is kept aside', '/alte-mods-vor-2.0.0/b-1.jar' in p.f)
             check(f'{way}: changed and new config files', 'Käse' in p.f.get('/config/x.json', b'').decode() and '/config/new/deep.txt' in p.f)
             check(f'{way}: server.properties and world stay', b'motd=hello' in p.f['/server.properties'] and p.f['/world/level.dat'] == b'w')
-            check(f'{way}: community settings', b'= 100' in p.f['/config/chunkloaders-common.toml'] and (way == 'all' or b'port=25566' in p.f['/config/voicechat/voicechat-server.properties']))
+            check(f'{way}: community settings', b'= 100' in p.f['/config/chunkloaders-common.toml'] and (way == 'all' or (b'port=25566' in p.f['/config/voicechat/voicechat-server.properties']
+                                                             and b'autoPurgeDays = 30' in p.f['/config/ledger.toml'])))
             check(f'{way}: backup before anything changes', [c[1] for c in p.calls if c[0] == 'BACKUP' or c[1] in ('files/pull', 'files/rename', 'files/write') or c[1].endswith('/install')][0] == '')
             check(f'{way}: a config the pack no longer has is not left in place', '/config/gone.txt' not in p.f)
             check(f'{way}: the server runs again', p.power == 'running')
@@ -189,15 +190,17 @@ def main():
             s, p = setup(tmp)
             s.snapshot()
             s.extra, p.catalog = put, '2.0.0' if way == 'all' else '1.0.0'
-            real, count, lost = p.call, [0], []
+            real, count, writes, lost = p.call, [0], [0], []
 
             def busy(method, path, body=None):
                 count[0] += 1
                 if count[0] % 5 == 0:
                     return 429, '{"errors": [{"detail": "Too Many Attempts."}]}'
-                if count[0] % 17 == 0 and 'files/write' in path:
-                    lost.append(path)
-                    raise ConnectionResetError('lost')
+                if 'files/write' in path:
+                    writes[0] += 1
+                    if writes[0] % 4 == 0:
+                        lost.append(path)
+                        raise ConnectionResetError('lost')
                 return real(method, path, body)
             su.bh._call = busy
             why = stop_reason(lambda: s.byhand(old, 30) if way == 'byhand' else s.all(30))

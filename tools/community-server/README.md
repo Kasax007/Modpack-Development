@@ -186,6 +186,8 @@ These go into `server.properties` and the Chunk Loaders config. Before each chan
 - **Random teleport:** `/rtp` up to 10,000 blocks away (`"radius": 10000` in `config/fast-rtp.json`, the pack has 2000;
   `minRadius` 300 stays). Wish of the author, 20.12.2026; `server_update.py` writes it again after every update
   (`SETTINGS`).
+- **Ledger keeps 30 days** (`autoPurgeDays = 30` in `config/ledger.toml`; the default -1 never deletes anything and the
+  database only grows). Wish of the author, 23.12.2026; also in `SETTINGS`.
 
 ## 20.12.2026: Ledger saved nothing, Quest Icons 1.3.11 by hand
 

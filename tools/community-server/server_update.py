@@ -80,6 +80,8 @@ SETTINGS = [
      [('playersByPlayers', ' = ', 'false'), ('naturalSpawnHostile', ' = ', 'false')]),
     # /rtp up to 10,000 blocks away (author 20.12.2026; the pack's default is 2000, minRadius 300 stays)
     ('/config/fast-rtp.json', [('"radius"', ':', '10000,')]),
+    # Ledger forgets entries older than 30 days (author 23.12.2026; default -1 = never, the database only grows)
+    ('/config/ledger.toml', [('autoPurgeDays', ' = ', '30')]),
 ]
 
 
