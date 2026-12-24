@@ -40,6 +40,48 @@ public class NewMods {
         log("CHECK {}: {} {}: {}", mod, name, ok ? "PASS" : "FAIL", details);
     }
 
+    /** the nearest creature with this name that the client knows */
+    static net.minecraft.world.entity.Entity named(net.minecraft.client.Minecraft mc, String who) {
+        net.minecraft.world.entity.Entity best = null;
+        if (mc.level == null || mc.player == null) return null;
+        for (var e : mc.level.entitiesForRendering())
+            if (e != mc.player && e.getName().getString().equals(who) && (best == null || e.distanceToSqr(mc.player) < best.distanceToSqr(mc.player))) best = e;
+        return best;
+    }
+
+    /** a free place to stand beside a creature with nothing between the two (another one every turn), or null */
+    static double[] beside(net.minecraft.client.Minecraft mc, net.minecraft.world.entity.Entity e, int turn) {
+        if (e == null) return null;
+        List<double[]> out = new ArrayList<>();
+        for (double r : new double[]{1.7, 2.2, 1.3}) for (int k = 0; k < 8; k++) for (double up : new double[]{0, .5, -.5, 1, -1}) {
+            double x = e.getX() + Math.sin(k * Math.PI / 4) * r, y = Math.round((e.getY() + up) * 16) / 16.0, z = e.getZ() + Math.cos(k * Math.PI / 4) * r;
+            var box = mc.player.getDimensions(net.minecraft.world.entity.Pose.STANDING).makeBoundingBox(x, y + .01, z);
+            if (!mc.level.noCollision(mc.player, box) || mc.level.noCollision(mc.player, box.move(0, -.3, 0))) continue;
+            var eye = new net.minecraft.world.phys.Vec3(x, y + 1.62, z);
+            var hit = mc.level.clip(new net.minecraft.world.level.ClipContext(eye, e.getBoundingBox().getCenter(),
+                    net.minecraft.world.level.ClipContext.Block.OUTLINE, net.minecraft.world.level.ClipContext.Fluid.NONE, mc.player));
+            if (hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS) { out.add(new double[]{Math.round(x * 100) / 100.0, y, Math.round(z * 100) / 100.0}); break; }
+        }
+        return out.isEmpty() ? null : out.get(turn % out.size());
+    }
+
+    /** points on a block that the player can see from where they stand (checked with the game's own ray) */
+    static List<net.minecraft.world.phys.Vec3> aimPoints(net.minecraft.client.Minecraft mc, net.minecraft.core.BlockPos pos) {
+        List<net.minecraft.world.phys.Vec3> out = new ArrayList<>();
+        if (mc.player == null || mc.level == null) return out;
+        var eye = mc.player.getEyePosition();
+        double[] part = {.5, .8, .2};
+        for (var b : mc.level.getBlockState(pos).getShape(mc.level, pos, net.minecraft.world.phys.shapes.CollisionContext.of(mc.player)).toAabbs())
+            for (double fy : part) for (double fx : part) for (double fz : part) {
+                var p = new net.minecraft.world.phys.Vec3(pos.getX() + b.minX + (b.maxX - b.minX) * fx, pos.getY() + b.minY + (b.maxY - b.minY) * fy, pos.getZ() + b.minZ + (b.maxZ - b.minZ) * fz);
+                if (p.distanceTo(eye) > mc.player.blockInteractionRange() - .1) continue;
+                var hit = mc.level.clip(new net.minecraft.world.level.ClipContext(eye, eye.add(p.subtract(eye).scale(1.05)),
+                        net.minecraft.world.level.ClipContext.Block.OUTLINE, net.minecraft.world.level.ClipContext.Fluid.NONE, mc.player));
+                if (hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK && hit.getBlockPos().equals(pos)) out.add(p);
+            }
+        return out;
+    }
+
     static List<String> console(ClientGameTestContext ctx, TestServerContext srv, String command, int ticks) {
         if (srv == null) return player(ctx, command, ticks);   // -Pserver: the test player (an operator there) types it
         int n = CONSOLE.size();
@@ -107,6 +149,11 @@ public class NewMods {
             console(ctx, srv, c, ticks);
         } else if (st.has("use")) {
             for (int i = 0; i < st.get("use").getAsInt(); i++) { ctx.getInput().pressKey(o -> o.keyUse); ctx.waitTicks(ticks); }
+        } else if (st.has("holduse")) {
+            ctx.getInput().holdKey(o -> o.keyUse);
+            ctx.waitTicks(st.get("holduse").getAsInt());
+            ctx.getInput().releaseKey(o -> o.keyUse);
+            ctx.waitTicks(5);
         } else if (st.has("attack")) {
             ctx.getInput().holdKey(o -> o.keyAttack);
             ctx.waitTicks(st.get("attack").getAsInt());
@@ -177,6 +224,83 @@ public class NewMods {
             ctx.waitTicks(st.get("holdjump").getAsInt());
             ctx.getInput().releaseKey(o -> o.keyJump);
             ctx.waitTicks(ticks);
+        } else if (st.has("flying")) {
+            // start flying (jump twice), climb a little, then watch for N ticks whether the flight ends by itself
+            int n = st.get("flying").getAsInt(), drops = 0, last = -1;
+            StringBuilder when = new StringBuilder();
+            startFlying(ctx);
+            ctx.getInput().holdKey(o -> o.keyJump);
+            ctx.waitTicks(25);
+            ctx.getInput().releaseKey(o -> o.keyJump);
+            boolean began = ctx.computeOnClient(mc -> mc.player.getAbilities().flying);
+            for (int i = 0; i < n; i++) {
+                ctx.waitTicks(1);
+                if (!ctx.computeOnClient(mc -> mc.player.getAbilities().flying)) {
+                    drops++;
+                    when.append(i).append(' ');
+                    startFlying(ctx);
+                    ctx.getInput().holdKey(o -> o.keyJump);
+                    ctx.waitTicks(10);
+                    ctx.getInput().releaseKey(o -> o.keyJump);
+                    i += 16;
+                }
+            }
+            check(st.has("name") ? st.get("name").getAsString() : "the flight goes on", began && (st.has("drops") ? drops > 0 : drops == 0),
+                    "started " + began + ", ended by itself " + drops + " times in " + n + " ticks, at " + when);
+        } else if (st.has("path")) {
+            // follow the player for N ticks: where does it touch the ground, how high does it get? All figures are relative to the
+            // start. "fling": T holds the use key for T ticks first (bow, slingshot), "fwd": T walks forward for up to T ticks, until it falls.
+            // "touch": [[number, dx, dz, radius], ...] (1 = first touch), "rise": [min, max], "bounce": [min, max] = how high above the
+            // first touch it gets afterwards, "health": least health at the end
+            int n = st.get("path").getAsInt();
+            double[] a = pos(ctx);
+            if (st.has("fling")) {
+                ctx.getInput().holdKey(o -> o.keyUse);
+                ctx.waitTicks(st.get("fling").getAsInt());
+                ctx.getInput().releaseKey(o -> o.keyUse);
+            }
+            if (st.has("fwd")) {
+                ctx.getInput().holdKey(o -> o.keyUp);
+                for (int i = 0; i < st.get("fwd").getAsInt() && pos(ctx)[1] > a[1] - 0.1; i++) ctx.waitTicks(1);
+                ctx.getInput().releaseKey(o -> o.keyUp);
+            }
+            List<double[]> touch = new ArrayList<>();
+            double[] last = pos(ctx);
+            double top = last[1], before = 0, bounce = 0;
+            boolean wet = last[3] > 0;
+            for (int i = 0; i < n; i++) {
+                ctx.waitTicks(1);
+                double[] q = pos(ctx);
+                double dy = q[1] - last[1];
+                if (before < -0.15 && dy > -0.02 || q[3] > 0 && !wet) touch.add(new double[]{i, q[0] - a[0], last[1] - a[1], q[2] - a[2], q[3]});
+                wet = q[3] > 0;
+                top = Math.max(top, q[1]);
+                if (!touch.isEmpty()) bounce = Math.max(bounce, q[1] - a[1] - touch.get(0)[2]);
+                before = dy;
+                last = q;
+            }
+            StringBuilder sb = new StringBuilder(String.format("highest +%.1f, touches:", top - a[1]));
+            for (double[] q : touch) sb.append(String.format(" [%.0f: %.1f %.1f %.1f%s]", q[0], q[1], q[2], q[3], q[4] > 0 ? " water" : ""));
+            if (!touch.isEmpty()) sb.append(String.format(", bounced up to %.1f", bounce));
+            sb.append(String.format(", ends at %.1f %.1f %.1f, health %.1f", last[0] - a[0], last[1] - a[1], last[2] - a[2], last[4]));
+            boolean ok = true;
+            if (st.has("touch")) for (JsonElement e : st.getAsJsonArray("touch")) {
+                JsonArray w = e.getAsJsonArray();
+                int k = w.get(0).getAsInt() - 1;
+                ok &= k < touch.size() && touch.get(k)[4] == 0
+                        && Math.hypot(touch.get(k)[1] - w.get(1).getAsDouble(), touch.get(k)[3] - w.get(2).getAsDouble()) <= w.get(3).getAsDouble();
+            }
+            if (st.has("rise")) {
+                JsonArray w = st.getAsJsonArray("rise");
+                ok &= top - a[1] >= w.get(0).getAsDouble() && top - a[1] <= w.get(1).getAsDouble();
+            }
+            if (st.has("bounce")) {
+                JsonArray w = st.getAsJsonArray("bounce");
+                ok &= bounce >= w.get(0).getAsDouble() && bounce <= w.get(1).getAsDouble();
+            }
+            if (st.has("health")) ok &= last[4] >= st.get("health").getAsDouble();
+            if (st.has("name")) check(st.get("name").getAsString(), ok, sb.toString());
+            else log("path {}", sb);
         } else if (st.has("jump")) {
             ctx.getInput().pressKey(o -> o.keyJump);
             ctx.waitTicks(ticks);
@@ -265,6 +389,17 @@ public class NewMods {
             // 26.3 runs on SDL: key codes are not GLFW's any more, so the debug screen key goes by its constant
             ctx.getInput().pressKey(InputConstants.KEY_F3);
             ctx.waitTicks(ticks);
+        } else if (st.has("hud")) {
+            // shows or hides everything but the world (like F1)
+            boolean on = st.get("hud").getAsBoolean();
+            ctx.runOnClient(mc -> { if (mc.gui.hud.isHidden() == on) mc.gui.hud.toggle(); });
+            ctx.waitTicks(3);
+        } else if (st.has("rd")) {
+            int n = st.get("rd").getAsInt();
+            ctx.runOnClient(mc -> { mc.options.renderDistance().set(n); mc.options.simulationDistance().set(Math.min(n, 8)); });
+            ctx.waitTicks(ticks);
+        } else if (st.has("drawn")) {
+            waitDrawn(ctx);
         } else if (st.has("screen")) {
             String cls = ctx.computeOnClient(mc -> mc.gui.screen() == null ? "null" : mc.gui.screen().getClass().getName());
             boolean ok = Pattern.compile(st.get("screen").getAsString()).matcher(cls).find();
@@ -309,9 +444,133 @@ public class NewMods {
             double[] p = ctx.computeOnClient(mc -> new double[]{mc.player.getX(), mc.player.getY(), mc.player.getZ()});
             double dx = Math.abs(p[0] - a.get(0).getAsDouble()), dz = Math.abs(p[2] - a.get(1).getAsDouble());
             double d = square ? Math.max(dx, dz) : Math.hypot(dx, dz);
-            check(st.has("name") ? st.get("name").getAsString() : "distance", d >= a.get(2).getAsDouble() && d <= a.get(3).getAsDouble(),
+            // "y": [min, max] checks the height too
+            JsonArray h = st.has("y") ? st.getAsJsonArray("y") : null;
+            boolean high = h == null || p[1] >= h.get(0).getAsDouble() && p[1] <= h.get(1).getAsDouble();
+            check(st.has("name") ? st.get("name").getAsString() : "distance", high && d >= a.get(2).getAsDouble() && d <= a.get(3).getAsDouble(),
                 String.format("at %.1f %.1f %.1f, %.0f blocks from %s %s%s", p[0], p[1], p[2], d, a.get(0), a.get(1),
                     square ? " (the larger of x and z)" : ""));
+        } else if (st.has("meet")) {
+            // finds the creature with this name on the client, goes to a free place beside it and looks at it until the crosshair is on it
+            String who = st.get("meet").getAsString();
+            boolean ok = false;
+            String seen = "nobody of this name near";
+            for (int n = 0; n < 6 && !ok; n++) {
+                int turn = n;
+                double[] p = ctx.computeOnClient(mc -> beside(mc, named(mc, who), turn));
+                if (p == null) { ctx.waitTicks(15); continue; }
+                console(ctx, srv, "tp @p " + p[0] + " " + p[1] + " " + p[2], 8);
+                for (int i = 0; i < 4 && !ok; i++) {
+                    ctx.runOnClient(mc -> {
+                        var e = named(mc, who);
+                        if (e == null) return;
+                        var d = e.getBoundingBox().getCenter().add(0, e.getBbHeight() * .2, 0).subtract(mc.player.getEyePosition());
+                        mc.player.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
+                        mc.player.setXRot((float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z))));
+                    });
+                    ctx.waitTicks(2);
+                    ok = ctx.computeOnClient(mc -> mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult h && h.getEntity() == named(mc, who));
+                    seen = ctx.computeOnClient(mc -> mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult h ? h.getEntity().getName().getString()
+                            : mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult b ? mc.level.getBlockState(b.getBlockPos()).getBlock().toString() : "nothing");
+                }
+            }
+            check(st.has("name") ? st.get("name").getAsString() : "meet " + who, ok, "the crosshair is on " + seen);
+        } else if (st.has("aimat")) {
+            // goes to one standing place after the other and turns until the crosshair really is on the wanted block (nothing and nobody in between)
+            JsonArray q = st.getAsJsonArray("aimat");
+            var pos = new net.minecraft.core.BlockPos(q.get(0).getAsInt(), q.get(1).getAsInt(), q.get(2).getAsInt());
+            boolean ok = false;
+            String seen = "";
+            int tries = 0;
+            for (JsonElement e : st.getAsJsonArray("stands")) {
+                JsonArray p = e.getAsJsonArray();
+                console(ctx, srv, "tp @p " + p.get(0).getAsDouble() + " " + p.get(1).getAsDouble() + " " + p.get(2).getAsDouble(), 14);
+                int n = Math.min(5, ctx.computeOnClient(mc -> aimPoints(mc, pos).size()));
+                for (int i = 0; i < n && !ok; i++) {
+                    int k = i;
+                    tries++;
+                    ctx.runOnClient(mc -> {
+                        var l = aimPoints(mc, pos);
+                        if (k >= l.size()) return;
+                        var d = l.get(k).subtract(mc.player.getEyePosition());
+                        mc.player.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
+                        mc.player.setXRot((float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z))));
+                    });
+                    ctx.waitTicks(4);
+                    seen = ctx.computeOnClient(mc -> mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult b ? mc.level.getBlockState(b.getBlockPos()).getBlock().toString() : String.valueOf(mc.hitResult == null ? null : mc.hitResult.getType()));
+                    ok = ctx.computeOnClient(mc -> mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult b
+                            && b.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK && b.getBlockPos().equals(pos));
+                }
+                if (ok) break;
+            }
+            check(st.has("name") ? st.get("name").getAsString() : "aim at " + pos.toShortString(), ok, tries + " tries, the crosshair is on " + seen);
+        } else if (st.has("clientbe")) {
+            // what the client itself knows about block entities: their data, whether the culling mod hides them and whether they would be drawn
+            JsonArray a = st.getAsJsonArray("clientbe");
+            for (JsonElement e : a) {
+                JsonArray q = e.getAsJsonArray();
+                var pos = new net.minecraft.core.BlockPos(q.get(0).getAsInt(), q.get(1).getAsInt(), q.get(2).getAsInt());
+                String r = ctx.computeOnClient(mc -> {
+                    var be = mc.level.getBlockEntity(pos);
+                    if (be == null) return "no block entity, block " + mc.level.getBlockState(pos);
+                    StringBuilder b = new StringBuilder(be.saveCustomOnly(mc.level.registryAccess()).toString());
+                    for (String m : List.of("isCulled", "isForcedVisible", "isOutOfCamera")) try {
+                        b.append(' ').append(m).append('=').append(be.getClass().getMethod(m).invoke(be));
+                    } catch (Throwable t) { b.append(' ').append(m).append(": ").append(t.getClass().getSimpleName()); }
+                    var rd = mc.getBlockEntityRenderDispatcher().getRenderer(be);
+                    b.append(" renderer=").append(rd == null ? "none" : rd.getClass().getSimpleName());
+                    if (rd != null) b.append(" shouldRender=").append(rd.shouldRender(be, mc.gameRenderer.mainCamera().position())).append(" distance=").append(String.format("%.1f", Math.sqrt(pos.distToCenterSqr(mc.gameRenderer.mainCamera().position()))));
+                    return b.toString();
+                });
+                log("clientbe {}: {}", pos.toShortString(), r);
+            }
+        } else if (st.has("click")) {
+            // a left click on the open screen, in gui units from the middle of the window
+            JsonArray a = st.getAsJsonArray("click");
+            double[] b = ctx.computeOnClient(mc -> new double[]{mc.getWindow().getGuiScaledWidth() / 2.0, mc.getWindow().getGuiScaledHeight() / 2.0, mc.getWindow().getGuiScale()});
+            ctx.getInput().setCursorPos((b[0] + a.get(0).getAsDouble()) * b[2], (b[1] + a.get(1).getAsDouble()) * b[2]);
+            ctx.waitTicks(3);
+            ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            ctx.waitTicks(ticks);
+        } else if (st.has("type")) {
+            ctx.getInput().typeChars(st.get("type").getAsString());
+            ctx.waitTicks(ticks);
+        } else if (st.has("slots")) {
+            // the open container shows at least "slots" different items (the player's own slots do not count), among them those of "has"
+            List<String> want = new ArrayList<>();
+            if (st.has("has")) for (JsonElement e : st.getAsJsonArray("has")) want.add(e.getAsString());
+            List<String> ids = ctx.computeOnClient(mc -> {
+                List<String> l = new ArrayList<>();
+                for (var q : mc.player.containerMenu.slots) if (!(q.container instanceof net.minecraft.world.entity.player.Inventory) && q.hasItem())
+                    l.add(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(q.getItem().getItem()).toString());
+                return l;
+            });
+            List<String> miss = want.stream().filter(w -> !ids.contains(w)).toList();
+            check(st.has("name") ? st.get("name").getAsString() : "slots", ids.size() >= st.get("slots").getAsInt() && miss.isEmpty(), ids.size() + " filled slots " + ids + ", missing " + miss);
+        } else if (st.has("terminal")) {
+            // Tom's Storage: the open terminal lists at least "terminal" different items, among them those of "has"
+            List<String> want = new ArrayList<>();
+            if (st.has("has")) for (JsonElement e : st.getAsJsonArray("has")) want.add(e.getAsString());
+            String[] got = ctx.computeOnClient(mc -> {
+                try {
+                    Object menu = mc.player.containerMenu;
+                    List<?> list = (List<?>) menu.getClass().getField("itemListClient").get(menu);
+                    java.util.Set<String> ids = new java.util.HashSet<>();
+                    long total = 0;
+                    for (Object o : list) {
+                        var stack = (net.minecraft.world.item.ItemStack) o.getClass().getMethod("getStack").invoke(o);
+                        ids.add(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+                        total += ((Number) o.getClass().getMethod("getQuantity").invoke(o)).longValue();
+                    }
+                    List<String> missing = want.stream().filter(w -> !ids.contains(w)).toList();
+                    return new String[]{String.valueOf(list.size()), String.valueOf(total), missing.toString(), ""};
+                } catch (Throwable e) {
+                    return new String[]{"0", "0", want.toString(), e.toString()};
+                }
+            });
+            check(st.has("name") ? st.get("name").getAsString() : "terminal",
+                Integer.parseInt(got[0]) >= st.get("terminal").getAsInt() && got[2].equals("[]"),
+                got[0] + " different items, " + got[1] + " in all, missing " + got[2] + " " + got[3]);
         } else if (st.has("names")) {
             // every item, block and creature has a name: a text its mod forgot shows as a raw key to the player
             List<String> raw = ctx.computeOnClient(mc -> {
@@ -337,6 +596,33 @@ public class NewMods {
             Pattern watch = Pattern.compile(st.get("names").getAsString());
             List<String> bad = raw.stream().filter(r -> watch.matcher(r).find()).toList();
             check(st.has("name") ? st.get("name").getAsString() : "names", bad.isEmpty(), raw.size() + " without a name, of them watched: " + bad);
+        } else if (st.has("poll")) {
+            // a command again and again (every second) until its answer fits, at most "max" seconds
+            Pattern want = Pattern.compile(st.get("expect").getAsString(), Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+            long t0 = System.currentTimeMillis(), end = t0 + 1000L * st.get("max").getAsInt();
+            boolean ok = false;
+            String last = "";
+            while (!ok && System.currentTimeMillis() < end) {
+                last = String.join(" | ", console(ctx, srv, st.get("poll").getAsString(), 20));
+                ok = want.matcher(last).find();
+            }
+            check(st.has("name") ? st.get("name").getAsString() : st.get("poll").getAsString(), ok, "after " + (System.currentTimeMillis() - t0) / 1000 + " s: " + last);
+        } else if (st.has("until")) {
+            // waits for a chat line (regex), at most "max" seconds; notes the frame rate on the way and a lost connection
+            Pattern want = Pattern.compile(st.get("until").getAsString());
+            int from = CHAT.size(), low = 9999;
+            long end = System.currentTimeMillis() + 1000L * (st.has("max") ? st.get("max").getAsInt() : 60);
+            boolean ok = false, lost = false;
+            for (int i = 0; System.currentTimeMillis() < end && !ok && !lost; i++) {
+                ctx.waitTicks(10);
+                lost = ctx.computeOnClient(mc -> mc.level == null || mc.player == null);
+                for (int k = from; k < CHAT.size() && !ok; k++) ok = want.matcher(CHAT.get(k)).find();
+                int fps = ctx.computeOnClient(mc -> mc.getFps());
+                if (i > 4) low = Math.min(low, fps);
+                if (i % 20 == 0) log("waiting, fps {}", fps);
+                if (st.has("shots") && i % 60 == 30) ctx.takeScreenshot("nm_" + slug(mod) + "_" + st.get("shots").getAsString() + "_" + (i / 60));
+            }
+            check(st.has("name") ? st.get("name").getAsString() : "chat line", ok && !lost, lost ? "connection lost" : "lowest fps " + low + ", chat: " + new ArrayList<>(CHAT.subList(from, CHAT.size())));
         } else if (st.has("log")) {
             log("{}", st.get("log").getAsString());
         }
@@ -420,5 +706,19 @@ public class NewMods {
         long failed = CHECKS.stream().filter(c -> c.startsWith("FAIL")).count();
         log("RESULT {} {}/{} failed: {}", failed == 0 ? "PASS" : "FAIL", CHECKS.size() - failed, CHECKS.size(),
                 CHECKS.stream().filter(c -> c.startsWith("FAIL")).map(c -> c.substring(5)).toList());
+    }
+
+    /** x, y, z, 1 in water, health. */
+    private static double[] pos(ClientGameTestContext ctx) {
+        return ctx.computeOnClient(mc -> new double[]{mc.player.getX(), mc.player.getY(), mc.player.getZ(), mc.player.isInWater() ? 1 : 0, mc.player.getHealth()});
+    }
+
+    private static void startFlying(ClientGameTestContext ctx) {
+        for (int k = 0; k < 2; k++) {
+            ctx.getInput().holdKey(o -> o.keyJump);
+            ctx.waitTicks(1);
+            ctx.getInput().releaseKey(o -> o.keyJump);
+            ctx.waitTicks(2);
+        }
     }
 }

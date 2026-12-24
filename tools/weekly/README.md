@@ -22,6 +22,8 @@ Plan (`plan-<date>.json`):
   optional `server_nojar` (mod id → reason: leaves the server pack only) and `readme_sub` (wording of its README),
   optional `extra_files` (mods of other authors: project id → CurseForge file id) with `extra_server_jars` (the same
   files as jars, for the server pack). `mods` may be empty for a pack-only update.
+  A server pack just above the 499 MiB that the script allows is packed again more tightly (`tools/zipsqueeze.py`, needs
+  `pip install zopfli`, same files, about 0.3 % smaller); if that is not enough, leave out mods with `server_nojar`.
   Pack game versions: `pack_versions`.
 
 Before the run: build the jars (`./gradlew build -x test` with Java 25 in each mod repo) and commit the release branches.

@@ -201,6 +201,14 @@ def main():
         client_zip = os.path.join(work, p.get('client_name') or f'{name} {p["version"]}.zip')
         server_zip = os.path.join(work, p.get('server_name') or f'{name} {p["version"]} Server Pack.zip')
         # before anything is uploaded: CurseForge's API resets the connection for files above 500 MiB
+        if LIMIT < os.path.getsize(server_zip) < LIMIT * 1.003:   # a little too big: pack the same files again, more tightly (some minutes)
+            sys.path.insert(0, os.path.dirname(REPACK))
+            from zipsqueeze import squeeze
+            log(p['name'], f'server pack {os.path.getsize(server_zip) / 2**20:.2f} MiB, packing it again')
+            os.replace(server_zip, server_zip + '.big')
+            squeeze(server_zip + '.big', server_zip)
+            os.remove(server_zip + '.big')
+            log(p['name'], f'server pack {os.path.getsize(server_zip) / 2**20:.2f} MiB now')
         for z in (client_zip, server_zip):
             if os.path.getsize(z) > LIMIT:
                 sys.exit(f'{p["name"]}: {os.path.basename(z)} has {os.path.getsize(z) / 2**20:.1f} MiB, CurseForge takes '
