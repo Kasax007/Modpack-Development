@@ -450,13 +450,15 @@
 		}
 		{
 			id: "E4EB0DAA8B3235CA"
-			title: "Epic Armor"
+			title: "Superior Armor Upgrade"
 			x: 7.0d
 			y: -4.4d
 			dependencies: ["3FF8685046D61F8E"]
 			optional: true
 			description: [
-				"&7&eArmory&7 (RPG Series) turns netherite class armor into epic sets at a smithing table: an &eEpic Armor Upgrade&7 template plus a &eLost&7 or &eForgotten Crystal&7 of your class. Templates and crystals are rare loot; diamonds copy a template."
+				"&7&eArmory&7 (RPG Series) turns netherite class armor into epic sets at a smithing table. You need the smithing template &eSuperior Armor Upgrade&7 and a &eLost&7 or &eForgotten Crystal&7 of your class."
+				"&7Both are loot. The best place is the &dEnd&7: the chests of &eEnd Cities&7 and the &eEnder Dragon&7. With a lot of luck the Wither, the Warden and the Lich drop them too."
+				"&7One template is enough: a template and 7 diamonds make two."
 			]
 			tasks: [
 				{ id: "39EB85C1E27DD3D3", type: "item", item: "armory_rpgs:epic_armor_upgrade" }

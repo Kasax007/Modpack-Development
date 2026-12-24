@@ -1,0 +1,84 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "techreborn",
+        "mythicupgrades",
+        "wizards",
+        "paladins",
+        "raft",
+        "mysticalagradditions"
+      ]
+    },
+    {
+      "condition": "fabric:any_mods_loaded",
+      "values": [
+        "tamacraft",
+        "tamagotchi"
+      ]
+    },
+    {
+      "condition": "fabric:registry_contains",
+      "registry": "minecraft:item",
+      "values": [
+        "techreborn:lapotronic_orb",
+        "mythicupgrades:ametrine_ingot",
+        "wizards:staff_netherite_arcane",
+        "wizards:staff_netherite_fire",
+        "wizards:staff_netherite_frost",
+        "paladins:netherite_holy_staff",
+        "raft:heart_of_the_tide",
+        "mysticalagradditions:insanium_gemstone"
+      ]
+    },
+    {
+      "condition": "fabric:or",
+      "values": [
+        {
+          "condition": "fabric:registry_contains",
+          "registry": "minecraft:item",
+          "values": [
+            "tamacraft:tamacraft_heart"
+          ]
+        },
+        {
+          "condition": "fabric:registry_contains",
+          "registry": "minecraft:item",
+          "values": [
+            "tamagotchi:tamagotchi_heart"
+          ]
+        }
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "mythicupgrades:ametrine_ingot",
+    "C": "questsicons:quest_crown",
+    "I": "mysticalagradditions:insanium_gemstone",
+    "M": [
+      "wizards:staff_netherite_arcane",
+      "wizards:staff_netherite_fire",
+      "wizards:staff_netherite_frost",
+      "paladins:netherite_holy_staff"
+    ],
+    "N": "minecraft:nether_star",
+    "T": "techreborn:lapotronic_orb",
+    "P": "#questsicons:dream_star_hearts",
+    "D": [
+      "minecraft:dragon_egg",
+      "minecraft:dragon_head"
+    ],
+    "H": "raft:heart_of_the_tide"
+  },
+  "pattern": [
+    "ACI",
+    "MNT",
+    "PDH"
+  ],
+  "result": {
+    "id": "questsicons:dream_star"
+  }
+}

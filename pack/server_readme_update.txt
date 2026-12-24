@@ -14,6 +14,10 @@ and nothing is lost. Never skip step 1: a world that ran on the new version does
 5. Start the new folder. The first start takes longer. When the console says "Done", look at your world.
 6. Tell your players to update the modpack to the same version. With an older one they cannot join.
 
+The three folders mods, config and wover-packs belong together. With only the new mods the server does not start and
+says "Failed to load datapacks, can't proceed with server load". Put in config and wover-packs of the same version and
+it starts. Do not use --safeMode as the message suggests: it leaves out everything the mods add to your world.
+
 Only one folder, as on many rented servers? After step 1 delete the folders mods and wover-packs. Then upload mods,
 config, wover-packs and fabric-server-launch.jar from the new pack over the old files. Leave everything else as it is.
 Rented server with a modpack menu (for example BisectHosting): make a backup, then choose the new version there and keep

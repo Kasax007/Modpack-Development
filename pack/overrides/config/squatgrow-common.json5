@@ -1,0 +1,105 @@
+{
+  // Enable debug logging
+  debug: false,
+  // Use whitelist instead of blacklist, default false
+  useWhitelist: false,
+  /*
+   * Range of effect, warning: this can cause lag if set too high
+   * Value must be between 0 and 16
+   */
+  range: 3,
+  /*
+   * Chance for a block to grow, between 0 and 1
+   * Value must be between 0.0 and 1.0
+   */
+  chance: 0.5,
+  /*
+   * Random tick multiplier, this is the amount of times the mod will call the randomTick method on the block for each block in the range
+   * Value must be between 1 and 16
+   */
+  randomTickMultiplier: 4,
+  // List of blocks to blacklist/whitelist from twerking, Tags can be used by using #minecraft:<tag_name> or #modid:<tag_name>
+  ignoreList: [
+    "minecraft:grass_block",
+    "minecraft:short_grass",
+    "minecraft:tall_grass",
+    "minecraft:netherrack",
+    "minecraft:warped_nylium",
+    "minecraft:crimson_nylium",
+    "minecraft:moss_block",
+    "minecraft:pale_moss_block",
+    "minecraft:pale_moss_carpet",
+    "minecraft:pale_hanging_moss",
+    "minecraft:rooted_dirt",
+    "minecraft:mangrove_leaves",
+    "minecraft:azalea",
+    "minecraft:flowering_azalea",
+    "minecraft:fern",
+    "minecraft:bush",
+    "minecraft:firefly_bush",
+    "minecraft:short_dry_grass",
+    "minecraft:tall_dry_grass",
+    "minecraft:glow_lichen",
+    "minecraft:seagrass",
+    "minecraft:sea_pickle",
+    "minecraft:pink_petals",
+    "minecraft:wildflowers",
+    "minecraft:red_mushroom",
+    "minecraft:brown_mushroom",
+    "minecraft:lilac",
+    "minecraft:peony",
+    "minecraft:sunflower",
+    "minecraft:rose_bush",
+    "minecraft:weeping_vines",
+    "minecraft:weeping_vines_plant",
+    "minecraft:twisting_vines",
+    "minecraft:twisting_vines_plant",
+    "mcwholidays:snowy_grass_block",
+    "betternether:nether_mycelium",
+    "betterend:creeping_moss",
+    "betterend:chorus_grass",
+    "betterend:shadow_plant",
+    "betterend:tenanea_flowers",
+    "raft:beach_grass",
+    "raft:tropical_fern",
+    "raft:aloe_vera",
+    "raft:bird_of_paradise",
+    "raft:heliconia",
+    "#mysticalagriculture:crops",
+  ],
+  // Allow twerking in adventure mode, default true
+  allowAdventureTwerking: true,
+  // Enable Mystical Crops growth support
+  enableMysticalCrops: true,
+  // Enable AE2 crystal growth support, only available if AE2 is present
+  enableAE2Accelerator: true,
+  /*
+   * AE2 growth multiplier, only available if AE2 is present
+   * Value must be between 1 and 16
+   */
+  ae2Multiplier: 4,
+  // When the player is holding a grass block in their offhand, they will be able to randomly convert dirt into grass
+  enableDirtToGrass: true,
+  // Requirements for growing
+  requirements: {
+    // List of items required to grow, leave empty to disable, can be either item ids or tags (use #minecraft:<tag_name> or #modid:<tag_name>)
+    items: [
+    ],
+    // List of enchantments required on the item to grow, leave empty to disable, format is <enchantment_id>@<level>, for example minecraft:fortune@3 or, optionally, omit the level to just check for the presence of the enchantment minecraft:fortune
+    enchants: [
+    ],
+    // Whether the required item should take durability damage when used to grow a block. If the item is not durable, this will have no effect. Leave as 0 to disable durability damage.
+    durabilityCost: 0,
+    /*
+     * If greater than 0, the player will need to have at least this much XP to grow a block, and will lose this much XP when they do. Leave as 0 to disable XP cost.
+     * This is measured in points, not levels.
+     * For example, the first level requires 7 points, so anything higher than 7 would require at least 1 level of XP
+     */
+    xpCost: 0,
+    /*
+     * The chance for the required item to take durability damage when used to grow a block, between 0 and 1. This is only used if durabilityCost is greater than 0.
+     * Value must be between 0.0 and 1.0
+     */
+    durabilityChance: 1.0,
+  },
+}

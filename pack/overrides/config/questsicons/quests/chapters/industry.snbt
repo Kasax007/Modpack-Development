@@ -457,7 +457,7 @@
 			dependencies: ["492C8289C503A659"]
 			optional: true
 			description: [
-				"&7Two &eTesseracts&7 on the same channel share items, fluids and energy over any distance, even across dimensions. Set the channel in its screen and make it private or public."
+				"&7Two &eTesseracts&7 on the same channel share items, fluids and energy over any distance, even across dimensions. In its screen choose the chest (items), the redstone (energy) or the bucket (fluids), press &eCreate&7 for a channel, click it in the list and press &eActivate&7. A closed lock keeps it private."
 			]
 			tasks: [
 				{

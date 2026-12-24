@@ -1,0 +1,14 @@
+{
+    "com.blakebr0.mysticalagriculture.client.screen.EnchanterScreen": {
+        "playerSideOnly": true
+    },
+    "com.blakebr0.mysticalagriculture.client.screen.EssenceFurnaceScreen": {
+        "playerSideOnly": true
+    },
+    "com.blakebr0.mysticalagriculture.client.screen.OreInfuserScreen": {
+        "playerSideOnly": true
+    },
+    "com.blakebr0.mysticalagriculture.client.screen.SouliumSpawnerScreen": {
+        "playerSideOnly": true
+    }
+}

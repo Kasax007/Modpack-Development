@@ -3,8 +3,8 @@
 python3 tools/dc_quests.py OUT_DIR writes the book (data.snbt, chapters/, reward_tables/). The quest ids are hashes of
 "<chapter key>:<quest key>", so keep the keys: renaming one resets that quest for everybody. Rewards are numbered in
 order, so add new rewards at the end of a list instead of changing the old ones (players who claimed them keep them).
-Chapter 6 (Beach Craft) is in dc_quests_raft.py, the Tamacraft side path in dc_quests_pets.py and the Island Life
-side path (Beach Craft 3.2 and 3.3) in dc_quests_island.py.
+Chapter 6 (Beach Craft) is in dc_quests_raft.py, chapter 8 (Mystical Agriculture) in dc_quests_mystical.py, the Tamacraft
+side path in dc_quests_pets.py and the Island Life side path (Beach Craft 3.2 and 3.3) in dc_quests_island.py.
 """
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
@@ -321,7 +321,7 @@ t.quest('elevator', 'Going Up', 14, 1.5, [
     TIP + 'Stack &eElevator Controllers&7 (Moving Elevators) on different floors. Stand on one and use its screen to ride smoothly to another floor.'],
     [item('movingelevators:elevator_block', 2)], [rxp(100)], deps=['quarry'], optional=True)
 t.quest('tesseract', 'Tesseract', 14, 3.5, [
-    TIP + 'Two &eTesseracts&7 on the same channel share items, fluids and energy over any distance, even across dimensions. Set the channel in its screen and make it private or public.'],
+    TIP + 'Two &eTesseracts&7 on the same channel share items, fluids and energy over any distance, even across dimensions. In its screen choose the chest (items), the redstone (energy) or the bucket (fluids), press &eCreate&7 for a channel, click it in the list and press &eActivate&7. A closed lock keeps it private.'],
     [item('tesseract:tesseract', 2)], [rxp(150)], deps=['elevator'], optional=True)
 t.quest('charger', 'Wireless Charging', 16, 1.5, [TIP + 'A &eWireless Player Charger&7 refills energy items in your inventory while you are near it.'],
         [item('wirelesschargers:basic_wireless_player_charger')], [rxp(120)], deps=['elevator', 'chunk'], any_dep=True, optional=True)
@@ -592,6 +592,9 @@ e.quest('done', '&5The Dream Is Free', 12, 0, [
 
 # =====================================================================================================
 # Epilogue - Lucid Dreamer, and the Dream Star
+HERE = os.path.dirname(__file__)
+# Chapter 8 - The Mystic Fields (Mystical Agriculture), a file of its own
+exec(open(os.path.join(HERE, 'dc_quests_mystical.py')).read())
 x = B.chapter('epilogue', '&6Epilogue: Lucid Dreamer', 'questsicons:icon_trophy', ['&7For those who never want to wake up.'], STORY, 'star')
 x.quest('start', '&6Lucid Dreamer', 0, 0, [KEEPER + '"You can shape the Dream now. Show me how strong you have become."'],
         [], [rxp(100)], deps=['end:done'], shape='star', size=1.5, icon='questsicons:icon_trophy')
@@ -619,57 +622,60 @@ x.quest('master', '&6Master of Dreams', 8, 0, [
 x.quest('dream', '&dThe Dream Star', 10.5, 0, [
     KEEPER + '"One dream is left, Dreamer. Gather a treasure from every corner of the Dream and bind them into a star."',
     '',
-    TIP + 'The &dDream Star&7 is the trophy of Dreamcraft. It shines, cannot burn and never despawns. Its recipe uses eight treasures from the whole pack:',
-    TIP + '&e2 Ametrine Ingots&7, a &eQuest Crown&7, a &enetherite staff&7, a &eNether Star&7, a &eLapotronic Energy Orb&7, a &eTamacraft Heart&7, a &eDragon Egg or Dragon Head&7 and the &eHeart of the Tide&7.',
+    TIP + 'The &dDream Star&7 is the trophy of Dreamcraft. It shines, cannot burn and never despawns. Its recipe uses nine treasures from the whole pack:',
+    TIP + 'An &eAmetrine Ingot&7, a &eQuest Crown&7, an &eInsanium Gemstone&7, a &enetherite staff&7, a &eNether Star&7, a &eLapotronic Energy Orb&7, a &eTamacraft Heart&7, a &eDragon Egg or Dragon Head&7 and the &eHeart of the Tide&7.',
     TIP + 'The quests around the star tell you where each one comes from. Press &eR&7 on the Dream Star in JEI to see the recipe.'],
     [], [rxp(500)], deps=['master'], shape='star', size=1.6, icon='questsicons:dream_star')
-STAR_X, STAR_Y, RING = 15, 0, 2.6
+STAR_X, STAR_Y, RING = 15.6, 0, 3.1
 def ring(deg):
     """A place on the ring around the star; the ring leaves the line to the pedestal free (angles in degrees, 0 = right)."""
     import math
     a = math.radians(deg)
     return round(STAR_X + RING * math.cos(a), 2), round(STAR_Y + RING * math.sin(a), 2)
-x.quest('star_crown', 'The Quest Crown', *ring(-67.5), [
+x.quest('star_crown', 'The Quest Crown', *ring(-72), [
     TIP + 'The &eQuest Crown&7 has no recipe. It is your reward for &6Master of Dreams&7, which gave you two: one for the star, one to keep.'],
     [item('questsicons:quest_crown')], [rxp(100)], deps=['dream'], hide_lines=True, hide=False, icon='questsicons:quest_crown')
-x.quest('star_ametrine', 'Ametrine Ingots', *ring(-112.5), [
+x.quest('star_ametrine', 'Ametrine Ingot', *ring(-108), [
     TIP + '&eAmetrine&7 (Mythic Upgrades) is the gem of the End: its ore and its crystal geodes hide in the End stone. Mine the ore for Ametrine.',
-    TIP + '&eNecoium Ore&7 lies deep in the overworld; smelt the raw necoium. &e4 Ametrine + 4 Necoium Ingots&7 make one Ametrine Ingot. You need &etwo&7.'],
-    [item('mythicupgrades:ametrine_ingot', 2)], [rxp(200)], deps=['dream'], hide_lines=True)
-x.quest('star_orb', 'Lapotronic Energy Orb', *ring(-22.5), [
+    TIP + '&eNecoium Ore&7 lies deep in the overworld; smelt the raw necoium. &e4 Ametrine + 4 Necoium Ingots&7 make one Ametrine Ingot.'],
+    [item('mythicupgrades:ametrine_ingot')], [rxp(200)], deps=['dream'], hide_lines=True)
+x.quest('star_orb', 'Lapotronic Energy Orb', *ring(36), [
     TIP + 'The top of Tech Reborn: 8 Lapotron Crystals around an Iridium Alloy Plate. Chapter &e3. Sparks of Industry&7 walks you there step by step.'],
     [item('techreborn:lapotronic_orb')], [rxp(200)], deps=['dream'], hide_lines=True)
-x.quest('star_tide', 'Heart of the Tide', *ring(22.5), [
+x.quest('star_tide', 'Heart of the Tide', *ring(72), [
     TIP + 'The &bLeviathan&7 at the bottom of the Endless Sea guards it. Follow the story of &e6. The Endless Sea&7 to the Abyssal Sanctum and win it back.',
     TIP + 'Placed as a block it gives every swimmer nearby Conduit Power - but the star needs it in your hand.'],
     [item('raft:heart_of_the_tide')], [rxp(200)], deps=['dream'], hide_lines=True)
-x.quest('star_dragon', 'A Dragon\'s Treasure', *ring(67.5), [
+x.quest('star_dragon', 'A Dragon\'s Treasure', *ring(108), [
     TIP + 'A &eDragon Egg&7 or a &eDragon Head&7. This quest completes when you have finished &eThe Dragon Egg&7 or &eA Dragon\'s Head&7 in chapter 7: the egg waits on the exit portal after the first dragon fight, a head hangs on every End ship.'],
     [], [rxp(200)], deps=['end:egg', 'end:head'], any_dep=True, icon='minecraft:dragon_egg')
-x.quest('star_heart', 'Tamacraft Heart', *ring(112.5), [
+x.quest('star_heart', 'Tamacraft Heart', *ring(144), [
     TIP + 'Five red dye around an amethyst shard. It tames the rare pets of the &dTamacraft&7 side path - craft a fresh one for the star.'],
     [item('tamacraft:tamacraft_heart')], [rxp(100)], deps=['dream'], hide_lines=True)
-x.quest('star_staff', 'A Netherite Staff', *ring(-157.5), [
+x.quest('star_staff', 'A Netherite Staff', *ring(-144), [
     TIP + 'A &eNetherite Arcane, Fire or Frost Staff&7 of a wizard or the &eNetherite Holy Staff&7 of a priest. This quest completes when you have finished one of the netherite staff quests in &e4. Paths of Power&7.'],
     [], [rxp(200)], deps=['power:staff_arcane', 'power:staff_fire', 'power:staff_frost', 'power:staff_holy'], any_dep=True, icon='wizards:staff_netherite_arcane')
-x.quest('star_nether', 'Nether Star', *ring(157.5), [
+x.quest('star_nether', 'Nether Star', *ring(180), [
     TIP + 'Summon the &eWither&7 once more and defeat it. Its star is the bright centre of the Dream Star.'],
     [item('minecraft:nether_star')], [rxp(200)], deps=['dream'], hide_lines=True)
+x.quest('star_mystic', 'Insanium Gemstone', *ring(-36), [
+    TIP + 'The harvest of &e8. The Mystic Fields&7: a Prosperity Gemstone and two Insanium Essence. This quest completes when you have played through that chapter to &eMaster of the Fields&7 and hold the gemstone in your hands.'],
+    [item('mysticalagradditions:insanium_gemstone')], [rxp(300)], deps=['dream', 'mystic:done'], hide_lines=True)
 x.quest('star', '&d✦ Living the Dream ✦', STAR_X, STAR_Y, [
-    KEEPER + '"Eight treasures, one star. This is what your journey looks like, Dreamer."',
+    KEEPER + '"Nine treasures, one star. This is what your journey looks like, Dreamer."',
     '',
-    TIP + 'Craft the &dDream Star&7: Ametrine, Crown, Ametrine on top, staff, Nether Star and Lapotronic Orb in the middle, Tamacraft Heart, Dragon Egg or Head and Heart of the Tide at the bottom.',
+    TIP + 'Craft the &dDream Star&7: Ametrine, Crown, Insanium Gemstone on top, staff, Nether Star and Lapotronic Orb in the middle, Tamacraft Heart, Dragon Egg or Head and Heart of the Tide at the bottom.',
     TIP + 'It unlocks the challenge &5Living the Dream&7.'],
     [item('questsicons:dream_star')], [crate('legendary'), levels(30)],
-    deps=['star_crown', 'star_ametrine', 'star_orb', 'star_tide', 'star_dragon', 'star_heart', 'star_staff', 'star_nether'],
+    deps=['star_crown', 'star_ametrine', 'star_orb', 'star_tide', 'star_dragon', 'star_heart', 'star_staff', 'star_nether', 'star_mystic'],
     shape='star', size=2.4, icon='questsicons:dream_star')
-x.quest('pedestal', 'A Place of Honour', 19, 0, [
+x.quest('pedestal', 'A Place of Honour', 19.8, 0, [
     TIP + 'Craft a &eDream Star Pedestal&7 (gold, amethyst, a quartz pillar and polished blackstone) and right-click it with the star. It floats, turns slowly, sparkles and lights up the room. Take it back with an empty hand.',
     '',
     TIP + 'Look at your star on its pedestal for a moment.'],
     [item('questsicons:dream_star_pedestal'), observe('questsicons:dream_star_pedestal', 60, title='Admire your Dream Star on its pedestal')],
     [crate('legendary')], deps=['star'], shape='hexagon', size=1.4, icon='questsicons:dream_star_pedestal')
-x.quest('finale', '&6&lThe Dreamer\'s Legacy', 21, 0, [
+x.quest('finale', '&6&lThe Dreamer\'s Legacy', 21.8, 0, [
     KEEPER + '"The star shines, and so does the Dream. Wherever you go next, Dreamer - you can always come back here."',
     '',
     TIP + 'You finished Dreamcraft. Thank you for playing! Show your star to your friends, and share a screenshot with us on Discord.'],
@@ -874,7 +880,6 @@ B.table('legendary_crate', '&6Legendary Crate', 'questsicons:legendary_crate', [
     ('minecraft:elytra', 1, 6), ('minecraft:nether_star', 1, 6), ('minecraft:beacon', 1, 4), ('minecraft:netherite_upgrade_smithing_template', 2, 8),
     ('minecraft:diamond_block', 4, 12), ('minecraft:heavy_core', 1, 3), ('minecraft:music_disc_pigstep', 1, 4), ('minecraft:dragon_breath', 8, 5)])
 
-HERE = os.path.dirname(__file__)
 for extra in ('dc_quests_raft.py', 'dc_quests_pets.py', 'dc_quests_island.py'):
     if os.path.exists(os.path.join(HERE, extra)):
         exec(open(os.path.join(HERE, extra)).read())
@@ -955,7 +960,7 @@ def task_icons():
 task_icons()
 
 # Story chapters first, then side paths (sidebar order).
-order = ['prologue', 'settler', 'deep', 'industry', 'power', 'nether', 'sea', 'end', 'epilogue', 'kitchen', 'croptopia', 'energized', 'rftools', 'rftools_utility', 'rftools_builder', 'rftools_dimensions',
+order = ['prologue', 'settler', 'deep', 'industry', 'power', 'nether', 'sea', 'end', 'mystic', 'epilogue', 'kitchen', 'croptopia', 'energized', 'rftools', 'rftools_utility', 'rftools_builder', 'rftools_dimensions',
          'builder', 'atlas', 'creatures', 'pets', 'qol']
 B.chapters.sort(key=lambda ch: order.index(ch.key) if ch.key in order else 99)
 

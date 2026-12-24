@@ -7,7 +7,7 @@
 	]
 	icon: "croptopia:tomato"
 	group: "1C49159F2FE9E643"
-	order_index: 10
+	order_index: 11
 	default_quest_shape: "circle"
 	quests: [
 		{

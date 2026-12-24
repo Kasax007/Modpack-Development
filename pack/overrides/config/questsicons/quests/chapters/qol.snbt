@@ -7,7 +7,7 @@
 	]
 	icon: "upgraded-iron-chests:diamond_chest"
 	group: "1C49159F2FE9E643"
-	order_index: 20
+	order_index: 21
 	default_quest_shape: "hexagon"
 	quests: [
 		{

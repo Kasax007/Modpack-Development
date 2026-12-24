@@ -7,7 +7,7 @@
 	]
 	icon: "questsicons:icon_trophy"
 	group: "5C66DB14A1ABD5AE"
-	order_index: 8
+	order_index: 9
 	default_quest_shape: "star"
 	quests: [
 		{
@@ -175,8 +175,8 @@
 			description: [
 				"&d&o\"One dream is left, Dreamer. Gather a treasure from every corner of the Dream and bind them into a star.\""
 				""
-				"&7The &dDream Star&7 is the trophy of Dreamcraft. It shines, cannot burn and never despawns. Its recipe uses eight treasures from the whole pack:"
-				"&7&e2 Ametrine Ingots&7, a &eQuest Crown&7, a &enetherite staff&7, a &eNether Star&7, a &eLapotronic Energy Orb&7, a &eTamacraft Heart&7, a &eDragon Egg or Dragon Head&7 and the &eHeart of the Tide&7."
+				"&7The &dDream Star&7 is the trophy of Dreamcraft. It shines, cannot burn and never despawns. Its recipe uses nine treasures from the whole pack:"
+				"&7An &eAmetrine Ingot&7, a &eQuest Crown&7, an &eInsanium Gemstone&7, a &enetherite staff&7, a &eNether Star&7, a &eLapotronic Energy Orb&7, a &eTamacraft Heart&7, a &eDragon Egg or Dragon Head&7 and the &eHeart of the Tide&7."
 				"&7The quests around the star tell you where each one comes from. Press &eR&7 on the Dream Star in JEI to see the recipe."
 			]
 			tasks: [ ]
@@ -188,8 +188,8 @@
 			id: "FD2FB934265DD061"
 			title: "The Quest Crown"
 			icon: "questsicons:quest_crown"
-			x: 15.99d
-			y: -2.4d
+			x: 16.56d
+			y: -2.95d
 			dependencies: ["CFB4C619A4FA37A8"]
 			hide_dependency_lines: true
 			description: [
@@ -204,22 +204,17 @@
 		}
 		{
 			id: "94DA6F23FEFE704D"
-			title: "Ametrine Ingots"
-			x: 14.01d
-			y: -2.4d
+			title: "Ametrine Ingot"
+			x: 14.64d
+			y: -2.95d
 			dependencies: ["CFB4C619A4FA37A8"]
 			hide_dependency_lines: true
 			description: [
 				"&7&eAmetrine&7 (Mythic Upgrades) is the gem of the End: its ore and its crystal geodes hide in the End stone. Mine the ore for Ametrine."
-				"&7&eNecoium Ore&7 lies deep in the overworld; smelt the raw necoium. &e4 Ametrine + 4 Necoium Ingots&7 make one Ametrine Ingot. You need &etwo&7."
+				"&7&eNecoium Ore&7 lies deep in the overworld; smelt the raw necoium. &e4 Ametrine + 4 Necoium Ingots&7 make one Ametrine Ingot."
 			]
 			tasks: [
-				{
-					id: "3E447796E808B834"
-					type: "item"
-					count: 2
-					item: "mythicupgrades:ametrine_ingot"
-				}
+				{ id: "3E447796E808B834", type: "item", item: "mythicupgrades:ametrine_ingot" }
 			]
 			rewards: [
 				{ id: "3E3D6B96E8028522", type: "xp", xp: 200 }
@@ -228,8 +223,8 @@
 		{
 			id: "BC2F76E707C8A153"
 			title: "Lapotronic Energy Orb"
-			x: 17.4d
-			y: -0.99d
+			x: 18.11d
+			y: 1.82d
 			dependencies: ["CFB4C619A4FA37A8"]
 			hide_dependency_lines: true
 			description: [
@@ -245,8 +240,8 @@
 		{
 			id: "76A6695776ABBEF2"
 			title: "Heart of the Tide"
-			x: 17.4d
-			y: 0.99d
+			x: 16.56d
+			y: 2.95d
 			dependencies: ["CFB4C619A4FA37A8"]
 			hide_dependency_lines: true
 			description: [
@@ -264,8 +259,8 @@
 			id: "557620FEAB5FA961"
 			title: "A Dragon's Treasure"
 			icon: "minecraft:dragon_egg"
-			x: 15.99d
-			y: 2.4d
+			x: 14.64d
+			y: 2.95d
 			dependencies: ["05CA2D60BDE082C9", "755C7838E28AF89E"]
 			dependency_requirement: "one_completed"
 			description: [
@@ -279,8 +274,8 @@
 		{
 			id: "A3516701D783F2CA"
 			title: "Tamacraft Heart"
-			x: 14.01d
-			y: 2.4d
+			x: 13.09d
+			y: 1.82d
 			dependencies: ["CFB4C619A4FA37A8"]
 			hide_dependency_lines: true
 			description: [
@@ -297,8 +292,8 @@
 			id: "3FD3219B045B9E04"
 			title: "A Netherite Staff"
 			icon: "wizards:staff_netherite_arcane"
-			x: 12.6d
-			y: -0.99d
+			x: 13.09d
+			y: -1.82d
 			dependencies: ["E3E0042A7A1C5011", "868D845EB14B671F", "6FFDC9AB0C3D96FF", "B149A68EAF5F81D1"]
 			dependency_requirement: "one_completed"
 			description: [
@@ -312,8 +307,8 @@
 		{
 			id: "CCB7FA20D7AA8828"
 			title: "Nether Star"
-			x: 12.6d
-			y: 0.99d
+			x: 12.5d
+			y: 0.0d
 			dependencies: ["CFB4C619A4FA37A8"]
 			hide_dependency_lines: true
 			description: [
@@ -327,18 +322,35 @@
 			]
 		}
 		{
+			id: "B00C8086798153FB"
+			title: "Insanium Gemstone"
+			x: 18.11d
+			y: -1.82d
+			dependencies: ["CFB4C619A4FA37A8", "5CAC42DDD42DC38E"]
+			hide_dependency_lines: true
+			description: [
+				"&7The harvest of &e8. The Mystic Fields&7: a Prosperity Gemstone and two Insanium Essence. This quest completes when you have played through that chapter to &eMaster of the Fields&7 and hold the gemstone in your hands."
+			]
+			tasks: [
+				{ id: "145F6DA8E74CD0E8", type: "item", item: "mysticalagradditions:insanium_gemstone" }
+			]
+			rewards: [
+				{ id: "147371A8E75D80BE", type: "xp", xp: 300 }
+			]
+		}
+		{
 			id: "8409D55D3F08F8B5"
 			title: "&d✦ Living the Dream ✦"
 			icon: "questsicons:dream_star"
-			x: 15.0d
+			x: 15.6d
 			y: 0.0d
 			shape: "star"
 			size: 2.4d
-			dependencies: ["FD2FB934265DD061", "94DA6F23FEFE704D", "BC2F76E707C8A153", "76A6695776ABBEF2", "557620FEAB5FA961", "A3516701D783F2CA", "3FD3219B045B9E04", "CCB7FA20D7AA8828"]
+			dependencies: ["FD2FB934265DD061", "94DA6F23FEFE704D", "BC2F76E707C8A153", "76A6695776ABBEF2", "557620FEAB5FA961", "A3516701D783F2CA", "3FD3219B045B9E04", "CCB7FA20D7AA8828", "B00C8086798153FB"]
 			description: [
-				"&d&o\"Eight treasures, one star. This is what your journey looks like, Dreamer.\""
+				"&d&o\"Nine treasures, one star. This is what your journey looks like, Dreamer.\""
 				""
-				"&7Craft the &dDream Star&7: Ametrine, Crown, Ametrine on top, staff, Nether Star and Lapotronic Orb in the middle, Tamacraft Heart, Dragon Egg or Head and Heart of the Tide at the bottom."
+				"&7Craft the &dDream Star&7: Ametrine, Crown, Insanium Gemstone on top, staff, Nether Star and Lapotronic Orb in the middle, Tamacraft Heart, Dragon Egg or Head and Heart of the Tide at the bottom."
 				"&7It unlocks the challenge &5Living the Dream&7."
 			]
 			tasks: [
@@ -353,7 +365,7 @@
 			id: "6BDA2881A2B5F00F"
 			title: "A Place of Honour"
 			icon: "questsicons:dream_star_pedestal"
-			x: 19.0d
+			x: 19.8d
 			y: 0.0d
 			shape: "hexagon"
 			size: 1.4d
@@ -381,7 +393,7 @@
 			id: "705244380660B762"
 			title: "&6&lThe Dreamer's Legacy"
 			icon: "questsicons:icon_trophy"
-			x: 21.0d
+			x: 21.8d
 			y: 0.0d
 			shape: "star"
 			size: 1.8d

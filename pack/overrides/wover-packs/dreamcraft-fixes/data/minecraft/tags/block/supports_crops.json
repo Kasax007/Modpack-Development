@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#farmingforblockheads:fertilized_farmland",
+      "required": false
+    }
+  ]
+}

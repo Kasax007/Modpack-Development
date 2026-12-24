@@ -7,7 +7,7 @@
 	]
 	icon: "energizedpower:basic_machine_frame"
 	group: "1C49159F2FE9E643"
-	order_index: 11
+	order_index: 12
 	default_quest_shape: "gear"
 	quests: [
 		{

@@ -1,0 +1,22 @@
+{
+  "__comment": "Instructions: https://blakesmods.com/docs/cucumber/tags-config",
+  "c:dusts/saltpeter": "techreborn:saltpeter_dust",
+  "c:dusts/sulfur": "techreborn:sulfur_dust",
+  "c:gems/peridot": "techreborn:peridot_gem",
+  "c:gems/ruby": "techreborn:ruby_gem",
+  "c:gems/sapphire": "techreborn:sapphire_gem",
+  "c:ingots/aluminum": "techreborn:aluminum_ingot",
+  "c:ingots/brass": "techreborn:brass_ingot",
+  "c:ingots/bronze": "techreborn:bronze_ingot",
+  "c:ingots/electrum": "techreborn:electrum_ingot",
+  "c:ingots/invar": "techreborn:invar_ingot",
+  "c:ingots/iridium": "techreborn:iridium_ingot",
+  "c:ingots/lead": "techreborn:lead_ingot",
+  "c:ingots/nickel": "techreborn:nickel_ingot",
+  "c:ingots/platinum": "techreborn:platinum_ingot",
+  "c:ingots/silver": "techreborn:silver_ingot",
+  "c:ingots/steel": "techreborn:steel_ingot",
+  "c:ingots/tin": "techreborn:tin_ingot",
+  "c:ingots/zinc": "techreborn:zinc_ingot",
+  "c:silicon": "energizedpower:silicon"
+}

@@ -1,0 +1,979 @@
+{
+	id: "7429915A408E0A56"
+	filename: "mystic"
+	title: "&28. The Mystic Fields"
+	subtitle: [
+		"&7Fields that grow iron, diamonds and stars."
+	]
+	icon: "mysticalagriculture:inferium_essence"
+	group: "5C66DB14A1ABD5AE"
+	order_index: 8
+	default_quest_shape: "diamond"
+	quests: [
+		{
+			id: "8A95F68E4C3360E6"
+			title: "&2The Mystic Fields"
+			icon: "mysticalagriculture:inferium_essence"
+			x: 0.0d
+			y: 0.0d
+			shape: "star"
+			size: 1.5d
+			dependencies: ["70AE548090DE3D9A"]
+			description: [
+				"&d&o\"Iron, diamonds, even stars - in the Dream everything can grow, if you know what to feed it.\""
+				""
+				"&7This chapter is &eMystical Agriculture&7: you turn &eInferium Essence&7 into stronger and stronger essences and plant crops that grow every resource you need."
+				"&7One in five creatures leaves an &eInferium Essence&7 behind when it dies. There is also &eInferium Ore&7 between y -32 and 64 (stone pickaxe, 2 to 4 essence each)."
+				"&7New ores only lie in land that nobody has seen yet. In an older world go to the &eMining World&7 or far away from home."
+			]
+			tasks: [
+				{
+					id: "BBBB61ED9934B736"
+					type: "item"
+					count: 4
+					item: "mysticalagriculture:inferium_essence"
+				}
+			]
+			rewards: [
+				{
+					id: "BBA6DDED99232DE0"
+					type: "item"
+					count: 12
+					item: "mysticalagriculture:inferium_essence"
+				}
+			]
+		}
+		{
+			id: "0A24F97C2788DD6B"
+			title: "Prosperity Shards"
+			x: 1.8d
+			y: -1.2d
+			dependencies: ["8A95F68E4C3360E6"]
+			description: [
+				"&7&eProsperity Ore&7 lies between y -60 and 24. You need an &eiron pickaxe&7; Fortune gives more shards."
+				"&7The Nether and the End have their own prosperity ore. Both give more shards than the one at home."
+				"&7New ores only lie in land that nobody has seen yet. In an older world go to the &eMining World&7 or far away from home."
+			]
+			tasks: [
+				{
+					id: "C1B4AE037C9B2AB1"
+					type: "item"
+					count: 8
+					item: "mysticalagriculture:prosperity_shard"
+				}
+			]
+			rewards: [
+				{
+					id: "C1C932037CACB407"
+					type: "item"
+					count: 4
+					item: "mysticalagriculture:prosperity_shard"
+				}
+			]
+		}
+		{
+			id: "DA48010089631724"
+			title: "The First Seeds"
+			x: 1.8d
+			y: 1.2d
+			dependencies: ["8A95F68E4C3360E6"]
+			description: [
+				"&7Eight Inferium Essence around &ewheat seeds&7 make &eInferium Seeds&7. Plant them on farmland near water."
+				"&7A ripe plant gives its essence and always one seed back, sometimes a second one. Plant every spare seed: your field is the engine of this chapter."
+				""
+				"&7&cBone meal is wasted&7 on mystical crops. The watering can of the next quest makes them grow."
+			]
+			tasks: [
+				{ id: "601EB0EF7D61927C", type: "item", item: "mysticalagriculture:inferium_seeds" }
+			]
+			rewards: [
+				{
+					id: "6017C4EF7D5B95CA"
+					type: "item"
+					count: 2
+					item: "mysticalagriculture:inferium_seeds"
+				}
+			]
+		}
+		{
+			id: "0AB0D7FD9FEE9DFC"
+			title: "The Watering Can"
+			icon: "mysticalagriculture:watering_can"
+			x: 3.6d
+			y: 1.2d
+			dependencies: ["DA48010089631724"]
+			description: [
+				"&7Four iron ingots, a bowl and bone meal. &eRight-click water&7 once to fill it - it never runs dry."
+				"&7&eHold right-click&7 on your field: the plants grow many times faster. This matters more than the size of the field."
+				"&7It works on ordinary crops, too."
+			]
+			tasks: [
+				{
+					id: "4305CD5E792E73FD"
+					type: "item"
+					item: [
+						"mysticalagriculture:watering_can"
+						"mysticalagriculture:inferium_watering_can"
+						"mysticalagriculture:prudentium_watering_can"
+						"mysticalagriculture:tertium_watering_can"
+						"mysticalagriculture:imperium_watering_can"
+						"mysticalagriculture:supremium_watering_can"
+					]
+				}
+			]
+			rewards: [
+				{ id: "42FF415E79291A6B", type: "xp", xp: 60 }
+			]
+		}
+		{
+			id: "65BE97CB8BF46A68"
+			title: "A Crystal of Power"
+			x: 3.6d
+			y: -1.2d
+			dependencies: ["0A24F97C2788DD6B", "DA48010089631724"]
+			description: [
+				"&7An &eInfusion Crystal&7 turns four essences into one of the next tier. You make the first one in three steps:"
+				"&e1. &7four shards around a diamond: &eProsperity Gemstone"
+				"&e2. &7the gemstone and two Inferium Essence: &eInferium Gemstone"
+				"&e3. &7the gemstone in the middle, four Inferium Essence and four shards around it: &eInferium Crystal"
+				""
+				"&7The crystal stays in the crafting grid. It is good for 256 crafts, so make a new one in time: the whole chapter uses up about thirteen of them. The &eMaster Infusion Crystal&7 further on never wears out."
+			]
+			tasks: [
+				{ id: "C6CB7E756F4DB88C", type: "item", item: "matc:inferium_crystal" }
+			]
+			rewards: [
+				{ id: "C6C512756F48955A", type: "xp", xp: 100 }
+				{
+					id: "C6C513756F48970D"
+					type: "item"
+					count: 4
+					item: "mysticalagriculture:prosperity_shard"
+				}
+			]
+		}
+		{
+			id: "E827019CEA91C3DF"
+			title: "Prudentium"
+			x: 5.4d
+			y: 0.0d
+			dependencies: ["65BE97CB8BF46A68", "0AB0D7FD9FEE9DFC"]
+			description: [
+				"&7The crystal in the middle, one Inferium Essence on each of its four sides: that is one &ePrudentium Essence&7, tier 2."
+				"&7Every tier works like this: four become one. Going back is possible as well: one essence gives four of the tier below."
+			]
+			tasks: [
+				{
+					id: "E5E015B4D8E27349"
+					type: "item"
+					count: 4
+					item: "mysticalagriculture:prudentium_essence"
+				}
+			]
+			rewards: [
+				{ id: "E5F499B4D8F3FC9F", type: "xp", xp: 80 }
+			]
+		}
+		{
+			id: "68D5D0CCD393DB02"
+			title: "&dThe Infusion Altar"
+			x: 7.2d
+			y: 0.0d
+			shape: "octagon"
+			size: 1.4d
+			dependencies: ["E827019CEA91C3DF"]
+			description: [
+				"&7All other seeds are made on the &eInfusion Altar&7. Place it on open ground: &eghost pedestals&7 show where the eight &eInfusion Pedestals&7 belong - three blocks away in the four directions, two and two blocks away on the diagonals. With shaders the ghosts are small."
+				"&7How to use it: the seed goes on the altar, the other eight items on the pedestals, in any order. Then right-click the altar with the &eWand&7 (or give it a redstone signal) and wait five seconds."
+				"&7JEI shows every infusion: press &eR&7 on a seed."
+			]
+			tasks: [
+				{ id: "1E1FFFFF5C0B7740", type: "item", item: "mysticalagriculture:infusion_altar" }
+				{
+					id: "1E2000FF5C0B78F3"
+					type: "item"
+					count: 8
+					item: "mysticalagriculture:infusion_pedestal"
+				}
+				{ id: "1E2001FF5C0B7AA6", type: "item", item: "mysticalagriculture:wand" }
+			]
+			rewards: [
+				{ id: "1E3483FF5C1D0096", type: "item", item: "questsicons:common_crate" }
+				{ id: "1E3484FF5C1D0249", type: "xp", xp: 100 }
+			]
+		}
+		{
+			id: "CAD2910C63F3E084"
+			title: "Grow Anything"
+			icon: "mysticalagriculture:prosperity_seed_base"
+			x: 9.0d
+			y: 0.0d
+			dependencies: ["68D5D0CCD393DB02"]
+			description: [
+				"&7Every infusion starts with a &eProsperity Seed Base&7: four shards around wheat seeds."
+				"&7Then you need four times the thing you want to grow and four essences of the seed's tier. Look at the seed: its tier is written on it."
+				"&7Begin with something simple from tier 1 or 2: &estone, wood, dirt, coal, dye, nature&7 or one of the four elements &eair, earth, water, fire&7."
+			]
+			tasks: [
+				{
+					id: "65D6088BCA593852"
+					type: "item"
+					item: [
+						"mysticalagriculture:air_seeds"
+						"mysticalagriculture:earth_seeds"
+						"mysticalagriculture:water_seeds"
+						"mysticalagriculture:fire_seeds"
+						"mysticalagriculture:stone_seeds"
+						"mysticalagriculture:dirt_seeds"
+						"mysticalagriculture:wood_seeds"
+						"mysticalagriculture:ice_seeds"
+						"mysticalagriculture:deepslate_seeds"
+						"mysticalagriculture:nature_seeds"
+						"mysticalagriculture:dye_seeds"
+						"mysticalagriculture:nether_seeds"
+						"mysticalagriculture:coral_seeds"
+						"mysticalagriculture:honey_seeds"
+						"mysticalagriculture:coal_seeds"
+						"mysticalagriculture:amethyst_seeds"
+						"mysticalagriculture:silicon_seeds"
+						"mysticalagriculture:sulfur_seeds"
+						"mysticalagriculture:aluminum_seeds"
+						"mysticalagriculture:saltpeter_seeds"
+					]
+				}
+			]
+			rewards: [
+				{
+					id: "65DC948BCA5E91E4"
+					type: "item"
+					count: 2
+					item: "mysticalagriculture:prosperity_seed_base"
+				}
+				{ id: "65DC958BCA5E9397", type: "xp", xp: 120 }
+			]
+		}
+		{
+			id: "2A4E08C987ABAE98"
+			title: "Tertium"
+			x: 10.8d
+			y: 0.0d
+			dependencies: ["CAD2910C63F3E084"]
+			description: [
+				"&7The next crystal: the old one in the middle, four essences of the new tier and four shards around it. You keep the old one. The &ePrudentium Crystal&7 makes &eTertium Essence&7, tier 3."
+			]
+			tasks: [
+				{ id: "CF17BFA1C8E86503", type: "item", item: "matc:prudentium_crystal" }
+				{
+					id: "CF17BEA1C8E86350"
+					type: "item"
+					count: 4
+					item: "mysticalagriculture:tertium_essence"
+				}
+			]
+			rewards: [
+				{ id: "CF1E4BA1C8EDBE95", type: "xp", xp: 120 }
+				{
+					id: "CF1E4AA1C8EDBCE2"
+					type: "item"
+					count: 4
+					item: "mysticalagriculture:prosperity_shard"
+				}
+			]
+		}
+		{
+			id: "C723739A01CD2375"
+			title: "A Field of Iron"
+			icon: "mysticalagriculture:iron_seeds"
+			x: 12.6d
+			y: 0.0d
+			dependencies: ["2A4E08C987ABAE98"]
+			description: [
+				"&7Tier 3 grows real resources: &eiron, copper, tin, lead, silver, redstone, glowstone, quartz, obsidian&7 and the drops of many monsters."
+				"&7Eight iron essences make six iron ingots. JEI shows what each essence can become: press &eU&7 on it."
+			]
+			tasks: [
+				{
+					id: "0F1E91F39C59E884"
+					type: "item"
+					item: [
+						"mysticalagriculture:iron_seeds"
+						"mysticalagriculture:copper_seeds"
+						"mysticalagriculture:nether_quartz_seeds"
+						"mysticalagriculture:glowstone_seeds"
+						"mysticalagriculture:redstone_seeds"
+						"mysticalagriculture:obsidian_seeds"
+						"mysticalagriculture:prismarine_seeds"
+						"mysticalagriculture:sculk_seeds"
+						"mysticalagriculture:zombie_seeds"
+						"mysticalagriculture:skeleton_seeds"
+						"mysticalagriculture:creeper_seeds"
+						"mysticalagriculture:spider_seeds"
+						"mysticalagriculture:phantom_seeds"
+						"mysticalagriculture:rabbit_seeds"
+						"mysticalagriculture:tin_seeds"
+						"mysticalagriculture:bronze_seeds"
+						"mysticalagriculture:zinc_seeds"
+						"mysticalagriculture:brass_seeds"
+						"mysticalagriculture:silver_seeds"
+						"mysticalagriculture:lead_seeds"
+					]
+				}
+			]
+			rewards: [
+				{ id: "0F1785F39C53B572", type: "item", item: "mysticalagriculture:prosperity_seed_base" }
+				{ id: "0F1786F39C53B725", type: "xp", xp: 150 }
+			]
+		}
+		{
+			id: "E83392A6F4959030"
+			title: "Imperium"
+			x: 14.4d
+			y: 0.0d
+			dependencies: ["C723739A01CD2375"]
+			description: [
+				"&7The &eTertium Crystal&7 makes &eImperium Essence&7, tier 4. One Imperium Essence is worth 64 Inferium."
+				"&7Getting slow? Look at the quests above: better watering cans water a bigger area, and essence farmland gives more."
+			]
+			tasks: [
+				{ id: "C67FF038D53869E5", type: "item", item: "matc:tertium_crystal" }
+				{
+					id: "C67FEF38D5386832"
+					type: "item"
+					count: 4
+					item: "mysticalagriculture:imperium_essence"
+				}
+			]
+			rewards: [
+				{ id: "C6796438D5331053", type: "xp", xp: 180 }
+				{
+					id: "C6796338D5330EA0"
+					type: "item"
+					count: 6
+					item: "mysticalagriculture:prosperity_shard"
+				}
+			]
+		}
+		{
+			id: "458A3DD80F84B024"
+			title: "Fields of Gold"
+			icon: "mysticalagriculture:gold_seeds"
+			x: 16.2d
+			y: 0.0d
+			dependencies: ["E83392A6F4959030"]
+			description: [
+				"&7Tier 4: &egold, lapis, experience, steel, nickel, electrum, invar, ruby, sapphire&7, blaze rods, ghast tears and ender pearls."
+				"&7The &eexperience&7 crop is worth a look: its essence becomes &eExperience Droplets&7."
+			]
+			tasks: [
+				{
+					id: "2B8A2409C5614D6D"
+					type: "item"
+					item: [
+						"mysticalagriculture:gold_seeds"
+						"mysticalagriculture:lapis_lazuli_seeds"
+						"mysticalagriculture:end_seeds"
+						"mysticalagriculture:experience_seeds"
+						"mysticalagriculture:breeze_seeds"
+						"mysticalagriculture:blaze_seeds"
+						"mysticalagriculture:ghast_seeds"
+						"mysticalagriculture:enderman_seeds"
+						"mysticalagriculture:steel_seeds"
+						"mysticalagriculture:nickel_seeds"
+						"mysticalagriculture:electrum_seeds"
+						"mysticalagriculture:invar_seeds"
+						"mysticalagriculture:ruby_seeds"
+						"mysticalagriculture:sapphire_seeds"
+						"mysticalagriculture:peridot_seeds"
+						"mysticalagriculture:soulium_seeds"
+					]
+				}
+			]
+			rewards: [
+				{ id: "2B839809C55BF3DB", type: "item", item: "mysticalagriculture:prosperity_seed_base" }
+				{ id: "2B839709C55BF228", type: "item", item: "questsicons:rare_crate" }
+			]
+		}
+		{
+			id: "28E0E502ADF4B4D7"
+			title: "Supremium"
+			x: 18.0d
+			y: 0.0d
+			dependencies: ["458A3DD80F84B024"]
+			description: [
+				"&7The &eImperium Crystal&7 makes &eSupremium Essence&7, tier 5: 256 Inferium in one piece."
+			]
+			tasks: [
+				{ id: "7EAF8F3DC1BAA6C3", type: "item", item: "matc:imperium_crystal" }
+				{
+					id: "7EAF8E3DC1BAA510"
+					type: "item"
+					count: 4
+					item: "mysticalagriculture:supremium_essence"
+				}
+			]
+			rewards: [
+				{ id: "7EB61B3DC1C00055", type: "xp", xp: 250 }
+				{
+					id: "7EB61A3DC1BFFEA2"
+					type: "item"
+					count: 6
+					item: "mysticalagriculture:prosperity_shard"
+				}
+			]
+		}
+		{
+			id: "A50006F2B0AF5356"
+			title: "Diamonds on a Stem"
+			icon: "mysticalagriculture:diamond_seeds"
+			x: 19.8d
+			y: 0.0d
+			dependencies: ["28E0E502ADF4B4D7"]
+			description: [
+				"&7Tier 5 grows the treasures of the deep: &ediamond, emerald, netherite, iridium, platinum&7 and wither skeleton skulls."
+				"&7Nine diamond essences make one diamond. Iridium and platinum feed the great machines of &eTech Reborn&7."
+			]
+			tasks: [
+				{
+					id: "04DC5526E27E22E4"
+					type: "item"
+					item: [
+						"mysticalagriculture:diamond_seeds"
+						"mysticalagriculture:emerald_seeds"
+						"mysticalagriculture:netherite_seeds"
+						"mysticalagriculture:wither_skeleton_seeds"
+						"mysticalagriculture:platinum_seeds"
+						"mysticalagriculture:iridium_seeds"
+					]
+				}
+			]
+			rewards: [
+				{ id: "04D5C926E278C952", type: "item", item: "mysticalagriculture:prosperity_seed_base" }
+				{ id: "04D5CA26E278CB05", type: "item", item: "questsicons:epic_crate" }
+			]
+		}
+		{
+			id: "1C38201D4CD502C6"
+			title: "&5Insanium"
+			icon: "mysticalagradditions:insanium_essence"
+			x: 21.6d
+			y: 0.0d
+			shape: "hexagon"
+			size: 1.3d
+			dependencies: ["A50006F2B0AF5356"]
+			description: [
+				"&7There is one more tier. The &eSupremium Crystal&7 makes &5Insanium Essence&7: 1,024 Inferium in one piece."
+				""
+				"&d✦ Dream Star:&7 an &eInsanium Gemstone&7 is one of its ingredients: a Prosperity Gemstone and two Insanium Essence. Keep one for the epilogue."
+			]
+			tasks: [
+				{ id: "BD0338AE00B5F83D", type: "item", item: "matc:supremium_crystal" }
+				{ id: "BD0337AE00B5F68A", type: "item", item: "mysticalagradditions:insanium_gemstone" }
+			]
+			rewards: [
+				{ id: "BCFCACAE00B09EAB", type: "item", item: "questsicons:epic_crate" }
+				{ id: "BCFCABAE00B09CF8", type: "xp", xp: 400 }
+			]
+		}
+		{
+			id: "432230188FDC6EAC"
+			title: "The Master Crystal"
+			x: 21.6d
+			y: -1.5d
+			dependencies: ["1C38201D4CD502C6"]
+			optional: true
+			description: [
+				"&7Four Insanium Essence and four shards around the Supremium Crystal: the &eMaster Infusion Crystal&7 never breaks, works for every tier and even turns whole &eblocks&7 of essence."
+			]
+			tasks: [
+				{ id: "EDF2DEFAEB2F8DD1", type: "item", item: "mysticalagriculture:master_infusion_crystal" }
+			]
+			rewards: [
+				{ id: "EE0762FAEB411727", type: "xp", xp: 300 }
+			]
+		}
+		{
+			id: "7D7E73FF3C8F4049"
+			title: "&dThe Dragon's Seed"
+			icon: "mysticalagriculture:dragon_egg_seeds"
+			x: 23.6d
+			y: 0.0d
+			shape: "heart"
+			size: 1.4d
+			dependencies: ["1C38201D4CD502C6", "774735F23D32F447"]
+			description: [
+				"&d&o\"The dragon is gone, Dreamer - but what if you could grow a new beginning?\""
+				""
+				"&7Tier 6 crops need a &eCrux&7: a block directly &eunder&7 the farmland. The &eEnder Dragon&7 leaves eight &eDragon Scales&7 where it takes the last hit, exactly enough for both parts:"
+				"&e1. &eDragon Egg Crux&7: a diamond block, four scales, four Insanium Essence (crafting table)"
+				"&e2. &eDragon Egg Seeds&7: seed base, four scales, four Insanium Essence (Infusion Altar)"
+				""
+				"&7Strike the last blow above the island: scales that fall into the void are gone. If your dragon is dead already, set four &eEnd Crystals&7 around its portal: one in the middle of each side, on the raised stone right beside the portal, not on the outer edge. The dragon comes back, with new scales."
+				"&7Fertilizer does not work on this crop, the watering can does."
+			]
+			tasks: [
+				{ id: "BCA98A306066510C", type: "item", item: "mysticalagradditions:dragon_egg_crux" }
+				{ id: "BCA98B30606652BF", type: "item", item: "mysticalagriculture:dragon_egg_seeds" }
+			]
+			rewards: [
+				{ id: "BCA31E3060612DDA", type: "item", item: "questsicons:epic_crate" }
+				{ id: "BCA31F3060612F8D", type: "xp", xp: 500 }
+			]
+		}
+		{
+			id: "5CAC42DDD42DC38E"
+			title: "&2Master of the Fields"
+			icon: "mysticalagriculture:dragon_egg_essence"
+			x: 25.6d
+			y: 0.0d
+			shape: "star"
+			size: 1.7d
+			dependencies: ["7D7E73FF3C8F4049"]
+			description: [
+				"&d&o\"You no longer take from the Dream. You let it grow. Well done.\""
+				""
+				"&7Harvest your first &eDragon Egg Essence&7. Nine make a chunk, three chunks make a &eDragon Egg&7 of your own - on a server nobody has to share the only egg any more."
+				"&7With this the fields are ready for the &dDream Star&7."
+			]
+			tasks: [
+				{ id: "98636DC21DFED551", type: "item", item: "mysticalagriculture:dragon_egg_essence" }
+			]
+			rewards: [
+				{ id: "9877F1C21E105EA7", type: "item", item: "questsicons:legendary_crate" }
+				{ id: "9877F0C21E105CF4", type: "xp", xp: 800 }
+				{
+					id: "9877F3C21E10620D"
+					type: "item"
+					count: 16
+					item: "mysticalagriculture:mystical_fertilizer"
+				}
+			]
+		}
+		{
+			id: "AEA70F2CCC2A2743"
+			title: "Essence Farmland"
+			icon: "mysticalagriculture:inferium_farmland"
+			x: 1.8d
+			y: 2.6d
+			dependencies: ["DA48010089631724"]
+			optional: true
+			description: [
+				"&7Put an essence, dirt and &eany hoe&7 into the crafting grid (the hoe stays with you), or an essence and farmland. Nobody tramples it, and it stays farmland when it is dry. Only a block on top turns it back to dirt."
+				"&7Keep water next to it all the same: on dry soil plants grow less than half as fast."
+				"&7Crops on it drop a second seed and a second essence more often, best on farmland of their own tier. &eInferium&7 gives up to three times as much on Supremium Farmland."
+			]
+			tasks: [
+				{
+					id: "498C2682D76F5AF4"
+					type: "item"
+					item: [
+						"mysticalagriculture:inferium_farmland"
+						"mysticalagriculture:prudentium_farmland"
+						"mysticalagriculture:tertium_farmland"
+						"mysticalagriculture:imperium_farmland"
+						"mysticalagriculture:supremium_farmland"
+						"mysticalagradditions:insanium_farmland"
+					]
+				}
+			]
+			rewards: [
+				{
+					id: "49851A82D76927E2"
+					type: "item"
+					count: 8
+					item: "mysticalagriculture:inferium_essence"
+				}
+			]
+		}
+		{
+			id: "1231F9EE3914157C"
+			title: "Mystical Fertilizer"
+			x: 3.6d
+			y: 2.6d
+			dependencies: ["0AB0D7FD9FEE9DFC"]
+			optional: true
+			description: [
+				"&7Four bone meal, a diamond and four Inferium Essence make four &eMystical Fertilizer&7. One of them makes a crop or a sapling grow up at once - mystical crops, too, except tier 6."
+				"&7Crops sometimes drop &eFertilized Essence&7. With it instead of bone meal the recipe gives eight."
+			]
+			tasks: [
+				{ id: "39F48E3D79839801", type: "item", item: "mysticalagriculture:mystical_fertilizer" }
+			]
+			rewards: [
+				{
+					id: "3A08923D799447D7"
+					type: "item"
+					count: 4
+					item: "mysticalagriculture:mystical_fertilizer"
+				}
+			]
+		}
+		{
+			id: "191C92F6C275B9FD"
+			title: "Rain for Everyone"
+			icon: "mysticalagriculture:prudentium_watering_can"
+			x: 5.4d
+			y: 2.6d
+			dependencies: ["1231F9EE3914157C"]
+			optional: true
+			description: [
+				"&7Watering cans grow with your tiers: four Mystical Fertilizer and four essence ingots around the old can. The first two water 3 by 3 blocks, then 5, 7, 9 and finally &e11 by 11&7."
+			]
+			tasks: [
+				{
+					id: "29A8564FB133811F"
+					type: "item"
+					item: [
+						"mysticalagriculture:prudentium_watering_can"
+						"mysticalagriculture:tertium_watering_can"
+						"mysticalagriculture:imperium_watering_can"
+						"mysticalagriculture:supremium_watering_can"
+					]
+				}
+			]
+			rewards: [
+				{ id: "2993D24FB121F7C9", type: "xp", xp: 120 }
+			]
+		}
+		{
+			id: "3B7BE930AEFA46AD"
+			title: "Growth Accelerators"
+			icon: "mysticalagriculture:inferium_growth_accelerator"
+			x: 7.2d
+			y: 2.6d
+			dependencies: ["191C92F6C275B9FD"]
+			optional: true
+			description: [
+				"&7Put &eGrowth Accelerators&7 in a column below the farmland: every one of them makes the plant above grow a little faster, day and night, without you. The higher the tier, the deeper it may sit."
+			]
+			tasks: [
+				{
+					id: "D66D6C41081CC359"
+					type: "item"
+					item: [
+						"mysticalagriculture:inferium_growth_accelerator"
+						"mysticalagriculture:prudentium_growth_accelerator"
+						"mysticalagriculture:tertium_growth_accelerator"
+						"mysticalagriculture:imperium_growth_accelerator"
+						"mysticalagriculture:supremium_growth_accelerator"
+					]
+				}
+			]
+			rewards: [
+				{ id: "D681F041082E4CAF", type: "xp", xp: 80 }
+			]
+		}
+		{
+			id: "126057D7F2C44D91"
+			title: "Essence Gear"
+			icon: "mysticalagriculture:inferium_pickaxe"
+			x: 9.0d
+			y: -1.8d
+			dependencies: ["CAD2910C63F3E084"]
+			optional: true
+			description: [
+				"&7Tools, weapons and armour of essence start from &ediamond&7 gear: two gemstones and two ingots of the tier around the old piece. Enchantments stay on it, and so do the augments."
+				"&7Supremium tools never break."
+			]
+			tasks: [
+				{
+					id: "5849D73D8B216AED"
+					type: "item"
+					item: [
+						"mysticalagriculture:inferium_sword"
+						"mysticalagriculture:inferium_pickaxe"
+						"mysticalagriculture:inferium_axe"
+						"mysticalagriculture:inferium_shovel"
+						"mysticalagriculture:inferium_hoe"
+						"mysticalagriculture:inferium_helmet"
+						"mysticalagriculture:inferium_chestplate"
+						"mysticalagriculture:inferium_leggings"
+						"mysticalagriculture:inferium_boots"
+						"mysticalagriculture:inferium_bow"
+						"mysticalagriculture:inferium_sickle"
+						"mysticalagriculture:inferium_scythe"
+					]
+				}
+			]
+			rewards: [
+				{ id: "58434B3D8B1C115B", type: "xp", xp: 120 }
+			]
+		}
+		{
+			id: "9D3C1EC8BBF54F5A"
+			title: "The Tinkering Table"
+			x: 10.8d
+			y: -1.8d
+			dependencies: ["126057D7F2C44D91"]
+			optional: true
+			description: [
+				"&7&eAugments&7 are extras for essence gear: a bigger mining area, speed, jump, night vision and more. Infuse them on the altar from a &eBlank Augment&7, then put them on your gear at the &eTinkering Table&7."
+				"&7An augment only fits gear of at least its own tier, and you can take it out again."
+				"&7Careful with &eAttack AOE&7 on a sword: it also hits &epets and villagers&7 beside your target."
+			]
+			tasks: [
+				{ id: "F10BAB5726DE3633", type: "item", item: "mysticalagriculture:tinkering_table" }
+				{ id: "F10BAA5726DE3480", type: "item", item: "mysticalagriculture:blank_augment" }
+			]
+			rewards: [
+				{
+					id: "F112B75726E46945"
+					type: "item"
+					count: 6
+					item: "mysticalagriculture:prosperity_shard"
+				}
+			]
+		}
+		{
+			id: "52568C293BCDD0A2"
+			title: "Sickle and Scythe"
+			icon: "mysticalagriculture:diamond_scythe"
+			x: 10.8d
+			y: -3.2d
+			dependencies: ["126057D7F2C44D91"]
+			optional: true
+			description: [
+				"&7The &eScythe&7 harvests a whole area of ripe crops and plants them again. &eSneak&7 while you right-click: without sneaking only the plant you look at is harvested."
+				"&7The &eSickle&7 cuts grass, leaves and flowers in an area."
+				"&7Careful in a fight: a hit with the scythe also hurts &epets and villagers&7 beside your target."
+			]
+			tasks: [
+				{
+					id: "7C5A31B3B6E75171"
+					type: "item"
+					item: [
+						"mysticalagriculture:diamond_scythe"
+						"mysticalagriculture:inferium_scythe"
+						"mysticalagriculture:prudentium_scythe"
+						"mysticalagriculture:tertium_scythe"
+						"mysticalagriculture:imperium_scythe"
+						"mysticalagriculture:supremium_scythe"
+					]
+				}
+			]
+			rewards: [
+				{ id: "7C6EB5B3B6F8DAC7", type: "xp", xp: 80 }
+			]
+		}
+		{
+			id: "4C10A59E86BEE596"
+			title: "Soulium"
+			x: 12.6d
+			y: 1.8d
+			dependencies: ["2A4E08C987ABAE98", "DB5422502199A591"]
+			optional: true
+			description: [
+				"&7Grey veins of &eSoulstone&7 lie in the Nether, with &eSoulium Ore&7 inside. The ore drops &eSoulium Dust&7, and Fortune gives more. Two dust and a Prosperity Ingot make a &eSoulium Ingot&7."
+				"&7It only lies in parts of the Nether that nobody has seen yet. The Mining World has none."
+			]
+			tasks: [
+				{
+					id: "4F0404A1EAEB6D14"
+					type: "item"
+					count: 4
+					item: "mysticalagriculture:soulium_dust"
+				}
+			]
+			rewards: [
+				{ id: "4EFD78A1EAE61382", type: "xp", xp: 100 }
+			]
+		}
+		{
+			id: "413140B457D02A70"
+			title: "Bottled Souls"
+			icon: "mysticalagriculture:soulium_dagger"
+			x: 12.6d
+			y: 3.2d
+			dependencies: ["4C10A59E86BEE596"]
+			optional: true
+			description: [
+				"&7Carry an empty &eSoul Jar&7 and strike the last blow with the &eSoulium Dagger&7: the soul of the creature goes into the jar. One jar holds only one kind."
+				"&7A full jar, a &eSoulium Seed Base&7 and essence make seeds of that creature: cows, zombies, blazes, wither skeletons - their crops give the drops."
+			]
+			tasks: [
+				{
+					id: "6D614C034AD73B47"
+					type: "item"
+					item: [
+						"mysticalagriculture:soulium_dagger"
+						"mysticalagriculture:passive_soulium_dagger"
+						"mysticalagriculture:hostile_soulium_dagger"
+					]
+				}
+				{
+					id: "6D614B034AD73994"
+					type: "item"
+					count: 4
+					item: "mysticalagriculture:soul_jar"
+				}
+			]
+			rewards: [
+				{
+					id: "6D4CC8034AC5B1F1"
+					type: "item"
+					count: 4
+					item: "mysticalagriculture:soulium_dust"
+				}
+				{ id: "6D4CC7034AC5B03E", type: "xp", xp: 120 }
+			]
+		}
+		{
+			id: "D5F8A74C34F98BE4"
+			title: "Mystical Machines"
+			x: 14.4d
+			y: 1.8d
+			dependencies: ["4C10A59E86BEE596"]
+			optional: true
+			description: [
+				"&7The &eMachine Frame&7 is the start of all machines of this mod. They burn coal like a furnace or take &epower&7 from your cables (Tech Reborn, RFTools, Energized Power)."
+				"&7&eMachine Upgrades&7 make them faster and widen their reach. The better ones need far more energy, too: use a power cable instead of coal then."
+			]
+			tasks: [
+				{ id: "781D329229846DAD", type: "item", item: "mysticalagriculture:machine_frame" }
+			]
+			rewards: [
+				{
+					id: "7816A692297F141B"
+					type: "item"
+					count: 16
+					item: "minecraft:redstone"
+				}
+			]
+		}
+		{
+			id: "F32FC5EEA8F097C4"
+			title: "The Harvester"
+			x: 14.4d
+			y: 3.2d
+			dependencies: ["D5F8A74C34F98BE4"]
+			optional: true
+			description: [
+				"&7The &eHarvester&7 cuts the ripe crops in front of it, plants them again and keeps the harvest inside: 3 by 3 blocks at first, up to 15 by 15 with the best upgrade."
+				"&7It is your first step to a farm that runs alone: harvester beside the field, growth accelerators below, a hopper for the harvest."
+				"&7It works for whoever claimed the land it stands on. So put it on your own claim: from outside it leaves the crops of a claim alone."
+				"&7Do not put it on essence farmland: a block on top turns that back into dirt."
+			]
+			tasks: [
+				{ id: "D1E7FC48BE91580D", type: "item", item: "mysticalagriculture:harvester" }
+			]
+			rewards: [
+				{ id: "D1E0F048BE8B24FB", type: "item", item: "questsicons:common_crate" }
+				{ id: "D1E0EF48BE8B2348", type: "xp", xp: 150 }
+			]
+		}
+		{
+			id: "9A330DCBE0CA09CD"
+			title: "The Seed Reprocessor"
+			x: 16.2d
+			y: 1.8d
+			dependencies: ["D5F8A74C34F98BE4"]
+			optional: true
+			description: [
+				"&7Too many seeds? The &eSeed Reprocessor&7 turns each one into &etwo&7 essences."
+			]
+			tasks: [
+				{ id: "395B7B3D242B2E8A", type: "item", item: "mysticalagriculture:seed_reprocessor" }
+			]
+			rewards: [
+				{ id: "3962673D24312B3C", type: "xp", xp: 100 }
+			]
+		}
+		{
+			id: "DEF9E2F248301A0A"
+			title: "The Ore Infuser"
+			x: 16.2d
+			y: 3.2d
+			dependencies: ["D5F8A74C34F98BE4"]
+			optional: true
+			description: [
+				"&7The &eOre Infuser&7 turns essence and stone into &eore&7."
+				"&7Worth it for &ediamonds, emeralds, copper and lapis&7: mined with &eFortune III&7 the ore gives about twice as much as the crafting table. Iron and gold give more on the crafting table."
+			]
+			tasks: [
+				{ id: "46371F95C1663ABB", type: "item", item: "mysticalagriculture:ore_infuser" }
+			]
+			rewards: [
+				{ id: "463E2B95C16C6DCD", type: "xp", xp: 100 }
+			]
+		}
+		{
+			id: "9837A03A95C5752C"
+			title: "The Enchanter"
+			x: 18.0d
+			y: 1.8d
+			dependencies: ["458A3DD80F84B024", "4C10A59E86BEE596"]
+			optional: true
+			description: [
+				"&7The &eEnchanter&7 writes exactly the enchantment you choose on your gear. Each level costs 64 &eExperience Essence&7 and a few matching items: press &eU&7 on the Enchanter in JEI."
+				"&7&eMystical Enlightenment&7 on an essence sword, axe or scythe is its best secret: see the next quest."
+			]
+			tasks: [
+				{ id: "2412153CE9BFA967", type: "item", item: "mysticalagriculture:enchanter" }
+			]
+			rewards: [
+				{ id: "23FD913CE9AE2011", type: "xp", xp: 150 }
+			]
+		}
+		{
+			id: "41F617CCB1F37DBF"
+			title: "Cognizant Dust"
+			x: 18.0d
+			y: 3.2d
+			dependencies: ["9837A03A95C5752C"]
+			optional: true
+			description: [
+				"&7&eCognizant Dust&7 only falls when you kill the &eWither&7 or the &eEnder Dragon&7 with an essence weapon in your &emain hand&7 that carries &eMystical Enlightenment&7. A higher level gives more dust."
+			]
+			tasks: [
+				{
+					id: "587569132B582316"
+					type: "item"
+					count: 4
+					item: "mysticalagriculture:cognizant_dust"
+				}
+			]
+			rewards: [
+				{ id: "5860E5132B4699C0", type: "xp", xp: 250 }
+			]
+		}
+		{
+			id: "F7D1C3E1BF1964A7"
+			title: "The Awakening"
+			x: 19.8d
+			y: 3.2d
+			dependencies: ["41F617CCB1F37DBF", "28E0E502ADF4B4D7"]
+			optional: true
+			description: [
+				"&7The &eAwakening Altar&7 needs four pedestals and four &eEssence Vessels&7. Ten essences each of &eair, earth, water and fire&7 go into the vessels, a &eSupremium Block&7 on the altar and one Cognizant Dust on every pedestal."
+				"&7The result is a block of &eAwakened Supremium&7, the material of the strongest gear in this mod. On the crafting table it becomes nine essences."
+			]
+			tasks: [
+				{ id: "100EBA3A65051852", type: "item", item: "mysticalagriculture:awakened_supremium_essence" }
+			]
+			rewards: [
+				{ id: "1015463A650A71E4", type: "item", item: "questsicons:epic_crate" }
+				{ id: "1015473A650A7397", type: "xp", xp: 400 }
+			]
+		}
+		{
+			id: "A2EE54A723F805E1"
+			title: "A Field of Stars"
+			icon: "mysticalagriculture:nether_star_seeds"
+			x: 23.6d
+			y: 1.8d
+			dependencies: ["1C38201D4CD502C6", "3A3CFB2044752686"]
+			optional: true
+			description: [
+				"&7The second crop of tier 6 grows &eNether Stars&7. Its crux needs two stars and two &eWithering Souls&7 (one Wither in three leaves one), its seeds four more stars."
+				"&727 essences are one star. Beacons for everyone!"
+			]
+			tasks: [
+				{ id: "D9A0829FBA3752DE", type: "item", item: "mysticalagradditions:nether_star_crux" }
+				{ id: "D9A0839FBA375491", type: "item", item: "mysticalagriculture:nether_star_seeds" }
+			]
+			rewards: [
+				{ id: "D98BFE9FBA25C988", type: "item", item: "questsicons:legendary_crate" }
+				{ id: "D98BFF9FBA25CB3B", type: "xp", xp: 600 }
+			]
+		}
+	]
+}

@@ -1,0 +1,25 @@
+{
+  "mysticalagriculture:limestone": {
+    "enabled": false
+  },
+  "mysticalagriculture:marble": {
+    "enabled": false
+  },
+  "mysticalagriculture:basalt": {
+    "enabled": false
+  },
+  "mysticalagriculture:apatite": {
+    "enabled": false
+  },
+  "mysticalagriculture:graphite": {
+    "enabled": false
+  },
+  "mysticalagriculture:constantan": {
+    "enabled": false
+  },
+  "mysticalagriculture:uranium": {
+    "ingredient": {
+      "item": "techreborn:raw_uranium"
+    }
+  }
+}

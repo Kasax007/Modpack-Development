@@ -7,7 +7,7 @@
 	]
 	icon: "rftoolsbase:smartwrench"
 	group: "1C49159F2FE9E643"
-	order_index: 12
+	order_index: 13
 	default_quest_shape: "octagon"
 	quests: [
 		{

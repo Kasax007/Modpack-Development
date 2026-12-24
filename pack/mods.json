@@ -2995,5 +2995,50 @@
   "file": "Nameless-Trinkets-fabric-26.3-1.3.2.jar",
   "modid": "nameless_trinkets",
   "env": "*"
+ },
+ {
+  "title": "Cucumber Library (Fabric)",
+  "slug": "cucumber-library-fabric",
+  "projectID": 1650718,
+  "fileID": 10300388,
+  "file": "Cucumber-Fabric-26.3-9.0.8.4.jar",
+  "modid": "cucumber",
+  "env": "*"
+ },
+ {
+  "title": "Mystical Agriculture (Fabric)",
+  "slug": "mystical-agriculture-fabric",
+  "projectID": 1650736,
+  "fileID": 10239998,
+  "file": "MysticalAgriculture-Fabric-26.3-9.0.12.1.jar",
+  "modid": "mysticalagriculture",
+  "env": "*"
+ },
+ {
+  "title": "Mystical Agradditions (Fabric)",
+  "slug": "mystical-agradditions-fabric",
+  "projectID": 1650753,
+  "fileID": 10240005,
+  "file": "MysticalAgradditions-Fabric-26.3-9.0.5.1.jar",
+  "modid": "mysticalagradditions",
+  "env": "*"
+ },
+ {
+  "title": "Mystical Customization (Fabric)",
+  "slug": "mystical-customization-fabric",
+  "projectID": 1705565,
+  "fileID": 9006671,
+  "file": "MysticalCustomization-Fabric-26.3-7.0.0.1.jar",
+  "modid": "mysticalcustomization",
+  "env": "*"
+ },
+ {
+  "title": "Mystical Agriculture Tiered Crystals (Fabric)",
+  "slug": "mystical-agriculture-tiered-crystals-fabric",
+  "projectID": 1740202,
+  "fileID": 9271366,
+  "file": "MysticalAgricultureTieredCrystals-Fabric-26.3-1.8.0.2.jar",
+  "modid": "matc",
+  "env": "*"
  }
 ]
