@@ -301,7 +301,9 @@ t.quest('tools', 'Power Tools', 6, 3.5, [
     [item('techreborn:basic_drill'), item('techreborn:basic_chainsaw')], [give('techreborn:red_cell_battery')], deps=['generator'], optional=True)
 t.quest('quarry', 'Let the Machines Dig', 12, 0, [
     TIP + '&eQuarry Plus&7 (Additional Enchanted Miner) digs out a whole area for you. Place &eMarker Plus&7 blocks on the corners, put the quarry next to a marker and give it energy.',
-    TIP + 'Enchant it like a pickaxe (Efficiency, Fortune, Silk Touch) with the &eEnchantment Mover&7. Modules add a pump, a void filter or bedrock removal.'],
+    TIP + 'Enchant it like a pickaxe (Efficiency, Fortune, Silk Touch) with the &eEnchantment Mover&7. It clears water and lava by itself.',
+    TIP + 'It digs nothing inside &eclaimed chunks&7, not even in your own. Claim the chunk the quarry stands in and dig next to it.',
+    TIP + 'For really big holes there is the &eChunk Destroyer&7. It throws away dirt, stone and cobblestone by itself and keeps the ores.'],
     [item('quarryplus:quarry'), item('quarryplus:marker', 4)], [crate('rare')], deps=['grinder', 'storage'], shape='gear', size=1.4)
 t.quest('quarry_reborn', 'Quarry Reborn', 13.5, 0, [
     TIP + 'The other quarry of the pack: &eQuarry Reborn&7 digs a square hole below it, one layer after the other. Its screen takes &eQuarry Tubes&7, filler blocks for the hole and upgrades.',

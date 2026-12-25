@@ -307,7 +307,9 @@
 			dependencies: ["6942DED3C807C6F8", "6652546A53588B28"]
 			description: [
 				"&7&eQuarry Plus&7 (Additional Enchanted Miner) digs out a whole area for you. Place &eMarker Plus&7 blocks on the corners, put the quarry next to a marker and give it energy."
-				"&7Enchant it like a pickaxe (Efficiency, Fortune, Silk Touch) with the &eEnchantment Mover&7. Modules add a pump, a void filter or bedrock removal."
+				"&7Enchant it like a pickaxe (Efficiency, Fortune, Silk Touch) with the &eEnchantment Mover&7. It clears water and lava by itself."
+				"&7It digs nothing inside &eclaimed chunks&7, not even in your own. Claim the chunk the quarry stands in and dig next to it."
+				"&7For really big holes there is the &eChunk Destroyer&7. It throws away dirt, stone and cobblestone by itself and keeps the ores."
 			]
 			tasks: [
 				{ id: "A64A2227C3384AF1", type: "item", item: "quarryplus:quarry" }
