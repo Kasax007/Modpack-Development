@@ -15,6 +15,7 @@
     "chunk_refresh_kick": true,
     "techreborn_recipe_lookup": true,
     "techreborn_tank_saved": true,
+    "mcjtylib_item_views": true,
     "quarryplus_energy_overflow": true,
     "flight_cut_off": true,
     "drawer_balance_loop": true,
