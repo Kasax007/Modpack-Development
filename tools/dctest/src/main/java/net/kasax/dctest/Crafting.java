@@ -530,7 +530,7 @@ final class Crafting {
     }
 
     /** A real mouse click on a slot of the open container screen (window coordinates = GUI coordinates x GUI scale). */
-    private static void click(ClientGameTestContext ctx, int index, int button) {
+    static void click(ClientGameTestContext ctx, int index, int button) {
         if (index < 0) {
             PackTest.LOG.info("[craft] click skipped: no such slot");
             return;
@@ -562,7 +562,7 @@ final class Crafting {
     }
 
     /** Menu index of the player inventory slot that holds the item (hotbar and main inventory). */
-    private static int invSlot(ClientGameTestContext ctx, Item item) {
+    static int invSlot(ClientGameTestContext ctx, Item item) {
         return ctx.computeOnClient(mc -> {
             AbstractContainerMenu m = mc.player.containerMenu;
             for (Slot s : m.slots) {
@@ -573,7 +573,7 @@ final class Crafting {
     }
 
     /** Menu index of an empty main inventory slot. */
-    private static int freeSlot(ClientGameTestContext ctx) {
+    static int freeSlot(ClientGameTestContext ctx) {
         return ctx.computeOnClient(mc -> {
             AbstractContainerMenu m = mc.player.containerMenu;
             for (Slot s : m.slots) {
@@ -584,7 +584,7 @@ final class Crafting {
     }
 
     /** Menu index of crafting grid cell n (row by row). */
-    private static int grid(ClientGameTestContext ctx, int n) {
+    static int grid(ClientGameTestContext ctx, int n) {
         return ctx.computeOnClient(mc -> {
             AbstractContainerMenu m = mc.player.containerMenu;
             List<Slot> cells = new ArrayList<>();
@@ -594,7 +594,7 @@ final class Crafting {
         });
     }
 
-    private static int result(ClientGameTestContext ctx) {
+    static int result(ClientGameTestContext ctx) {
         return ctx.computeOnClient(mc -> {
             AbstractContainerMenu m = mc.player.containerMenu;
             for (Slot s : m.slots) if (s instanceof ResultSlot) return m.slots.indexOf(s);
@@ -670,7 +670,7 @@ final class Crafting {
         PackTest.LOG.info("[craft] CHECK {} {}: {}", name, ok ? "PASS" : "FAIL", details);
     }
 
-    private static String stack(ItemStack s) {
+    static String stack(ItemStack s) {
         return s.isEmpty() ? "empty" : s.getCount() + " " + BuiltInRegistries.ITEM.getKey(s.getItem());
     }
 

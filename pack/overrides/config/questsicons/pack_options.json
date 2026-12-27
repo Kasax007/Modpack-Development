@@ -35,6 +35,9 @@
     "mystical_soul_jars": true,
     "nameless_trinkets_server": true
   },
+  "pack_recipes": {
+    "infinite_drawer_upgrade": true
+  },
   "missing_names": {
     "item.minionade_mining_dimension.portal_frame": "Mining Portal Frame",
     "item.ironfurnaces.heater": "Wireless Heat Transmitter",

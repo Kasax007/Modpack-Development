@@ -916,6 +916,11 @@ q.quest('search', 'Find My Item', 6, -1, [
 q.quest('drawers', 'Bigger Drawers', 8, -1, [
     TIP + '&eStorage Drawers&7 grow with &eStorage Upgrades&7 from obsidian (I) up to netherite (VII). Open a drawer and put the upgrades into its slots. A &eDrawer Key&7 locks a drawer to its item.'],
     [item('storagedrawers:iron_storage_upgrade')], [give('minecraft:obsidian', 4)], deps=['search'], optional=True)
+q.quest('drawers_endless', 'A Drawer Without a Bottom', 10, -2, [
+    TIP + 'The &eCreative Storage Upgrade&7 takes the limit off a drawer: it holds as much of its item as you can bring. Dreamcraft adds a recipe for it, so you do not need Creative mode.',
+    TIP + 'On a crafting table: a &eNether Star&7 in the middle, an &eEnder Chest&7 on each side of it and a &eStorage Upgrade (VII)&7 in each corner.',
+    TIP + 'Hold it and click a drawer to put it in. It stays there, also when you break the drawer and carry it somewhere else.'],
+    [item('storagedrawers:creative_storage_upgrade')], [rxp(300)], deps=['drawers'], optional=True)
 q.quest('sorting', 'Tidy Up', 2, 2, [
     TIP + '&eInventory Profiles Next&7 sorts your inventory or an open chest when you click the small &esort button&7 above the top right slot. If you want a key for it, set one under Mods > Inventory Profiles Next > Hotkeys. &eMouse Tweaks&7: hold right-click and drag to spread items, scroll over a stack to move it, shift-drag to move many stacks.'],
     [check('I sorted a chest')], [rxp(40)], deps=['start'])

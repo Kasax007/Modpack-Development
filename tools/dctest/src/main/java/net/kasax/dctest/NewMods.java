@@ -113,6 +113,28 @@ public class NewMods {
         return got;
     }
 
+    /** How many crafting recipes JEI knows for an item; its page about them is opened. By reflection: the test has no JEI to compile against. */
+    private static String jeiRecipes(String id) {
+        try {
+            Object rt = Class.forName("mezz.jei.common.Internal").getMethod("getJeiRuntime").invoke(null);
+            Class<?> runtime = Class.forName("mezz.jei.api.runtime.IJeiRuntime"), role = Class.forName("mezz.jei.api.recipe.RecipeIngredientRole");
+            Class<?> type = Class.forName("mezz.jei.api.ingredients.IIngredientType"), manager = Class.forName("mezz.jei.api.recipe.IRecipeManager");
+            Class<?> lookup = Class.forName("mezz.jei.api.recipe.IRecipeLookup"), gui = Class.forName("mezz.jei.api.runtime.IRecipesGui");
+            Object factory = Class.forName("mezz.jei.api.helpers.IJeiHelpers").getMethod("getFocusFactory").invoke(runtime.getMethod("getJeiHelpers").invoke(rt));
+            Object stack = new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(id)));
+            Object focus = Class.forName("mezz.jei.api.recipe.IFocusFactory").getMethod("createFocus", role, type, Object.class)
+                    .invoke(factory, role.getField("OUTPUT").get(null), Class.forName("mezz.jei.api.constants.VanillaTypes").getField("ITEM_STACK").get(null), stack);
+            Object recipes = manager.getMethod("createRecipeLookup", Class.forName("mezz.jei.api.recipe.types.IRecipeType"))
+                    .invoke(runtime.getMethod("getRecipeManager").invoke(rt), Class.forName("mezz.jei.api.constants.RecipeTypes").getField("CRAFTING").get(null));
+            recipes = lookup.getMethod("limitFocus", java.util.Collection.class).invoke(recipes, List.of(focus));
+            long n = ((java.util.stream.Stream<?>) lookup.getMethod("get").invoke(recipes)).count();
+            if (n > 0) gui.getMethod("show", List.class).invoke(runtime.getMethod("getRecipesGui").invoke(rt), List.of(focus));
+            return Long.toString(n);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return "error " + (e.getCause() != null ? e.getCause() : e);
+        }
+    }
+
     static String slug(String s) { return s.toLowerCase().replaceAll("[^a-z0-9]+", "_").replaceAll("^_|_$", ""); }
 
     static void expect(JsonObject st, String what, List<String> got) {
@@ -149,6 +171,11 @@ public class NewMods {
             console(ctx, srv, c, ticks);
         } else if (st.has("use")) {
             for (int i = 0; i < st.get("use").getAsInt(); i++) { ctx.getInput().pressKey(o -> o.keyUse); ctx.waitTicks(ticks); }
+        } else if (st.has("open")) {
+            // right click until a screen is open: after a menu the first click may only grab the mouse
+            for (int i = 0; i < 4 && ctx.computeOnClient(mc -> mc.gui.screen() == null); i++) { ctx.getInput().pressKey(o -> o.keyUse); ctx.waitTicks(ticks); }
+            String is = ctx.computeOnClient(mc -> mc.gui.screen() == null ? "null" : mc.gui.screen().getClass().getName());
+            check(st.has("name") ? st.get("name").getAsString() : "opens " + st.get("open").getAsString(), Pattern.compile(st.get("open").getAsString()).matcher(is).find(), is);
         } else if (st.has("holduse")) {
             ctx.getInput().holdKey(o -> o.keyUse);
             ctx.waitTicks(st.get("holduse").getAsInt());
@@ -317,6 +344,56 @@ public class NewMods {
             });
             ctx.waitTicks(ticks);
             log("call {} -> {}", st.get("call").getAsString(), res[0]);
+        } else if (st.has("craft")) {
+            // nine ids row by row ("" = empty) for the crafting table that is open, laid with real clicks; "result" ("n id" or "empty") is
+            // what the result slot must show, "take": true puts it into the inventory
+            JsonArray cells = st.getAsJsonArray("craft");
+            for (int i = 0; i < 9; i++) {
+                String id = cells.get(i).getAsString();
+                if (id.isEmpty()) continue;
+                net.minecraft.world.item.Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(id));
+                int cell = Crafting.grid(ctx, i);
+                // on a slow client a click can be lost, so the piece is laid again until it lies there
+                for (int k = 0; k < 4 && cell >= 0 && ctx.computeOnClient(mc -> mc.player.containerMenu.slots.get(cell).getItem().isEmpty()); k++) {
+                    if (ctx.computeOnClient(mc -> mc.player.containerMenu.getCarried().isEmpty()))
+                        Crafting.click(ctx, Crafting.invSlot(ctx, item), com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+                    // a single ender chest or shulker box on the cursor: a right click would empty it like a bundle, so the last piece goes by left click
+                    int one = ctx.computeOnClient(mc -> mc.player.containerMenu.getCarried().getCount());
+                    Crafting.click(ctx, cell, one == 1 ? com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT : com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT);
+                    ctx.waitTicks(3);
+                }
+                if (ctx.computeOnClient(mc -> !mc.player.containerMenu.getCarried().isEmpty()))
+                    Crafting.click(ctx, Crafting.freeSlot(ctx), com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+            }
+            ctx.waitTicks(ticks);
+            String shown = ctx.computeOnClient(mc -> {
+                for (net.minecraft.world.inventory.Slot sl : mc.player.containerMenu.slots)
+                    if (sl instanceof net.minecraft.world.inventory.ResultSlot) return Crafting.stack(sl.getItem());
+                return "no result slot";
+            });
+            check(st.has("name") ? st.get("name").getAsString() : "the table gives " + st.get("result").getAsString(), shown.equals(st.get("result").getAsString()), "shows " + shown);
+            if (st.has("take") && st.get("take").getAsBoolean()) {
+                Crafting.click(ctx, Crafting.result(ctx), com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+                Crafting.click(ctx, Crafting.freeSlot(ctx), com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+            }
+        } else if (st.has("jei")) {
+            // id: JEI's page with the recipes for this item is opened; "recipes" = how many it must know in its crafting category
+            String id = st.get("jei").getAsString();
+            String got = ctx.computeOnClient(mc -> jeiRecipes(id));
+            ctx.waitTicks(ticks);
+            check(st.has("name") ? st.get("name").getAsString() : "recipes in JEI for " + id, got.equals(st.get("recipes").getAsString()), got);
+        } else if (st.has("file")) {
+            // a text in a file of the game folder replaced while the world is open: "from" -> "to"
+            java.nio.file.Path f = java.nio.file.Path.of(st.get("file").getAsString());
+            String res;
+            try {
+                String text = java.nio.file.Files.readString(f), next = text.replace(st.get("from").getAsString(), st.get("to").getAsString());
+                java.nio.file.Files.writeString(f, next);
+                res = text.equals(next) ? "nothing to replace" : "replaced";
+            } catch (java.io.IOException e) {
+                res = e.toString();
+            }
+            check("the file " + f.getFileName() + " is changed", res.equals("replaced"), res);
         } else if (st.has("locatetp")) {
             // "biome ID" or "structure ID": locate it and put the player there, "up" blocks over the ground
             String what = st.get("locatetp").getAsString();
