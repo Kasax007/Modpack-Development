@@ -131,13 +131,14 @@ def error_check(group, what, text):
             'details': f'{len(known)} known' + (f', unknown: ' + ' | '.join(e[:160] for e in new[:4]) if new else '')}
 
 
-def prepare_client(jars, client_zip, log):
+def prepare_client(jars, client_zip, log, mods_json=None):
     """A clean run dir: one jar from DIR for every mod in the candidate zip's manifest (client side), and the zip's
-    overrides. pack/mods.json names the jar of each project; the author's own mods (OWN) are not in it and are found
-    in DIR by their mod id, so DIR must hold exactly one jar of each, the version that goes out."""
+    overrides. pack/mods.json (or mods_json, for the client of an older version) names the jar of each project; the
+    author's own mods (OWN) are not in it and are found in DIR by their mod id, so DIR must hold exactly one jar of each,
+    the version that goes out."""
     z = zipfile.ZipFile(client_zip)
     manifest = json.loads(z.read('manifest.json'))
-    mods = read_json(os.path.join(REPO, 'pack', 'mods.json'))
+    mods = read_json(mods_json or os.path.join(REPO, 'pack', 'mods.json'))
     mods = mods if isinstance(mods, list) else mods.get('mods', mods)
     by_project = {m['projectID']: m for m in mods}
     have = sorted(f for f in os.listdir(jars) if f.endswith('.jar'))

@@ -7,7 +7,12 @@ client that lacks a block or an item. It does not notice when a block has anothe
 it shows up as a different one (Beach Craft 3.4.17, 24.12.2026). The test places up to 12 blocks of every mod of the old
 server in rows high above the ground, lets the real client join, compares what it sees and opens the quest book. Then the
 player leaves the server and makes an own world: there everything must be as if the server had never been.
---blocks N changes the 12, --also BLOCK,BLOCK adds blocks, --own FILE is a plan (NewMods) for the own world."""
+--blocks N changes the 12, --also BLOCK,BLOCK adds blocks, --own FILE is a plan (NewMods) for the own world.
+
+The other way round, a player who still has the previous version on a server that is already updated: --old-server-zip gets
+the new server pack, --client-zip and --jars the previous client, and --mods-json the pack/mods.json of that version
+(git show COMMIT:pack/mods.json), because the current one names the new jars. A client that lacks a jar tests nothing: the
+test stops at once then."""
 import argparse, collections, fcntl, gzip, json, os, re, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -37,6 +42,7 @@ def main():
     p.add_argument('--blocks', type=int, default=12)
     p.add_argument('--also', default='')
     p.add_argument('--own')
+    p.add_argument('--mods-json')
     a = p.parse_args()
     a.out = os.path.abspath(a.out)
     os.makedirs(a.out)
@@ -67,7 +73,9 @@ def main():
     with open(a.lock, 'w') as f:
         fcntl.flock(f, fcntl.LOCK_EX)
         log('lock taken')
-        missing = R.prepare_client(a.jars, a.client_zip, log)
+        missing = R.prepare_client(a.jars, a.client_zip, log, a.mods_json)
+        if missing:
+            sys.exit(f'FAIL the client lacks {len(missing)} jars')
         server = R.Server(root)
         server.start('3G')
         try:
@@ -87,7 +95,7 @@ def main():
     wrong = re.findall(r'\[newmods\] wrong block: (.*)', text)
     for line in wrong[:12]:
         log('wrong block: ' + line[:200])
-    log(f'{len(wrong)} wrong of {len(blocks)}, missing jars: {missing}')
+    log(f'{len(wrong)} wrong of {len(blocks)}')
     sys.exit(0 if '[newmods] RESULT PASS' in text and placed else 1)
 
 
