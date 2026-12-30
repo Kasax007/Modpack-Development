@@ -36,6 +36,7 @@ player's own game. The fixes for tanks and storages and the new recipe work on t
   line right above `"pack_fixes"`: `"pack_recipes": { "infinite_drawer_upgrade": true },`
 - `qol.snbt` and `industry.snbt` in `config/questsicons/quests/chapters` replace your files with these names. They bring the new
   quest and the corrected text.
+- `config/bcc-common.json` replaces your file with that name. It holds the version that players see in their server list.
 
 Start the server. In the log, the line `Pack fixes switched on` now also names `techreborn_tank_saved` and
 `mcjtylib_item_views`.
