@@ -9,8 +9,8 @@ player's own game. The fixes for tanks and storages and the new recipe work on t
 ### Fixes
 - **Connected glass in diagonal walls:** clear, borderless and scratched connected glass panes, plain or coloured, showed a
   frame around every single block as soon as a wall ran diagonally, and the straight panes next to it lost their connection
-  too. Now the whole wall is one sheet of glass again, also around the corner, and coloured glass has no light or dark stripes
-  any more where two walls meet.
+  too. Now the whole wall is one sheet of glass again, also around the corner, and coloured glass looks as even at diagonal
+  corners and crossings as at straight ones.
 - **Connected Glass 1.1.15** (with Fusion 1.3.20 and SuperMartijn642's Core Lib 1.1.30): panes have their side borders next to
   other blocks, rain and snow no longer fall through them, and coloured and tinted glass shows up on maps. **Please note:**
   connected glass now drops only with Silk Touch, just like the glass of the base game. Tinted glass always drops, as before.
