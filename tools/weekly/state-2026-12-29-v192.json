@@ -1,0 +1,11 @@
+{
+ "mods": {
+  "Quest Icons": 10725663
+ },
+ "packs": {
+  "Dreamcraft": {
+   "client": 10726956,
+   "server": 10726960
+  }
+ }
+}
